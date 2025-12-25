@@ -1,7 +1,7 @@
 """
 IMDRS V2.0 Document Service
 
-This module provides document management functionality.
+本模块提供文档管理功能。
 """
 
 from datetime import datetime, timezone
@@ -21,10 +21,10 @@ logger = structlog.get_logger(__name__)
 
 
 class DocumentService:
-    """Service for document operations."""
+    """文档操作的服务类。"""
 
     async def create_document(self, doc_data: DocumentCreate) -> DocumentResponse:
-        """Create a new document."""
+        """创建新文档。"""
         doc = DocumentResponse(
             id=1,
             title=doc_data.title,
@@ -42,11 +42,11 @@ class DocumentService:
         return doc
 
     async def get_document_by_id(self, doc_id: int) -> Optional[DocumentResponse]:
-        """Get document by ID."""
+        """根据 ID 获取文档。"""
         return None
 
     async def get_document_detail(self, doc_id: int) -> Optional[DocumentDetailResponse]:
-        """Get full document details."""
+        """获取文档完整详情。"""
         return None
 
     async def list_documents(
@@ -55,11 +55,11 @@ class DocumentService:
         page: int = 1,
         page_size: int = 20,
     ) -> Tuple[List[DocumentResponse], int]:
-        """List documents with filtering."""
+        """列出文档，支持过滤。"""
         return [], 0
 
     async def process_document(self, doc_id: int, force: bool = False) -> DocumentProcessingResult:
-        """Process a document for skill extraction."""
+        """处理文档以提取技能。"""
         return DocumentProcessingResult(
             document_id=doc_id,
             success=True,
@@ -69,11 +69,11 @@ class DocumentService:
         )
 
     async def delete_document(self, doc_id: int) -> bool:
-        """Delete a document."""
+        """删除文档。"""
         return True
 
     async def get_document_stats(self) -> dict:
-        """Get document statistics."""
+        """获取文档统计信息。"""
         return {
             "total": 0,
             "by_type": {},

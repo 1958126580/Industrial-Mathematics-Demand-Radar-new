@@ -1,11 +1,11 @@
 """
-IMDRS V2.0 Authentication Schemas
+IMDRS V2.0 认证 Schemas
 
-This module defines Pydantic models for authentication-related requests and responses:
-- Login credentials
-- JWT token payloads and responses
-- Token refresh requests
-- Password change requests
+本模块定义了与认证相关的请求和响应的 Pydantic 模型:
+- 登录凭证
+- JWT token 载荷和响应
+- Token 刷新请求
+- 密码修改请求
 """
 
 from datetime import datetime
@@ -16,23 +16,23 @@ from pydantic import BaseModel, EmailStr, Field, field_validator
 
 class LoginRequest(BaseModel):
     """
-    Login request schema.
+    登录请求 schema。
 
-    Used for user authentication via email and password.
+    用于通过邮箱和密码进行用户认证。
 
     Attributes:
-        email: User's email address
-        password: User's password (not logged or stored in plain text)
+        email: 用户的邮箱地址
+        password: 用户的密码(不记录或以明文存储)
     """
 
     email: EmailStr = Field(
-        description="User's email address",
+        description="用户的邮箱地址",
         examples=["user@example.com"],
     )
     password: str = Field(
         min_length=8,
         max_length=128,
-        description="User's password (min 8 characters)",
+        description="用户的密码(最少8个字符)",
         examples=["SecurePassword123!"],
     )
 
@@ -47,30 +47,30 @@ class LoginRequest(BaseModel):
 
 class TokenResponse(BaseModel):
     """
-    JWT token response schema.
+    JWT token 响应 schema。
 
-    Returned after successful authentication containing access and refresh tokens.
+    在成功认证后返回,包含访问令牌和刷新令牌。
 
     Attributes:
-        access_token: Short-lived JWT for API authentication
-        refresh_token: Long-lived token for obtaining new access tokens
-        token_type: Token type (always "bearer")
-        expires_in: Access token expiration time in seconds
+        access_token: 用于 API 认证的短期 JWT
+        refresh_token: 用于获取新访问令牌的长期令牌
+        token_type: Token 类型(始终为 "bearer")
+        expires_in: 访问令牌过期时间(秒)
     """
 
     access_token: str = Field(
-        description="JWT access token for API authentication",
+        description="用于 API 认证的 JWT 访问令牌",
     )
     refresh_token: str = Field(
-        description="JWT refresh token for obtaining new access tokens",
+        description="用于获取新访问令牌的 JWT 刷新令牌",
     )
     token_type: str = Field(
         default="bearer",
-        description="Token type (always 'bearer')",
+        description="Token 类型(始终为 'bearer')",
         examples=["bearer"],
     )
     expires_in: int = Field(
-        description="Access token expiration time in seconds",
+        description="访问令牌过期时间(秒)",
         examples=[1800],
     )
 
@@ -87,52 +87,52 @@ class TokenResponse(BaseModel):
 
 class TokenPayload(BaseModel):
     """
-    JWT token payload schema.
+    JWT token 载荷 schema。
 
-    Represents the decoded contents of a JWT token.
+    表示解码后的 JWT token 的内容。
 
     Attributes:
-        sub: Subject (user identifier, typically email)
-        exp: Expiration timestamp
-        iat: Issued at timestamp
-        type: Token type (access or refresh)
-        role: Optional user role from token
+        sub: 主题(用户标识符,通常是邮箱)
+        exp: 过期时间戳
+        iat: 签发时间戳
+        type: Token 类型(access 或 refresh)
+        role: Token 中的可选用户角色
     """
 
     sub: Optional[str] = Field(
         default=None,
-        description="Subject (user identifier)",
+        description="主题(用户标识符)",
     )
     exp: Optional[datetime] = Field(
         default=None,
-        description="Expiration timestamp",
+        description="过期时间戳",
     )
     iat: Optional[datetime] = Field(
         default=None,
-        description="Issued at timestamp",
+        description="签发时间戳",
     )
     type: str = Field(
         default="access",
-        description="Token type (access or refresh)",
+        description="Token 类型(access 或 refresh)",
     )
     role: Optional[str] = Field(
         default=None,
-        description="User role from token",
+        description="Token 中的用户角色",
     )
 
 
 class RefreshTokenRequest(BaseModel):
     """
-    Token refresh request schema.
+    Token 刷新请求 schema。
 
-    Used to obtain a new access token using a valid refresh token.
+    用于使用有效的刷新令牌获取新的访问令牌。
 
     Attributes:
-        refresh_token: The refresh token to use
+        refresh_token: 要使用的刷新令牌
     """
 
     refresh_token: str = Field(
-        description="Valid refresh token",
+        description="有效的刷新令牌",
         examples=["eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."],
     )
 
@@ -146,36 +146,36 @@ class RefreshTokenRequest(BaseModel):
 
 class PasswordChangeRequest(BaseModel):
     """
-    Password change request schema.
+    密码修改请求 schema。
 
-    Used for authenticated users to change their password.
+    用于已认证用户修改其密码。
 
     Attributes:
-        current_password: The user's current password
-        new_password: The new password to set
-        confirm_password: Confirmation of the new password
+        current_password: 用户的当前密码
+        new_password: 要设置的新密码
+        confirm_password: 新密码的确认
     """
 
     current_password: str = Field(
         min_length=8,
         max_length=128,
-        description="Current password",
+        description="当前密码",
     )
     new_password: str = Field(
         min_length=8,
         max_length=128,
-        description="New password (min 8 characters)",
+        description="新密码(最少8个字符)",
     )
     confirm_password: str = Field(
         min_length=8,
         max_length=128,
-        description="Confirm new password",
+        description="确认新密码",
     )
 
     @field_validator("confirm_password")
     @classmethod
     def passwords_match(cls, v: str, info) -> str:
-        """Validate that new password and confirmation match."""
+        """验证新密码和确认密码是否匹配。"""
         if "new_password" in info.data and v != info.data["new_password"]:
             raise ValueError("Passwords do not match")
         return v
@@ -184,13 +184,13 @@ class PasswordChangeRequest(BaseModel):
     @classmethod
     def validate_password_strength(cls, v: str) -> str:
         """
-        Validate password strength requirements.
+        验证密码强度要求。
 
-        Password must contain:
-        - At least one uppercase letter
-        - At least one lowercase letter
-        - At least one digit
-        - At least one special character
+        密码必须包含:
+        - 至少一个大写字母
+        - 至少一个小写字母
+        - 至少一个数字
+        - 至少一个特殊字符
         """
         if not any(c.isupper() for c in v):
             raise ValueError("Password must contain at least one uppercase letter")
@@ -214,16 +214,16 @@ class PasswordChangeRequest(BaseModel):
 
 class PasswordResetRequest(BaseModel):
     """
-    Password reset request schema (forgot password).
+    密码重置请求 schema(忘记密码)。
 
-    Initiates the password reset flow by sending a reset link to the user's email.
+    通过向用户的邮箱发送重置链接来启动密码重置流程。
 
     Attributes:
-        email: The email address to send the reset link to
+        email: 要发送重置链接的邮箱地址
     """
 
     email: EmailStr = Field(
-        description="Email address for password reset",
+        description="用于密码重置的邮箱地址",
         examples=["user@example.com"],
     )
 
@@ -237,34 +237,34 @@ class PasswordResetRequest(BaseModel):
 
 class PasswordResetConfirm(BaseModel):
     """
-    Password reset confirmation schema.
+    密码重置确认 schema。
 
-    Completes the password reset flow with the token received via email.
+    使用通过邮件收到的令牌完成密码重置流程。
 
     Attributes:
-        token: Password reset token from email
-        new_password: New password to set
-        confirm_password: Confirmation of new password
+        token: 来自邮件的密码重置令牌
+        new_password: 要设置的新密码
+        confirm_password: 新密码的确认
     """
 
     token: str = Field(
-        description="Password reset token from email",
+        description="来自邮件的密码重置令牌",
     )
     new_password: str = Field(
         min_length=8,
         max_length=128,
-        description="New password",
+        description="新密码",
     )
     confirm_password: str = Field(
         min_length=8,
         max_length=128,
-        description="Confirm new password",
+        description="确认新密码",
     )
 
     @field_validator("confirm_password")
     @classmethod
     def passwords_match(cls, v: str, info) -> str:
-        """Validate that passwords match."""
+        """验证密码是否匹配。"""
         if "new_password" in info.data and v != info.data["new_password"]:
             raise ValueError("Passwords do not match")
         return v

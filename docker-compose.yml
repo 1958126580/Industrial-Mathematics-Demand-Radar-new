@@ -1,10 +1,10 @@
 version: '3.9'
 
-# IMDRS V2.0 Docker Compose Configuration
-# Orchestrates all services for the Industrial Mathematics Demand Radar System
+# IMDRS V2.0 Docker Compose 配置
+# 编排工业数学需求雷达系统的所有服务
 
 services:
-  # PostgreSQL Database
+  # PostgreSQL 数据库
   postgres:
     image: postgres:15-alpine
     container_name: imdrs_postgres
@@ -26,7 +26,7 @@ services:
     networks:
       - imdrs_network
 
-  # Redis Cache
+  # Redis 缓存
   redis:
     image: redis:7-alpine
     container_name: imdrs_redis
@@ -44,7 +44,7 @@ services:
     networks:
       - imdrs_network
 
-  # Elasticsearch
+  # Elasticsearch 搜索引擎
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
     container_name: imdrs_elasticsearch
@@ -65,7 +65,7 @@ services:
     networks:
       - imdrs_network
 
-  # Backend API Server
+  # 后端 API 服务器
   backend:
     build:
       context: .
@@ -99,7 +99,7 @@ services:
     networks:
       - imdrs_network
 
-  # Frontend React Application
+  # 前端 React 应用程序
   frontend:
     build:
       context: .
@@ -115,7 +115,7 @@ services:
     networks:
       - imdrs_network
 
-  # Nginx Reverse Proxy (Production)
+  # Nginx 反向代理（生产环境）
   nginx:
     image: nginx:alpine
     container_name: imdrs_nginx
@@ -134,7 +134,7 @@ services:
     profiles:
       - production
 
-  # Data Pipeline Worker
+  # 数据管道工作节点
   worker:
     build:
       context: .
@@ -158,7 +158,7 @@ services:
     profiles:
       - worker
 
-# Named volumes for data persistence
+# 用于数据持久化的命名卷
 volumes:
   postgres_data:
     driver: local
@@ -167,7 +167,7 @@ volumes:
   elasticsearch_data:
     driver: local
 
-# Network configuration
+# 网络配置
 networks:
   imdrs_network:
     driver: bridge

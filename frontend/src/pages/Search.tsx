@@ -1,7 +1,7 @@
 /**
- * IMDRS V2.0 Search Page
- * 
- * Placeholder page component.
+ * IMDRS V2.0 搜索页面
+ *
+ * 占位符页面组件。
  */
 
 import React from 'react';

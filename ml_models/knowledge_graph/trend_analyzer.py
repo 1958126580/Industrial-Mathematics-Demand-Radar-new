@@ -1,18 +1,18 @@
 """
-IMDRS V2.0 Trend Analyzer
+IMDRS V2.0 趋势分析器
 
-This module analyzes temporal trends in skill demand and industry patterns.
-Provides insights on:
-- Rising and declining skills
-- Seasonal patterns
-- Trend velocity and acceleration
-- Trend clustering
+本模块分析技能需求和行业模式的时间趋势。
+提供以下洞察：
+- 上升和下降的技能
+- 季节性模式
+- 趋势速度和加速度
+- 趋势聚类
 
-Features:
-- Multi-scale trend analysis
-- Anomaly detection
-- Trend forecasting
-- Comparative trend analysis
+功能特性：
+- 多尺度趋势分析
+- 异常检测
+- 趋势预测
+- 比较趋势分析
 """
 
 from typing import List, Dict, Optional, Tuple
@@ -27,7 +27,7 @@ logger = structlog.get_logger(__name__)
 
 
 class TrendDirection(Enum):
-    """Direction of a trend."""
+    """趋势方向。"""
 
     RISING = "rising"
     DECLINING = "declining"
@@ -36,7 +36,7 @@ class TrendDirection(Enum):
 
 
 class TrendStrength(Enum):
-    """Strength/magnitude of a trend."""
+    """趋势强度/幅度。"""
 
     WEAK = "weak"
     MODERATE = "moderate"
@@ -47,13 +47,13 @@ class TrendStrength(Enum):
 @dataclass
 class TrendPoint:
     """
-    A single data point in a trend series.
+    趋势序列中的单个数据点。
 
-    Attributes:
-        timestamp: Point in time
-        value: Measured value
-        normalized_value: Value normalized to 0-100 scale
-        velocity: Rate of change at this point
+    属性：
+        timestamp: 时间点
+        value: 测量值
+        normalized_value: 标准化到 0-100 范围的值
+        velocity: 此点的变化率
     """
 
     timestamp: datetime
@@ -65,25 +65,25 @@ class TrendPoint:
 @dataclass
 class TrendAnalysis:
     """
-    Complete trend analysis result.
+    完整的趋势分析结果。
 
-    Attributes:
-        entity_id: ID of the entity being analyzed
-        entity_type: Type of entity (skill, industry)
-        entity_name: Name of the entity
-        direction: Overall trend direction
-        strength: Trend strength
-        current_value: Most recent value
-        change_percent: Percentage change over period
-        velocity: Current rate of change
-        acceleration: Rate of velocity change
-        seasonality: Detected seasonal patterns
-        confidence: Confidence in the analysis
-        data_points: Historical data points
-        forecast_points: Projected future points
-        anomalies: Detected anomaly timestamps
-        analysis_period: Time period analyzed
-        generated_at: Analysis timestamp
+    属性：
+        entity_id: 被分析实体的 ID
+        entity_type: 实体类型（skill、industry）
+        entity_name: 实体名称
+        direction: 总体趋势方向
+        strength: 趋势强度
+        current_value: 最新值
+        change_percent: 期间内的百分比变化
+        velocity: 当前变化率
+        acceleration: 速度的变化率
+        seasonality: 检测到的季节性模式
+        confidence: 分析的置信度
+        data_points: 历史数据点
+        forecast_points: 预测的未来点
+        anomalies: 检测到的异常时间戳
+        analysis_period: 分析的时间段
+        generated_at: 分析时间戳
     """
 
     entity_id: int
@@ -104,7 +104,7 @@ class TrendAnalysis:
     generated_at: datetime = field(default_factory=datetime.utcnow)
 
     def to_dict(self) -> Dict:
-        """Convert analysis to dictionary representation."""
+        """将分析转换为字典表示。"""
         return {
             "entity_id": self.entity_id,
             "entity_type": self.entity_type,
@@ -147,14 +147,14 @@ class TrendAnalysis:
 @dataclass
 class ComparativeTrend:
     """
-    Comparative analysis between multiple entities.
+    多个实体之间的比较分析。
 
-    Attributes:
-        entities: List of entity IDs being compared
-        correlation_matrix: Pairwise correlations
-        leader_laggard: Which entities lead/lag others
-        divergence_points: Where trends diverged
-        convergence_points: Where trends converged
+    属性：
+        entities: 被比较的实体 ID 列表
+        correlation_matrix: 成对相关性
+        leader_laggard: 哪些实体领先/滞后于其他实体
+        divergence_points: 趋势分化的地方
+        convergence_points: 趋势汇聚的地方
     """
 
     entities: List[int]
@@ -166,13 +166,13 @@ class ComparativeTrend:
 
 class TrendAnalyzer:
     """
-    Analyzes temporal trends in skill demand and industry patterns.
+    分析技能需求和行业模式的时间趋势。
 
-    Uses statistical methods to:
-    - Detect trend direction and strength
-    - Identify seasonality
-    - Forecast future values
-    - Compare multiple trends
+    使用统计方法来：
+    - 检测趋势方向和强度
+    - 识别季节性
+    - 预测未来值
+    - 比较多个趋势
     """
 
     def __init__(
@@ -182,12 +182,12 @@ class TrendAnalyzer:
         seasonality_periods: List[int] = None,
     ):
         """
-        Initialize the trend analyzer.
+        初始化趋势分析器。
 
-        Args:
-            min_data_points: Minimum points required for analysis
-            smoothing_window: Window size for smoothing
-            seasonality_periods: Periods to check for seasonality (days)
+        参数：
+            min_data_points: 分析所需的最小点数
+            smoothing_window: 平滑的窗口大小
+            seasonality_periods: 要检查季节性的周期（天数）
         """
         self.min_data_points = min_data_points
         self.smoothing_window = smoothing_window
@@ -202,17 +202,17 @@ class TrendAnalyzer:
         forecast_horizon: int = 30,
     ) -> TrendAnalysis:
         """
-        Analyze trend for a single entity.
+        分析单个实体的趋势。
 
-        Args:
-            entity_id: Entity identifier
-            entity_type: Type of entity (skill, industry)
-            entity_name: Name of the entity
-            data: Historical data points [{date, value}]
-            forecast_horizon: Days to forecast ahead
+        参数：
+            entity_id: 实体标识符
+            entity_type: 实体类型（skill、industry）
+            entity_name: 实体名称
+            data: 历史数据点 [{date, value}]
+            forecast_horizon: 预测的天数
 
-        Returns:
-            Complete trend analysis
+        返回：
+            完整的趋势分析
         """
         if len(data) < self.min_data_points:
             logger.warning(
@@ -225,50 +225,50 @@ class TrendAnalyzer:
                 entity_id, entity_type, entity_name, data
             )
 
-        # Sort data by date
+        # 按日期排序数据
         sorted_data = sorted(data, key=lambda d: d["date"])
 
-        # Extract values
+        # 提取值
         timestamps = [d["date"] for d in sorted_data]
         values = np.array([d["value"] for d in sorted_data])
 
-        # Smooth the data
+        # 平滑数据
         smoothed_values = self._smooth_series(values)
 
-        # Calculate velocity (first derivative)
+        # 计算速度（一阶导数）
         velocities = self._calculate_velocity(smoothed_values)
 
-        # Calculate acceleration (second derivative)
+        # 计算加速度（二阶导数）
         acceleration = self._calculate_acceleration(velocities)
 
-        # Determine trend direction and strength
+        # 确定趋势方向和强度
         direction = self._determine_direction(velocities)
         strength = self._determine_strength(velocities, values)
 
-        # Detect seasonality
+        # 检测季节性
         seasonality = self._detect_seasonality(values, timestamps)
 
-        # Detect anomalies
+        # 检测异常
         anomalies = self._detect_anomalies(values, timestamps)
 
-        # Create trend points
+        # 创建趋势点
         trend_points = self._create_trend_points(
             timestamps, values, smoothed_values, velocities
         )
 
-        # Generate forecast
+        # 生成预测
         forecast_points = self._generate_forecast(
             timestamps, smoothed_values, velocities, forecast_horizon
         )
 
-        # Calculate overall metrics
+        # 计算总体指标
         change_percent = (
             ((values[-1] - values[0]) / values[0] * 100) if values[0] != 0 else 0
         )
         current_velocity = velocities[-1] if len(velocities) > 0 else 0
         current_acceleration = acceleration[-1] if len(acceleration) > 0 else 0
 
-        # Calculate confidence based on data quality
+        # 基于数据质量计算置信度
         confidence = self._calculate_confidence(values, len(data))
 
         analysis_period = (timestamps[0], timestamps[-1])
@@ -293,22 +293,22 @@ class TrendAnalyzer:
 
     def _smooth_series(self, values: np.ndarray) -> np.ndarray:
         """
-        Apply moving average smoothing to the series.
+        对序列应用移动平均平滑。
 
-        Args:
-            values: Raw values
+        参数：
+            values: 原始值
 
-        Returns:
-            Smoothed values
+        返回：
+            平滑后的值
         """
         if len(values) < self.smoothing_window:
             return values
 
-        # Simple moving average
+        # 简单移动平均
         kernel = np.ones(self.smoothing_window) / self.smoothing_window
         smoothed = np.convolve(values, kernel, mode="valid")
 
-        # Pad to maintain length
+        # 填充以保持长度
         padding = len(values) - len(smoothed)
         smoothed = np.concatenate([values[:padding], smoothed])
 
@@ -316,58 +316,58 @@ class TrendAnalyzer:
 
     def _calculate_velocity(self, values: np.ndarray) -> np.ndarray:
         """
-        Calculate rate of change at each point.
+        计算每个点的变化率。
 
-        Args:
-            values: Series values
+        参数：
+            values: 序列值
 
-        Returns:
-            Velocity at each point
+        返回：
+            每个点的速度
         """
         if len(values) < 2:
             return np.array([0.0])
 
         velocities = np.diff(values)
-        # Pad first value
+        # 填充第一个值
         velocities = np.concatenate([[0], velocities])
 
         return velocities
 
     def _calculate_acceleration(self, velocities: np.ndarray) -> np.ndarray:
         """
-        Calculate acceleration (second derivative).
+        计算加速度（二阶导数）。
 
-        Args:
-            velocities: Velocity values
+        参数：
+            velocities: 速度值
 
-        Returns:
-            Acceleration at each point
+        返回：
+            每个点的加速度
         """
         return self._calculate_velocity(velocities)
 
     def _determine_direction(self, velocities: np.ndarray) -> TrendDirection:
         """
-        Determine overall trend direction.
+        确定总体趋势方向。
 
-        Args:
-            velocities: Velocity values
+        参数：
+            velocities: 速度值
 
-        Returns:
-            Trend direction
+        返回：
+            趋势方向
         """
         if len(velocities) < 2:
             return TrendDirection.STABLE
 
-        # Look at recent velocities
+        # 查看最近的速度
         recent_velocities = velocities[-min(30, len(velocities)):]
         avg_velocity = np.mean(recent_velocities)
         velocity_std = np.std(recent_velocities)
 
-        # Check for volatility
+        # 检查波动性
         if velocity_std > abs(avg_velocity) * 2:
             return TrendDirection.VOLATILE
 
-        # Determine direction based on average velocity
+        # 基于平均速度确定方向
         velocity_threshold = np.mean(np.abs(velocities)) * 0.1
 
         if avg_velocity > velocity_threshold:
@@ -383,26 +383,26 @@ class TrendAnalyzer:
         values: np.ndarray,
     ) -> TrendStrength:
         """
-        Determine trend strength.
+        确定趋势强度。
 
-        Args:
-            velocities: Velocity values
-            values: Original values
+        参数：
+            velocities: 速度值
+            values: 原始值
 
-        Returns:
-            Trend strength
+        返回：
+            趋势强度
         """
         if len(values) < 2:
             return TrendStrength.WEAK
 
-        # Calculate percentage change per period
+        # 计算每个时期的百分比变化
         value_range = np.max(values) - np.min(values)
         if np.mean(values) == 0:
             relative_change = 0
         else:
             relative_change = value_range / np.mean(values)
 
-        # Thresholds for strength classification
+        # 强度分类的阈值
         if relative_change > 0.5:
             return TrendStrength.VERY_STRONG
         elif relative_change > 0.25:
@@ -418,26 +418,26 @@ class TrendAnalyzer:
         timestamps: List[datetime],
     ) -> Dict[str, float]:
         """
-        Detect seasonal patterns in the data.
+        检测数据中的季节性模式。
 
-        Args:
-            values: Series values
-            timestamps: Corresponding timestamps
+        参数：
+            values: 序列值
+            timestamps: 相应的时间戳
 
-        Returns:
-            Dict of detected seasonal patterns and their strengths
+        返回：
+            检测到的季节性模式及其强度的字典
         """
         seasonality = {}
 
-        if len(values) < 60:  # Need sufficient data
+        if len(values) < 60:  # 需要足够的数据
             return seasonality
 
-        # Check each potential period
+        # 检查每个潜在周期
         for period in self.seasonality_periods:
             if len(values) < period * 2:
                 continue
 
-            # Compute autocorrelation at the period lag
+            # 计算周期滞后的自相关
             if len(values) > period:
                 autocorr = np.corrcoef(values[:-period], values[period:])[0, 1]
 
@@ -448,7 +448,7 @@ class TrendAnalyzer:
         return seasonality
 
     def _period_to_name(self, period: int) -> str:
-        """Convert period in days to human-readable name."""
+        """将天数周期转换为人类可读的名称。"""
         if period == 7:
             return "weekly"
         elif period == 30:
@@ -467,20 +467,20 @@ class TrendAnalyzer:
         threshold: float = 2.5,
     ) -> List[datetime]:
         """
-        Detect anomalous data points.
+        检测异常数据点。
 
-        Args:
-            values: Series values
-            timestamps: Corresponding timestamps
-            threshold: Z-score threshold for anomaly
+        参数：
+            values: 序列值
+            timestamps: 相应的时间戳
+            threshold: 异常的 Z 分数阈值
 
-        Returns:
-            List of anomaly timestamps
+        返回：
+            异常时间戳列表
         """
         if len(values) < 10:
             return []
 
-        # Calculate z-scores
+        # 计算 z 分数
         mean = np.mean(values)
         std = np.std(values)
 
@@ -489,7 +489,7 @@ class TrendAnalyzer:
 
         z_scores = np.abs((values - mean) / std)
 
-        # Find points exceeding threshold
+        # 查找超过阈值的点
         anomaly_indices = np.where(z_scores > threshold)[0]
 
         return [timestamps[i] for i in anomaly_indices]
@@ -502,18 +502,18 @@ class TrendAnalyzer:
         velocities: np.ndarray,
     ) -> List[TrendPoint]:
         """
-        Create TrendPoint objects from arrays.
+        从数组创建 TrendPoint 对象。
 
-        Args:
-            timestamps: Point timestamps
-            raw_values: Original values
-            smoothed_values: Smoothed values
-            velocities: Velocities
+        参数：
+            timestamps: 点的时间戳
+            raw_values: 原始值
+            smoothed_values: 平滑值
+            velocities: 速度
 
-        Returns:
-            List of TrendPoint objects
+        返回：
+            TrendPoint 对象列表
         """
-        # Normalize to 0-100 scale
+        # 标准化到 0-100 范围
         min_val = np.min(raw_values)
         max_val = np.max(raw_values)
         value_range = max_val - min_val
@@ -542,28 +542,28 @@ class TrendAnalyzer:
         horizon: int,
     ) -> List[TrendPoint]:
         """
-        Generate simple forecast based on recent trends.
+        基于最近趋势生成简单预测。
 
-        Args:
-            timestamps: Historical timestamps
-            values: Historical values
-            velocities: Historical velocities
-            horizon: Days to forecast
+        参数：
+            timestamps: 历史时间戳
+            values: 历史值
+            velocities: 历史速度
+            horizon: 预测天数
 
-        Returns:
-            List of forecast TrendPoints
+        返回：
+            预测 TrendPoint 列表
         """
         if len(values) < 2:
             return []
 
-        # Use exponential smoothing for forecast
+        # 使用指数平滑进行预测
         last_value = values[-1]
         last_date = timestamps[-1]
 
-        # Calculate average recent velocity
+        # 计算最近的平均速度
         recent_velocity = np.mean(velocities[-min(14, len(velocities)):])
 
-        # Apply damping factor for longer forecasts
+        # 对较长预测应用阻尼因子
         damping = 0.98
 
         forecast_points = []
@@ -571,16 +571,16 @@ class TrendAnalyzer:
         current_velocity = recent_velocity
 
         for i in range(1, horizon + 1):
-            # Apply damped velocity
+            # 应用阻尼速度
             current_velocity *= damping
             current_value += current_velocity
 
-            # Ensure non-negative
+            # 确保非负
             current_value = max(0, current_value)
 
             forecast_date = last_date + timedelta(days=i)
 
-            # Normalize assuming similar scale as historical
+            # 假设与历史数据类似的范围进行标准化
             min_val = np.min(values)
             max_val = np.max(values)
             value_range = max_val - min_val if max_val != min_val else 1
@@ -603,19 +603,19 @@ class TrendAnalyzer:
         data_count: int,
     ) -> float:
         """
-        Calculate confidence in the analysis.
+        计算分析的置信度。
 
-        Args:
-            values: Series values
-            data_count: Number of data points
+        参数：
+            values: 序列值
+            data_count: 数据点数量
 
-        Returns:
-            Confidence score (0-1)
+        返回：
+            置信度分数 (0-1)
         """
-        # Base confidence on data quantity
+        # 基于数据数量的基础置信度
         quantity_score = min(1.0, data_count / 100)
 
-        # Reduce confidence for high variance data
+        # 对高方差数据降低置信度
         if len(values) > 1:
             cv = np.std(values) / np.mean(values) if np.mean(values) != 0 else 1
             variance_penalty = max(0, 1 - cv / 2)
@@ -634,16 +634,16 @@ class TrendAnalyzer:
         data: List[Dict],
     ) -> TrendAnalysis:
         """
-        Create minimal analysis when insufficient data.
+        数据不足时创建最小分析。
 
-        Args:
-            entity_id: Entity ID
-            entity_type: Entity type
-            entity_name: Entity name
-            data: Available data
+        参数：
+            entity_id: 实体 ID
+            entity_type: 实体类型
+            entity_name: 实体名称
+            data: 可用数据
 
-        Returns:
-            Minimal TrendAnalysis
+        返回：
+            最小 TrendAnalysis
         """
         current_value = data[-1]["value"] if data else 0
 
@@ -674,13 +674,13 @@ class TrendAnalyzer:
         analyses: List[TrendAnalysis],
     ) -> ComparativeTrend:
         """
-        Compare trends across multiple entities.
+        比较多个实体的趋势。
 
-        Args:
-            analyses: List of trend analyses to compare
+        参数：
+            analyses: 要比较的趋势分析列表
 
-        Returns:
-            Comparative trend analysis
+        返回：
+            比较趋势分析
         """
         if len(analyses) < 2:
             return ComparativeTrend(
@@ -693,7 +693,7 @@ class TrendAnalyzer:
 
         entity_ids = [a.entity_id for a in analyses]
 
-        # Build correlation matrix
+        # 构建相关性矩阵
         n = len(analyses)
         correlation_matrix = [[0.0] * n for _ in range(n)]
 
@@ -706,10 +706,10 @@ class TrendAnalyzer:
                         analyses[i], analyses[j]
                     )
 
-        # Identify leader/laggard relationships
+        # 识别领先/滞后关系
         leader_laggard = self._identify_leader_laggard(analyses)
 
-        # Find divergence and convergence points
+        # 查找分化和汇聚点
         divergence_points = self._find_divergence_points(analyses)
         convergence_points = self._find_convergence_points(analyses)
 
@@ -726,11 +726,11 @@ class TrendAnalyzer:
         analysis1: TrendAnalysis,
         analysis2: TrendAnalysis,
     ) -> float:
-        """Compute correlation between two trend series."""
+        """计算两个趋势序列之间的相关性。"""
         values1 = [p.value for p in analysis1.data_points]
         values2 = [p.value for p in analysis2.data_points]
 
-        # Align to common length
+        # 对齐到公共长度
         min_len = min(len(values1), len(values2))
         if min_len < 2:
             return 0.0
@@ -746,7 +746,7 @@ class TrendAnalyzer:
         self,
         analyses: List[TrendAnalysis],
     ) -> Dict[int, Dict]:
-        """Identify which trends lead or lag others."""
+        """识别哪些趋势领先或滞后于其他趋势。"""
         leader_laggard = {}
 
         for analysis in analyses:
@@ -756,7 +756,7 @@ class TrendAnalyzer:
                 "lags": [],
             }
 
-        # Rank by velocity
+        # 按速度排名
         sorted_by_velocity = sorted(
             analyses, key=lambda a: a.velocity, reverse=True
         )
@@ -770,18 +770,18 @@ class TrendAnalyzer:
         self,
         analyses: List[TrendAnalysis],
     ) -> List[Dict]:
-        """Find points where trends diverged."""
-        # Simplified: Find timestamps where directions differed
+        """查找趋势分化的点。"""
+        # 简化：查找方向不同的时间戳
         divergences = []
-        # Implementation would compare directions at each timestamp
+        # 实现将比较每个时间戳的方向
         return divergences
 
     def _find_convergence_points(
         self,
         analyses: List[TrendAnalysis],
     ) -> List[Dict]:
-        """Find points where trends converged."""
-        # Simplified: Find timestamps where trends came together
+        """查找趋势汇聚的点。"""
+        # 简化：查找趋势汇聚的时间戳
         convergences = []
-        # Implementation would compare values at each timestamp
+        # 实现将比较每个时间戳的值
         return convergences

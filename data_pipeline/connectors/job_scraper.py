@@ -1,14 +1,14 @@
 """
-IMDRS V2.0 Job Market Scraper
+IMDRS V2.0 职位市场爬虫
 
-This module provides web scraping/API integration for job market data.
-Targets: LinkedIn, Indeed, Glassdoor, specialist job sites.
+该模块提供职位市场数据的网页爬取/API 集成。
+目标网站：LinkedIn、Indeed、Glassdoor、专业职位网站。
 
-Features:
-- Respectful rate limiting
-- robots.txt compliance
-- Structured data extraction
-- Deduplication support
+功能：
+- 友好的速率限制
+- robots.txt 合规性
+- 结构化数据提取
+- 去重支持
 """
 
 from datetime import datetime
@@ -26,16 +26,16 @@ logger = structlog.get_logger(__name__)
 
 class JobMarketScraper(BaseConnector):
     """
-    Job market scraper for extracting job postings.
+    用于提取职位发布信息的职位市场爬虫。
 
-    Supports multiple job sites with configurable extraction rules.
-    Each site has specific parsing logic for structured data extraction.
+    支持具有可配置提取规则的多个职位网站。
+    每个网站都有用于结构化数据提取的特定解析逻辑。
 
     Attributes:
-        site_configs: Configuration for each supported job site
+        site_configs: 每个支持的职位网站的配置
     """
 
-    # Site-specific configurations
+    # 网站特定配置
     SITE_CONFIGS = {
         "indeed": {
             "base_url": "https://www.indeed.com",
@@ -61,7 +61,7 @@ class JobMarketScraper(BaseConnector):
         },
     }
 
-    # Mathematical skill keywords for filtering
+    # 用于过滤的数学技能关键词
     MATH_KEYWORDS = [
         "mathematics", "mathematical", "statistics", "statistical",
         "machine learning", "deep learning", "data science",
@@ -77,11 +77,11 @@ class JobMarketScraper(BaseConnector):
         **kwargs,
     ):
         """
-        Initialize the job scraper.
+        初始化职位爬虫。
 
         Args:
-            sites: List of sites to scrape (default: all supported)
-            **kwargs: Base connector arguments
+            sites: 要爬取的网站列表（默认：所有支持的网站）
+            **kwargs: 基础连接器参数
         """
         super().__init__(**kwargs)
         self.sites = sites or list(self.SITE_CONFIGS.keys())
@@ -94,15 +94,15 @@ class JobMarketScraper(BaseConnector):
         **kwargs,
     ) -> AsyncIterator[RawDocument]:
         """
-        Fetch job postings from configured sites.
+        从配置的网站获取职位发布信息。
 
         Args:
-            query: Job search query (default: mathematical roles)
-            location: Location filter
-            pages: Number of pages to fetch per site
+            query: 职位搜索查询（默认：数学相关职位）
+            location: 位置过滤器
+            pages: 每个网站要获取的页数
 
         Yields:
-            RawDocument for each job posting
+            每个职位发布的 RawDocument
         """
         search_query = query or "data scientist mathematician"
 
@@ -128,16 +128,16 @@ class JobMarketScraper(BaseConnector):
         pages: int,
     ) -> AsyncIterator[RawDocument]:
         """
-        Fetch from a specific job site.
+        从特定职位网站获取数据。
 
         Args:
-            site: Site identifier
-            query: Search query
-            location: Location filter
-            pages: Pages to fetch
+            site: 网站标识符
+            query: 搜索查询
+            location: 位置过滤器
+            pages: 要获取的页数
 
         Yields:
-            RawDocument for each job
+            每个职位的 RawDocument
         """
         config = self.SITE_CONFIGS[site]
         base_url = config["base_url"]
@@ -146,16 +146,16 @@ class JobMarketScraper(BaseConnector):
 
         for page in range(pages):
             try:
-                # Build search URL (simplified - production would use proper API)
+                # 构建搜索 URL（简化版 - 生产环境会使用合适的 API）
                 search_url = f"{base_url}{config['search_path']}"
                 params = {"q": query, "start": page * 10}
                 if location:
                     params["l"] = location
 
-                # Fetch the page
+                # 获取页面
                 html = await self._fetch_text(search_url, params=params)
 
-                # Parse job listings
+                # 解析职位列表
                 soup = BeautifulSoup(html, "lxml")
                 job_cards = soup.select(config["job_selector"])
 
@@ -177,41 +177,41 @@ class JobMarketScraper(BaseConnector):
         base_url: str,
     ) -> Optional[Dict]:
         """
-        Extract structured data from a job card.
+        从职位卡片中提取结构化数据。
 
         Args:
-            card: BeautifulSoup element
-            config: Site configuration
-            base_url: Base URL for resolving links
+            card: BeautifulSoup 元素
+            config: 网站配置
+            base_url: 用于解析链接的基础 URL
 
         Returns:
-            Extracted job data or None
+            提取的职位数据或 None
         """
         try:
-            # Extract title
+            # 提取标题
             title_elem = card.select_one(config.get("title_selector", ".title"))
             title = title_elem.get_text(strip=True) if title_elem else ""
 
-            # Extract company
+            # 提取公司
             company_elem = card.select_one(config.get("company_selector", ".company"))
             company = company_elem.get_text(strip=True) if company_elem else ""
 
-            # Extract location
+            # 提取位置
             location_elem = card.select_one(config.get("location_selector", ".location"))
             location = location_elem.get_text(strip=True) if location_elem else ""
 
-            # Extract description snippet
+            # 提取描述片段
             desc_elem = card.select_one(config.get("description_selector", ".description"))
             description = desc_elem.get_text(strip=True) if desc_elem else ""
 
-            # Extract job URL
+            # 提取职位 URL
             link_elem = card.select_one("a[href]")
             job_url = ""
             if link_elem:
                 href = link_elem.get("href", "")
                 job_url = urljoin(base_url, href)
 
-            # Extract job ID from URL or generate
+            # 从 URL 提取职位 ID 或生成
             job_id = self._extract_job_id(job_url)
 
             return {
@@ -229,21 +229,21 @@ class JobMarketScraper(BaseConnector):
             return None
 
     def _extract_job_id(self, url: str) -> str:
-        """Extract job ID from URL."""
+        """从 URL 提取职位 ID。"""
         import hashlib
 
-        # Use URL hash as fallback ID
+        # 使用 URL 哈希作为备用 ID
         return hashlib.md5(url.encode()).hexdigest()[:16]
 
     def _is_relevant(self, job_data: Dict) -> bool:
         """
-        Check if job is relevant (contains math-related keywords).
+        检查职位是否相关（包含数学相关关键词）。
 
         Args:
-            job_data: Extracted job data
+            job_data: 提取的职位数据
 
         Returns:
-            True if relevant
+            如果相关则返回 True
         """
         text = f"{job_data.get('title', '')} {job_data.get('description', '')}".lower()
 
@@ -251,15 +251,15 @@ class JobMarketScraper(BaseConnector):
 
     def normalize(self, raw_data: Any) -> RawDocument:
         """
-        Normalize job data to RawDocument format.
+        将职位数据标准化为 RawDocument 格式。
 
         Args:
-            raw_data: Extracted job data dict
+            raw_data: 提取的职位数据字典
 
         Returns:
-            Normalized RawDocument
+            标准化的 RawDocument
         """
-        # Combine title and description for content
+        # 合并标题和描述作为内容
         content = f"{raw_data.get('title', '')}\n\n"
         content += f"Company: {raw_data.get('company', 'Unknown')}\n"
         content += f"Location: {raw_data.get('location', 'Unknown')}\n\n"
@@ -272,7 +272,7 @@ class JobMarketScraper(BaseConnector):
             title=raw_data.get("title", "Untitled"),
             content=content,
             url=raw_data.get("url"),
-            published_date=datetime.utcnow(),  # Would extract actual date
+            published_date=datetime.utcnow(),  # 会提取实际日期
             metadata={
                 "company": raw_data.get("company"),
                 "location": raw_data.get("location"),
@@ -281,7 +281,7 @@ class JobMarketScraper(BaseConnector):
         )
 
 
-# Factory function for easy instantiation
+# 用于轻松实例化的工厂函数
 def create_job_scraper(**kwargs) -> JobMarketScraper:
-    """Create a configured job scraper instance."""
+    """创建一个配置好的职位爬虫实例。"""
     return JobMarketScraper(**kwargs)

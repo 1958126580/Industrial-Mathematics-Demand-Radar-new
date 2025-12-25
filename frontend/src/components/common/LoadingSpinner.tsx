@@ -1,7 +1,7 @@
 /**
- * IMDRS V2.0 Loading Spinner Component
+ * IMDRS V2.0 加载动画组件
  *
- * A customizable loading spinner for async operations.
+ * 用于异步操作的可自定义加载动画。
  */
 
 import React from 'react';
@@ -13,7 +13,7 @@ interface LoadingSpinnerProps {
 }
 
 /**
- * Animated loading spinner with configurable size and color.
+ * 可配置大小和颜色的动画加载旋转器。
  */
 const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
   size = 'medium',

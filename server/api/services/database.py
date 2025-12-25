@@ -1,21 +1,20 @@
 """
 IMDRS V2.0 Database Service
 
-This module provides database connection management using SQLAlchemy
-with async PostgreSQL support. It handles:
-- Connection pool initialization
-- Session management with context managers
-- Graceful connection cleanup
+本模块使用 SQLAlchemy 提供支持异步 PostgreSQL 的数据库连接管理，主要功能包括：
+- 连接池初始化
+- 使用上下文管理器进行会话管理
+- 优雅的连接清理
 
-Usage:
-    # Initialize at startup
+使用方法：
+    # 启动时初始化
     await init_database()
 
-    # Use in route handlers
+    # 在路由处理函数中使用
     async with get_db_session() as session:
         result = await session.execute(query)
 
-    # Cleanup at shutdown
+    # 关闭时清理
     await close_database()
 """
 
@@ -37,18 +36,18 @@ from server.config import settings
 logger = structlog.get_logger(__name__)
 
 
-# Global engine and session factory
+# 全局引擎和会话工厂
 _engine: Optional[AsyncEngine] = None
 _session_factory: Optional[async_sessionmaker[AsyncSession]] = None
 
 
 class Base(DeclarativeBase):
     """
-    SQLAlchemy declarative base for all ORM models.
+    所有 ORM 模型的 SQLAlchemy 声明基类。
 
-    All database models should inherit from this base class.
+    所有数据库模型都应该继承这个基类。
 
-    Example:
+    示例：
         class User(Base):
             __tablename__ = "users"
             id = Column(Integer, primary_key=True)
@@ -60,13 +59,12 @@ class Base(DeclarativeBase):
 
 async def init_database() -> None:
     """
-    Initialize the database connection pool.
+    初始化数据库连接池。
 
-    Creates the async engine and session factory. Should be called
-    once at application startup.
+    创建异步引擎和会话工厂。应该在应用启动时调用一次。
 
-    Raises:
-        Exception: If connection to database fails
+    抛出异常：
+        Exception: 如果连接数据库失败
     """
     global _engine, _session_factory
 
@@ -77,17 +75,17 @@ async def init_database() -> None:
     )
 
     try:
-        # Create async engine with connection pooling
+        # 创建带连接池的异步引擎
         _engine = create_async_engine(
             settings.DATABASE_URL,
             echo=settings.DB_ECHO,
             pool_size=settings.DB_POOL_SIZE,
             max_overflow=settings.DB_MAX_OVERFLOW,
-            pool_pre_ping=True,  # Verify connections before use
-            pool_recycle=3600,  # Recycle connections after 1 hour
+            pool_pre_ping=True,  # 使用前验证连接
+            pool_recycle=3600,  # 1小时后回收连接
         )
 
-        # Create session factory
+        # 创建会话工厂
         _session_factory = async_sessionmaker(
             bind=_engine,
             class_=AsyncSession,
@@ -96,7 +94,7 @@ async def init_database() -> None:
             autoflush=False,
         )
 
-        # Test the connection
+        # 测试连接
         async with _engine.begin() as conn:
             await conn.execute("SELECT 1")
 
@@ -109,9 +107,9 @@ async def init_database() -> None:
 
 async def close_database() -> None:
     """
-    Close the database connection pool.
+    关闭数据库连接池。
 
-    Should be called at application shutdown for graceful cleanup.
+    应该在应用关闭时调用以进行优雅清理。
     """
     global _engine, _session_factory
 
@@ -124,10 +122,10 @@ async def close_database() -> None:
 
 async def get_database() -> Optional[AsyncEngine]:
     """
-    Get the database engine.
+    获取数据库引擎。
 
-    Returns:
-        AsyncEngine if initialized, None otherwise
+    返回：
+        如果已初始化则返回 AsyncEngine，否则返回 None
     """
     return _engine
 
@@ -135,22 +133,21 @@ async def get_database() -> Optional[AsyncEngine]:
 @asynccontextmanager
 async def get_db_session() -> AsyncGenerator[AsyncSession, None]:
     """
-    Get a database session as a context manager.
+    获取数据库会话作为上下文管理器。
 
-    Provides a session that automatically commits on success and
-    rolls back on exception.
+    提供一个会话，成功时自动提交，异常时自动回滚。
 
-    Yields:
-        AsyncSession: Database session for queries
+    生成：
+        AsyncSession: 用于查询的数据库会话
 
-    Raises:
-        RuntimeError: If database is not initialized
+    抛出异常：
+        RuntimeError: 如果数据库未初始化
 
-    Example:
+    示例：
         async with get_db_session() as session:
             user = await session.get(User, user_id)
             user.name = "New Name"
-            # Automatically commits on context exit
+            # 上下文退出时自动提交
     """
     if _session_factory is None:
         raise RuntimeError(
@@ -172,9 +169,9 @@ async def get_db_session() -> AsyncGenerator[AsyncSession, None]:
 
 async def get_db_session_dependency() -> AsyncGenerator[AsyncSession, None]:
     """
-    FastAPI dependency for database sessions.
+    FastAPI 依赖注入用的数据库会话。
 
-    Usage:
+    使用方法：
         @router.get("/items")
         async def get_items(session: AsyncSession = Depends(get_db_session_dependency)):
             ...
@@ -184,22 +181,22 @@ async def get_db_session_dependency() -> AsyncGenerator[AsyncSession, None]:
 
 
 # =============================================================================
-# Database Utilities
+# 数据库工具函数
 # =============================================================================
 
 
 async def execute_raw_query(query: str, params: Optional[dict] = None) -> list:
     """
-    Execute a raw SQL query and return results.
+    执行原始 SQL 查询并返回结果。
 
-    Args:
-        query: SQL query string
-        params: Optional query parameters
+    参数：
+        query: SQL 查询字符串
+        params: 可选的查询参数
 
-    Returns:
-        List of result rows
+    返回：
+        结果行列表
 
-    Example:
+    示例：
         results = await execute_raw_query(
             "SELECT * FROM users WHERE email = :email",
             {"email": "user@example.com"}
@@ -212,13 +209,13 @@ async def execute_raw_query(query: str, params: Optional[dict] = None) -> list:
 
 async def check_table_exists(table_name: str) -> bool:
     """
-    Check if a table exists in the database.
+    检查数据库中是否存在指定表。
 
-    Args:
-        table_name: Name of the table to check
+    参数：
+        table_name: 要检查的表名
 
-    Returns:
-        True if table exists, False otherwise
+    返回：
+        如果表存在返回 True，否则返回 False
     """
     query = """
         SELECT EXISTS (
@@ -233,10 +230,10 @@ async def check_table_exists(table_name: str) -> bool:
 
 async def get_database_stats() -> dict:
     """
-    Get database statistics for monitoring.
+    获取数据库统计信息用于监控。
 
-    Returns:
-        Dict with database statistics
+    返回：
+        包含数据库统计信息的字典
     """
     if _engine is None:
         return {"status": "not_initialized"}
@@ -253,18 +250,18 @@ async def get_database_stats() -> dict:
 
 
 # =============================================================================
-# Test Database Support
+# 测试数据库支持
 # =============================================================================
 
 
 def create_test_engine() -> AsyncEngine:
     """
-    Create a test database engine with in-memory SQLite or test PostgreSQL.
+    创建测试数据库引擎（使用内存 SQLite 或测试 PostgreSQL）。
 
-    Used for unit testing without affecting the production database.
+    用于单元测试，不影响生产数据库。
 
-    Returns:
-        AsyncEngine for testing
+    返回：
+        用于测试的 AsyncEngine
     """
     test_url = settings.DATABASE_URL.replace(
         settings.DB_NAME,
@@ -274,15 +271,15 @@ def create_test_engine() -> AsyncEngine:
     return create_async_engine(
         test_url,
         echo=True,
-        poolclass=NullPool,  # Disable pooling for tests
+        poolclass=NullPool,  # 测试时禁用连接池
     )
 
 
 async def create_all_tables() -> None:
     """
-    Create all database tables.
+    创建所有数据库表。
 
-    Used for initial setup and testing.
+    用于初始设置和测试。
     """
     if _engine is None:
         raise RuntimeError("Database not initialized")
@@ -295,9 +292,9 @@ async def create_all_tables() -> None:
 
 async def drop_all_tables() -> None:
     """
-    Drop all database tables.
+    删除所有数据库表。
 
-    WARNING: This is destructive! Only use in development/testing.
+    警告：这是破坏性操作！仅在开发/测试环境中使用。
     """
     if _engine is None:
         raise RuntimeError("Database not initialized")

@@ -1,7 +1,7 @@
 /**
- * IMDRS V2.0 API Services Index
+ * IMDRS V2.0 API 服务索引
  *
- * Re-exports all API services for convenient imports.
+ * 重新导出所有 API 服务以便于导入。
  */
 
 export { default as apiClient } from './client';

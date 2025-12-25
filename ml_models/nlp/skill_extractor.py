@@ -1,18 +1,18 @@
 """
-IMDRS V2.0 Skill Entity Extractor
+IMDRS V2.0 技能实体提取器
 
-This module provides NLP-based skill extraction from text.
-Uses a hybrid approach combining:
-- Pre-trained NER models (spaCy)
-- Custom rule-based patterns
-- Skill taxonomy matching
-- Embedding-based similarity
+本模块提供基于 NLP 的文本技能提取功能。
+使用混合方法，结合：
+- 预训练的 NER 模型 (spaCy)
+- 自定义基于规则的模式
+- 技能分类体系匹配
+- 基于 embedding 的相似度
 
-Features:
-- Mathematical skill term extraction
-- Confidence scoring
-- Context extraction
-- Taxonomy alignment
+功能特性：
+- 数学技能术语提取
+- 置信度评分
+- 上下文提取
+- 分类体系对齐
 """
 
 import re
@@ -29,17 +29,17 @@ logger = structlog.get_logger(__name__)
 @dataclass
 class ExtractedSkill:
     """
-    Represents an extracted skill entity.
+    表示提取的技能实体。
 
-    Attributes:
-        text: The extracted skill text/phrase
-        start: Start position in source text
-        end: End position in source text
-        confidence: Extraction confidence (0-1)
-        skill_id: Matched skill ID from taxonomy (if matched)
-        skill_name: Canonical skill name (if matched)
-        context: Surrounding text context
-        extraction_method: How the skill was extracted
+    属性：
+        text: 提取的技能文本/短语
+        start: 在源文本中的起始位置
+        end: 在源文本中的结束位置
+        confidence: 提取置信度 (0-1)
+        skill_id: 从分类体系匹配的技能 ID（如果已匹配）
+        skill_name: 规范化的技能名称（如果已匹配）
+        context: 周围的文本上下文
+        extraction_method: 技能提取方法
     """
 
     text: str
@@ -54,15 +54,15 @@ class ExtractedSkill:
 
 class SkillEntityExtractor:
     """
-    Hybrid skill entity extractor.
+    混合式技能实体提取器。
 
-    Combines multiple extraction methods:
-    1. Rule-based pattern matching for known skill terms
-    2. spaCy NER for entity recognition
-    3. Embedding-based similarity for fuzzy matching
+    结合多种提取方法：
+    1. 基于规则的模式匹配，用于已知技能术语
+    2. spaCy NER 进行实体识别
+    3. 基于 embedding 的相似度进行模糊匹配
     """
 
-    # Mathematical skill patterns (regex)
+    # 数学技能模式 (regex)
     SKILL_PATTERNS = [
         # ML/AI
         r"\b(machine learning|deep learning|neural network|transformer|reinforcement learning)\b",
@@ -105,7 +105,7 @@ class SkillEntityExtractor:
         r"\b(portfolio optimization|markowitz|mean-variance)\b",
     ]
 
-    # Common skill terms (exact match)
+    # 常见技能术语（精确匹配）
     SKILL_TERMS = {
         "machine learning": "Machine Learning",
         "deep learning": "Deep Learning",
@@ -131,12 +131,12 @@ class SkillEntityExtractor:
         confidence_threshold: float = 0.7,
     ):
         """
-        Initialize the skill extractor.
+        初始化技能提取器。
 
-        Args:
-            use_spacy: Whether to use spaCy NER
-            use_embeddings: Whether to use embedding similarity
-            confidence_threshold: Minimum confidence for extraction
+        参数：
+            use_spacy: 是否使用 spaCy NER
+            use_embeddings: 是否使用 embedding 相似度
+            confidence_threshold: 提取的最小置信度阈值
         """
         self.use_spacy = use_spacy
         self.use_embeddings = use_embeddings
@@ -146,16 +146,16 @@ class SkillEntityExtractor:
         self._embedding_model = None
         self._compiled_patterns = None
 
-        # Compile regex patterns
+        # 编译 regex 模式
         self._compile_patterns()
 
     def _compile_patterns(self) -> None:
-        """Compile regex patterns for efficiency."""
+        """编译正则表达式模式以提高效率。"""
         combined_pattern = "|".join(f"({p})" for p in self.SKILL_PATTERNS)
         self._compiled_patterns = re.compile(combined_pattern, re.IGNORECASE)
 
     async def load_models(self) -> None:
-        """Load NLP models (lazy loading)."""
+        """加载 NLP 模型（延迟加载）。"""
         if self.use_spacy and self._nlp is None:
             try:
                 import spacy
@@ -178,13 +178,13 @@ class SkillEntityExtractor:
 
     def extract(self, text: str) -> List[ExtractedSkill]:
         """
-        Extract skills from text.
+        从文本中提取技能。
 
-        Args:
-            text: Input text to analyze
+        参数：
+            text: 待分析的输入文本
 
-        Returns:
-            List of extracted skills
+        返回：
+            提取的技能列表
         """
         if not text or not text.strip():
             return []
@@ -192,7 +192,7 @@ class SkillEntityExtractor:
         extracted = []
         seen_spans = set()
 
-        # Method 1: Pattern-based extraction
+        # 方法 1：基于模式的提取
         pattern_skills = self._extract_with_patterns(text)
         for skill in pattern_skills:
             span_key = (skill.start, skill.end)
@@ -200,7 +200,7 @@ class SkillEntityExtractor:
                 extracted.append(skill)
                 seen_spans.add(span_key)
 
-        # Method 2: Exact term matching
+        # 方法 2：精确术语匹配
         term_skills = self._extract_with_terms(text)
         for skill in term_skills:
             span_key = (skill.start, skill.end)
@@ -208,7 +208,7 @@ class SkillEntityExtractor:
                 extracted.append(skill)
                 seen_spans.add(span_key)
 
-        # Method 3: spaCy NER (if enabled and loaded)
+        # 方法 3：spaCy NER（如果启用且已加载）
         if self.use_spacy and self._nlp is not None:
             ner_skills = self._extract_with_ner(text)
             for skill in ner_skills:
@@ -217,10 +217,10 @@ class SkillEntityExtractor:
                     extracted.append(skill)
                     seen_spans.add(span_key)
 
-        # Filter by confidence threshold
+        # 按置信度阈值过滤
         extracted = [s for s in extracted if s.confidence >= self.confidence_threshold]
 
-        # Sort by position in text
+        # 按文本位置排序
         extracted.sort(key=lambda s: s.start)
 
         logger.debug("Skills extracted", count=len(extracted))
@@ -228,7 +228,7 @@ class SkillEntityExtractor:
         return extracted
 
     def _extract_with_patterns(self, text: str) -> List[ExtractedSkill]:
-        """Extract skills using regex patterns."""
+        """使用正则表达式模式提取技能。"""
         skills = []
 
         for match in self._compiled_patterns.finditer(text):
@@ -236,7 +236,7 @@ class SkillEntityExtractor:
             start = match.start()
             end = match.end()
 
-            # Get context (50 chars before and after)
+            # 获取上下文（前后各 50 个字符）
             context_start = max(0, start - 50)
             context_end = min(len(text), end + 50)
             context = text[context_start:context_end]
@@ -245,7 +245,7 @@ class SkillEntityExtractor:
                 text=skill_text,
                 start=start,
                 end=end,
-                confidence=0.9,  # High confidence for pattern matches
+                confidence=0.9,  # 模式匹配的高置信度
                 context=context,
                 extraction_method="pattern",
             ))
@@ -253,24 +253,24 @@ class SkillEntityExtractor:
         return skills
 
     def _extract_with_terms(self, text: str) -> List[ExtractedSkill]:
-        """Extract skills using exact term matching."""
+        """使用精确术语匹配提取技能。"""
         skills = []
         text_lower = text.lower()
 
         for term, canonical_name in self.SKILL_TERMS.items():
-            # Find all occurrences
+            # 查找所有出现位置
             start = 0
             while True:
                 idx = text_lower.find(term, start)
                 if idx == -1:
                     break
 
-                # Check word boundaries
+                # 检查词边界
                 before_ok = idx == 0 or not text_lower[idx - 1].isalnum()
                 after_ok = idx + len(term) >= len(text_lower) or not text_lower[idx + len(term)].isalnum()
 
                 if before_ok and after_ok:
-                    # Get context
+                    # 获取上下文
                     context_start = max(0, idx - 50)
                     context_end = min(len(text), idx + len(term) + 50)
                     context = text[context_start:context_end]
@@ -279,7 +279,7 @@ class SkillEntityExtractor:
                         text=text[idx:idx + len(term)],
                         start=idx,
                         end=idx + len(term),
-                        confidence=0.95,  # Very high for exact matches
+                        confidence=0.95,  # 精确匹配的极高置信度
                         skill_name=canonical_name,
                         context=context,
                         extraction_method="term_match",
@@ -290,7 +290,7 @@ class SkillEntityExtractor:
         return skills
 
     def _extract_with_ner(self, text: str) -> List[ExtractedSkill]:
-        """Extract skills using spaCy NER."""
+        """使用 spaCy NER 提取技能。"""
         if self._nlp is None:
             return []
 
@@ -298,15 +298,15 @@ class SkillEntityExtractor:
         doc = self._nlp(text)
 
         for ent in doc.ents:
-            # Focus on relevant entity types
+            # 关注相关的实体类型
             if ent.label_ in ["ORG", "PRODUCT", "WORK_OF_ART"]:
-                # Check if it looks like a skill
+                # 检查是否看起来像技能
                 if self._is_potential_skill(ent.text):
                     skills.append(ExtractedSkill(
                         text=ent.text,
                         start=ent.start_char,
                         end=ent.end_char,
-                        confidence=0.7,  # Lower confidence for NER
+                        confidence=0.7,  # NER 的较低置信度
                         context=text[max(0, ent.start_char - 50):min(len(text), ent.end_char + 50)],
                         extraction_method="ner",
                     ))
@@ -314,14 +314,14 @@ class SkillEntityExtractor:
         return skills
 
     def _is_potential_skill(self, text: str) -> bool:
-        """Check if text looks like a potential skill."""
+        """检查文本是否看起来像潜在的技能。"""
         text_lower = text.lower()
 
-        # Must be reasonable length
+        # 必须是合理的长度
         if len(text) < 3 or len(text) > 50:
             return False
 
-        # Check for skill-related keywords
+        # 检查与技能相关的关键词
         skill_indicators = [
             "learning", "analysis", "processing", "optimization",
             "modeling", "programming", "algorithm", "method",
@@ -336,28 +336,28 @@ class SkillEntityExtractor:
         taxonomy: List[Dict],
     ) -> List[ExtractedSkill]:
         """
-        Match extracted skills to the skill taxonomy.
+        将提取的技能与技能分类体系匹配。
 
-        Args:
-            extracted_skills: Extracted skills
-            taxonomy: List of skill dicts with id, name, aliases
+        参数：
+            extracted_skills: 提取的技能列表
+            taxonomy: 包含 id、name、aliases 的技能字典列表
 
-        Returns:
-            Skills with matched IDs
+        返回：
+            带有匹配 ID 的技能列表
         """
-        # Build lookup dictionary
+        # 构建查找字典
         name_to_id = {}
         for skill in taxonomy:
             name_to_id[skill["name"].lower()] = skill["id"]
             for alias in skill.get("aliases", []):
                 name_to_id[alias.lower()] = skill["id"]
 
-        # Match skills
+        # 匹配技能
         for skill in extracted_skills:
             text_lower = skill.text.lower()
             if text_lower in name_to_id:
                 skill.skill_id = name_to_id[text_lower]
-                # Find canonical name
+                # 查找规范化名称
                 for tax_skill in taxonomy:
                     if tax_skill["id"] == skill.skill_id:
                         skill.skill_name = tax_skill["name"]
@@ -366,9 +366,9 @@ class SkillEntityExtractor:
         return extracted_skills
 
 
-# Warm-up function for startup
+# 启动时的预热函数
 async def warm_up_models() -> None:
-    """Pre-load ML models during application startup."""
+    """在应用程序启动时预加载 ML 模型。"""
     extractor = SkillEntityExtractor()
     await extractor.load_models()
     logger.info("NLP models warmed up")

@@ -1,7 +1,7 @@
 /**
- * IMDRS V2.0 SkillDetail Page
- * 
- * Placeholder page component.
+ * IMDRS V2.0 技能详情页面
+ *
+ * 占位符页面组件。
  */
 
 import React from 'react';

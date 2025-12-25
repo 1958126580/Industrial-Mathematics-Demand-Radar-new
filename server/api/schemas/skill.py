@@ -1,14 +1,14 @@
 """
-IMDRS V2.0 Skill Schemas
+IMDRS V2.0 技能 Schemas
 
-This module defines Pydantic models for mathematical skill entities:
-- Skill creation and updates
-- Skill responses with demand metrics
-- Skill filtering and search
-- Skills with gap scores for analytics
+本模块定义了数学技能实体的 Pydantic 模型:
+- 技能创建和更新
+- 带需求指标的技能响应
+- 技能过滤和搜索
+- 带差距分数的技能用于分析
 
-Skills are core entities representing mathematical competencies
-that are extracted from job postings, research papers, and patents.
+技能是代表数学能力的核心实体,
+这些能力从职位发布、研究论文和专利中提取。
 """
 
 from datetime import datetime
@@ -20,10 +20,10 @@ from pydantic import BaseModel, Field, field_validator
 
 class SkillCategory(str, Enum):
     """
-    Enumeration of mathematical skill categories.
+    数学技能类别枚举。
 
-    Based on the AMS Mathematics Subject Classification with additions
-    for applied and computational areas.
+    基于 AMS 数学学科分类,
+    并增加了应用和计算领域。
     """
 
     ALGEBRA = "algebra"
@@ -51,67 +51,67 @@ class SkillCategory(str, Enum):
 
 class SkillLevel(str, Enum):
     """
-    Skill demand/complexity level classification.
+    技能需求/复杂度等级分类。
     """
 
-    FOUNDATIONAL = "foundational"  # Basic, widely taught
-    INTERMEDIATE = "intermediate"  # Advanced undergraduate
-    ADVANCED = "advanced"  # Graduate level
-    SPECIALIZED = "specialized"  # PhD/Research level
-    EMERGING = "emerging"  # New, rapidly evolving
+    FOUNDATIONAL = "foundational"  # 基础,广泛教授
+    INTERMEDIATE = "intermediate"  # 高级本科
+    ADVANCED = "advanced"  # 研究生水平
+    SPECIALIZED = "specialized"  # 博士/研究水平
+    EMERGING = "emerging"  # 新兴,快速发展
 
 
 class SkillBase(BaseModel):
     """
-    Base skill schema with common fields.
+    具有公共字段的基础技能 schema。
 
-    Contains the fundamental attributes shared across create/update operations.
+    包含创建/更新操作中共享的基本属性。
     """
 
     name: str = Field(
         min_length=2,
         max_length=200,
-        description="Name of the mathematical skill",
+        description="数学技能的名称",
         examples=["Topological Data Analysis"],
     )
     category: SkillCategory = Field(
-        description="Primary category of the skill",
+        description="技能的主要类别",
         examples=[SkillCategory.DATA_SCIENCE],
     )
     description: Optional[str] = Field(
         default=None,
         max_length=2000,
-        description="Detailed description of the skill",
+        description="技能的详细描述",
         examples=["Application of topological methods to analyze complex datasets"],
     )
     aliases: Optional[List[str]] = Field(
         default=None,
         max_length=20,
-        description="Alternative names or abbreviations",
+        description="别名或缩写",
         examples=[["TDA", "persistent homology"]],
     )
     parent_skill_id: Optional[int] = Field(
         default=None,
-        description="ID of parent skill for hierarchical organization",
+        description="用于层次组织的父技能 ID",
     )
     level: SkillLevel = Field(
         default=SkillLevel.INTERMEDIATE,
-        description="Skill complexity/demand level",
+        description="技能复杂度/需求等级",
     )
     keywords: Optional[List[str]] = Field(
         default=None,
         max_length=30,
-        description="Related keywords for search",
+        description="用于搜索的相关关键词",
         examples=[["topology", "data analysis", "shape analysis"]],
     )
 
 
 class SkillCreate(SkillBase):
     """
-    Skill creation schema.
+    技能创建 schema。
 
-    Used when adding a new skill to the system.
-    Includes all fields from SkillBase.
+    用于向系统添加新技能。
+    包括 SkillBase 的所有字段。
     """
 
     class Config:
@@ -129,47 +129,47 @@ class SkillCreate(SkillBase):
 
 class SkillUpdate(BaseModel):
     """
-    Skill update schema.
+    技能更新 schema。
 
-    All fields are optional - only provided fields will be updated.
+    所有字段都是可选的 - 只会更新提供的字段。
     """
 
     name: Optional[str] = Field(
         default=None,
         min_length=2,
         max_length=200,
-        description="Updated skill name",
+        description="更新的技能名称",
     )
     category: Optional[SkillCategory] = Field(
         default=None,
-        description="Updated category",
+        description="更新的类别",
     )
     description: Optional[str] = Field(
         default=None,
         max_length=2000,
-        description="Updated description",
+        description="更新的描述",
     )
     aliases: Optional[List[str]] = Field(
         default=None,
         max_length=20,
-        description="Updated aliases",
+        description="更新的别名",
     )
     parent_skill_id: Optional[int] = Field(
         default=None,
-        description="Updated parent skill ID",
+        description="更新的父技能 ID",
     )
     level: Optional[SkillLevel] = Field(
         default=None,
-        description="Updated level",
+        description="更新的等级",
     )
     keywords: Optional[List[str]] = Field(
         default=None,
         max_length=30,
-        description="Updated keywords",
+        description="更新的关键词",
     )
     is_active: Optional[bool] = Field(
         default=None,
-        description="Whether the skill is active",
+        description="技能是否活跃",
     )
 
     class Config:
@@ -183,57 +183,57 @@ class SkillUpdate(BaseModel):
 
 class SkillResponse(SkillBase):
     """
-    Skill response schema.
+    技能响应 schema。
 
-    Returned when fetching skill information.
-    Includes metadata and basic demand statistics.
+    获取技能信息时返回。
+    包括元数据和基本需求统计。
 
     Attributes:
-        id: Unique skill identifier
-        is_active: Whether the skill is currently active
-        mention_count: Total mentions across all sources
-        demand_score: Normalized demand score (0-100)
-        trend_direction: Current trend (rising, stable, declining)
-        created_at: When the skill was added
-        updated_at: Last update timestamp
+        id: 唯一技能标识符
+        is_active: 技能当前是否活跃
+        mention_count: 所有来源的总提及次数
+        demand_score: 标准化需求分数(0-100)
+        trend_direction: 当前趋势(上升、稳定、下降)
+        created_at: 技能添加时间
+        updated_at: 最后更新时间戳
     """
 
     id: int = Field(
-        description="Unique skill identifier",
+        description="唯一技能标识符",
         examples=[1],
     )
     is_active: bool = Field(
         default=True,
-        description="Whether the skill is active",
+        description="技能是否活跃",
     )
     mention_count: int = Field(
         default=0,
         ge=0,
-        description="Total mentions across all sources",
+        description="所有来源的总提及次数",
         examples=[1500],
     )
     demand_score: float = Field(
         default=0.0,
         ge=0,
         le=100,
-        description="Normalized demand score (0-100)",
+        description="标准化需求分数(0-100)",
         examples=[75.5],
     )
     trend_direction: str = Field(
         default="stable",
-        description="Current trend direction",
+        description="当前趋势方向",
         examples=["rising"],
     )
     related_skills: Optional[List[int]] = Field(
         default=None,
-        description="IDs of related skills",
+        description="相关技能的 ID",
     )
     created_at: datetime = Field(
-        description="Creation timestamp",
+        description="创建时间戳",
     )
     updated_at: Optional[datetime] = Field(
         default=None,
-        description="Last update timestamp",
+        description="最后更新时间戳",
     )
 
     class Config:
@@ -257,50 +257,50 @@ class SkillResponse(SkillBase):
 
 class SkillFilter(BaseModel):
     """
-    Skill filtering parameters.
+    技能过滤参数。
 
-    Used for filtering skills in list endpoints.
+    用于在列表端点中过滤技能。
     """
 
     category: Optional[SkillCategory] = Field(
         default=None,
-        description="Filter by category",
+        description="按类别过滤",
     )
     level: Optional[SkillLevel] = Field(
         default=None,
-        description="Filter by complexity level",
+        description="按复杂度等级过滤",
     )
     min_demand_score: Optional[float] = Field(
         default=None,
         ge=0,
         le=100,
-        description="Minimum demand score",
+        description="最低需求分数",
     )
     max_demand_score: Optional[float] = Field(
         default=None,
         ge=0,
         le=100,
-        description="Maximum demand score",
+        description="最高需求分数",
     )
     trend_direction: Optional[str] = Field(
         default=None,
         pattern="^(rising|stable|declining)$",
-        description="Filter by trend direction",
+        description="按趋势方向过滤",
     )
     search_query: Optional[str] = Field(
         default=None,
         max_length=200,
-        description="Text search in name, description, keywords",
+        description="在名称、描述、关键词中进行文本搜索",
     )
     is_active: Optional[bool] = Field(
         default=True,
-        description="Filter by active status",
+        description="按活跃状态过滤",
     )
 
     @field_validator("max_demand_score")
     @classmethod
     def validate_score_range(cls, v: Optional[float], info) -> Optional[float]:
-        """Ensure max score is greater than min score."""
+        """确保最高分数大于最低分数。"""
         if v is not None and info.data.get("min_demand_score") is not None:
             if v < info.data["min_demand_score"]:
                 raise ValueError("max_demand_score must be >= min_demand_score")
@@ -309,28 +309,27 @@ class SkillFilter(BaseModel):
 
 class SkillWithGapScore(SkillResponse):
     """
-    Skill response with demand-supply gap analysis.
+    带需求-供给差距分析的技能响应。
 
-    Extended schema that includes gap score calculations
-    for a specific industry context.
+    扩展的 schema,包含针对特定行业背景的差距分数计算。
 
     Attributes:
-        gap_score: Calculated demand-supply gap score
-        gap_score_breakdown: Components of the gap score
-        industry_id: Industry context for the gap score
-        industry_name: Name of the industry
-        forecast: Predicted future gap score
+        gap_score: 计算的需求-供给差距分数
+        gap_score_breakdown: 差距分数的组成部分
+        industry_id: 差距分数的行业背景
+        industry_name: 行业名称
+        forecast: 预测的未来差距分数
     """
 
     gap_score: float = Field(
         ge=0,
         le=100,
-        description="Demand-supply gap score (0-100)",
+        description="需求-供给差距分数(0-100)",
         examples=[68.5],
     )
     gap_score_breakdown: Optional[dict] = Field(
         default=None,
-        description="Components of the gap score calculation",
+        description="差距分数计算的组成部分",
         examples=[
             {
                 "demand_volume": 0.8,
@@ -342,16 +341,16 @@ class SkillWithGapScore(SkillResponse):
     )
     industry_id: Optional[int] = Field(
         default=None,
-        description="Industry context for gap score",
+        description="差距分数的行业背景",
     )
     industry_name: Optional[str] = Field(
         default=None,
-        description="Name of the industry",
+        description="行业名称",
         examples=["FinTech"],
     )
     forecast: Optional[dict] = Field(
         default=None,
-        description="Predicted future gap scores",
+        description="预测的未来差距分数",
         examples=[
             {
                 "3_months": 72.0,
@@ -367,49 +366,49 @@ class SkillWithGapScore(SkillResponse):
 
 class SkillTrend(BaseModel):
     """
-    Skill trend data point.
+    技能趋势数据点。
 
-    Represents demand metrics for a skill at a specific point in time.
+    表示特定时间点的技能需求指标。
     """
 
     date: datetime = Field(
-        description="Date of the data point",
+        description="数据点的日期",
     )
     mention_count: int = Field(
         ge=0,
-        description="Number of mentions on this date",
+        description="该日期的提及次数",
     )
     demand_score: float = Field(
         ge=0,
         le=100,
-        description="Demand score on this date",
+        description="该日期的需求分数",
     )
     source_breakdown: Optional[dict] = Field(
         default=None,
-        description="Mentions by source type",
+        description="按来源类型的提及次数",
         examples=[{"jobs": 100, "papers": 50, "patents": 10}],
     )
 
 
 class SkillComparisonRequest(BaseModel):
     """
-    Request schema for comparing multiple skills.
+    比较多个技能的请求 schema。
     """
 
     skill_ids: List[int] = Field(
         min_length=2,
         max_length=10,
-        description="List of skill IDs to compare (2-10)",
+        description="要比较的技能 ID 列表(2-10个)",
     )
     industry_id: Optional[int] = Field(
         default=None,
-        description="Optional industry context for comparison",
+        description="用于比较的可选行业背景",
     )
     time_range_days: int = Field(
         default=365,
         ge=30,
         le=1825,
-        description="Time range for trend comparison (30-1825 days)",
+        description="趋势比较的时间范围(30-1825天)",
     )
 
     class Config:
@@ -424,24 +423,24 @@ class SkillComparisonRequest(BaseModel):
 
 class SkillRelationship(BaseModel):
     """
-    Relationship between two skills.
+    两个技能之间的关系。
 
-    Represents edges in the skill knowledge graph.
+    表示技能知识图谱中的边。
     """
 
     source_skill_id: int = Field(
-        description="Source skill ID",
+        description="源技能 ID",
     )
     target_skill_id: int = Field(
-        description="Target skill ID",
+        description="目标技能 ID",
     )
     relationship_type: str = Field(
-        description="Type of relationship",
+        description="关系类型",
         examples=["prerequisite", "related", "specialization"],
     )
     strength: float = Field(
         ge=0,
         le=1,
-        description="Relationship strength (0-1)",
+        description="关系强度(0-1)",
         examples=[0.85],
     )

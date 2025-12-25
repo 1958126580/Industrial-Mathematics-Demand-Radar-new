@@ -1,17 +1,17 @@
 /**
- * IMDRS V2.0 Workspaces Redux Slice
+ * IMDRS V2.0 工作空间 Redux Slice
  *
- * Manages collaborative workspace state including:
- * - Workspace CRUD operations
- * - Workspace members
- * - Shared analyses
+ * 管理协作工作空间状态，包括：
+ * - 工作空间 CRUD 操作
+ * - 工作空间成员
+ * - 共享分析
  */
 
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { workspacesService } from '@/services/api/workspacesService';
 import type { Workspace, WorkspaceMember, SharedAnalysis } from '@/types';
 
-// Workspaces state interface
+// Workspaces state 接口
 interface WorkspacesState {
   items: Workspace[];
   selectedWorkspace: Workspace | null;
@@ -21,7 +21,7 @@ interface WorkspacesState {
   error: string | null;
 }
 
-// Initial state
+// 初始状态
 const initialState: WorkspacesState = {
   items: [],
   selectedWorkspace: null,
@@ -31,10 +31,10 @@ const initialState: WorkspacesState = {
   error: null,
 };
 
-// Async thunks
+// Async thunk
 
 /**
- * Fetch user's workspaces.
+ * 获取用户的工作空间。
  */
 export const fetchWorkspaces = createAsyncThunk(
   'workspaces/fetchWorkspaces',
@@ -51,7 +51,7 @@ export const fetchWorkspaces = createAsyncThunk(
 );
 
 /**
- * Fetch workspace by ID.
+ * 根据 ID 获取工作空间。
  */
 export const fetchWorkspaceById = createAsyncThunk(
   'workspaces/fetchWorkspaceById',
@@ -68,7 +68,7 @@ export const fetchWorkspaceById = createAsyncThunk(
 );
 
 /**
- * Create new workspace.
+ * 创建新工作空间。
  */
 export const createWorkspace = createAsyncThunk(
   'workspaces/createWorkspace',
@@ -88,7 +88,7 @@ export const createWorkspace = createAsyncThunk(
 );
 
 /**
- * Update workspace.
+ * 更新工作空间。
  */
 export const updateWorkspace = createAsyncThunk(
   'workspaces/updateWorkspace',
@@ -108,7 +108,7 @@ export const updateWorkspace = createAsyncThunk(
 );
 
 /**
- * Delete workspace.
+ * 删除工作空间。
  */
 export const deleteWorkspace = createAsyncThunk(
   'workspaces/deleteWorkspace',
@@ -125,7 +125,7 @@ export const deleteWorkspace = createAsyncThunk(
 );
 
 /**
- * Fetch workspace members.
+ * 获取工作空间成员。
  */
 export const fetchWorkspaceMembers = createAsyncThunk(
   'workspaces/fetchMembers',
@@ -142,7 +142,7 @@ export const fetchWorkspaceMembers = createAsyncThunk(
 );
 
 /**
- * Add member to workspace.
+ * 将成员添加到工作空间。
  */
 export const addWorkspaceMember = createAsyncThunk(
   'workspaces/addMember',
@@ -162,7 +162,7 @@ export const addWorkspaceMember = createAsyncThunk(
 );
 
 /**
- * Remove member from workspace.
+ * 从工作空间中移除成员。
  */
 export const removeWorkspaceMember = createAsyncThunk(
   'workspaces/removeMember',
@@ -182,7 +182,7 @@ export const removeWorkspaceMember = createAsyncThunk(
 );
 
 /**
- * Share analysis in workspace.
+ * 在工作空间中共享分析。
  */
 export const shareAnalysis = createAsyncThunk(
   'workspaces/shareAnalysis',
@@ -207,7 +207,7 @@ export const shareAnalysis = createAsyncThunk(
 );
 
 /**
- * Fetch shared analyses in workspace.
+ * 获取工作空间中的共享分析。
  */
 export const fetchSharedAnalyses = createAsyncThunk(
   'workspaces/fetchSharedAnalyses',
@@ -228,17 +228,17 @@ const workspacesSlice = createSlice({
   name: 'workspaces',
   initialState,
   reducers: {
-    // Set selected workspace
+    // 设置选中的工作空间
     setSelectedWorkspace: (state, action: PayloadAction<Workspace | null>) => {
       state.selectedWorkspace = action.payload;
     },
-    // Clear error
+    // 清除错误
     clearError: (state) => {
       state.error = null;
     },
   },
   extraReducers: (builder) => {
-    // Fetch workspaces
+    // 获取工作空间
     builder
       .addCase(fetchWorkspaces.pending, (state) => {
         state.isLoading = true;
@@ -253,7 +253,7 @@ const workspacesSlice = createSlice({
         state.error = action.payload as string;
       });
 
-    // Fetch workspace by ID
+    // 根据 ID 获取工作空间
     builder
       .addCase(fetchWorkspaceById.pending, (state) => {
         state.isLoading = true;
@@ -267,7 +267,7 @@ const workspacesSlice = createSlice({
         state.error = action.payload as string;
       });
 
-    // Create workspace
+    // 创建工作空间
     builder
       .addCase(createWorkspace.pending, (state) => {
         state.isLoading = true;
@@ -281,7 +281,7 @@ const workspacesSlice = createSlice({
         state.error = action.payload as string;
       });
 
-    // Update workspace
+    // 更新工作空间
     builder
       .addCase(updateWorkspace.fulfilled, (state, action) => {
         const index = state.items.findIndex(
@@ -295,7 +295,7 @@ const workspacesSlice = createSlice({
         }
       });
 
-    // Delete workspace
+    // 删除工作空间
     builder
       .addCase(deleteWorkspace.fulfilled, (state, action) => {
         state.items = state.items.filter((w) => w.id !== action.payload);
@@ -304,7 +304,7 @@ const workspacesSlice = createSlice({
         }
       });
 
-    // Fetch members
+    // 获取成员
     builder
       .addCase(fetchWorkspaceMembers.pending, (state) => {
         state.isLoading = true;
@@ -318,24 +318,24 @@ const workspacesSlice = createSlice({
         state.error = action.payload as string;
       });
 
-    // Add member
+    // 添加成员
     builder.addCase(addWorkspaceMember.fulfilled, (state, action) => {
       state.members.push(action.payload);
     });
 
-    // Remove member
+    // 移除成员
     builder.addCase(removeWorkspaceMember.fulfilled, (state, action) => {
       state.members = state.members.filter(
         (m) => m.userId !== action.payload
       );
     });
 
-    // Share analysis
+    // 共享分析
     builder.addCase(shareAnalysis.fulfilled, (state, action) => {
       state.sharedAnalyses.push(action.payload);
     });
 
-    // Fetch shared analyses
+    // 获取共享分析
     builder
       .addCase(fetchSharedAnalyses.pending, (state) => {
         state.isLoading = true;

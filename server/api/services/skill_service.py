@@ -1,11 +1,11 @@
 """
 IMDRS V2.0 Skill Service
 
-This module provides skill management functionality:
-- Skill CRUD operations
-- Skill trends and analysis
-- Related skills discovery
-- Emerging skills detection
+本模块提供技能管理功能：
+- 技能 CRUD 操作
+- 技能趋势和分析
+- 相关技能发现
+- 新兴技能检测
 """
 
 from datetime import datetime, timezone
@@ -28,20 +28,20 @@ logger = structlog.get_logger(__name__)
 
 class SkillService:
     """
-    Service for skill management operations.
+    技能管理操作的服务类。
 
-    Handles skill CRUD, trend analysis, and relationship discovery.
+    处理技能 CRUD、趋势分析和关系发现。
     """
 
     async def create_skill(self, skill_data: SkillCreate) -> SkillResponse:
         """
-        Create a new skill.
+        创建新技能。
 
-        Args:
-            skill_data: Skill creation data
+        参数：
+            skill_data: 技能创建数据
 
-        Returns:
-            Created skill
+        返回：
+            创建的技能
         """
         skill = SkillResponse(
             id=1,
@@ -63,25 +63,25 @@ class SkillService:
 
     async def get_skill_by_id(self, skill_id: int) -> Optional[SkillResponse]:
         """
-        Get skill by ID.
+        根据 ID 获取技能。
 
-        Args:
-            skill_id: Skill ID
+        参数：
+            skill_id: 技能 ID
 
-        Returns:
-            SkillResponse if found
+        返回：
+            如果找到返回 SkillResponse
         """
         return None
 
     async def get_skill_by_name(self, name: str) -> Optional[SkillResponse]:
         """
-        Get skill by name.
+        根据名称获取技能。
 
-        Args:
-            name: Skill name
+        参数：
+            name: 技能名称
 
-        Returns:
-            SkillResponse if found
+        返回：
+            如果找到返回 SkillResponse
         """
         return None
 
@@ -91,27 +91,27 @@ class SkillService:
         update_data: SkillUpdate,
     ) -> Optional[SkillResponse]:
         """
-        Update a skill.
+        更新技能。
 
-        Args:
-            skill_id: Skill ID
-            update_data: Fields to update
+        参数：
+            skill_id: 技能 ID
+            update_data: 要更新的字段
 
-        Returns:
-            Updated skill
+        返回：
+            更新后的技能
         """
         logger.info("Skill updated", skill_id=skill_id)
         return None
 
     async def delete_skill(self, skill_id: int) -> bool:
         """
-        Delete (soft) a skill.
+        删除（软删除）技能。
 
-        Args:
-            skill_id: Skill ID
+        参数：
+            skill_id: 技能 ID
 
-        Returns:
-            True if deleted
+        返回：
+            如果已删除返回 True
         """
         logger.info("Skill deleted", skill_id=skill_id)
         return True
@@ -125,26 +125,26 @@ class SkillService:
         sort_order: str = "desc",
     ) -> Tuple[List[SkillResponse], int]:
         """
-        List skills with filtering.
+        列出技能，支持过滤。
 
-        Args:
-            filters: Filter parameters
-            page: Page number
-            page_size: Items per page
-            sort_by: Sort field
-            sort_order: Sort direction
+        参数：
+            filters: 过滤参数
+            page: 页码
+            page_size: 每页项数
+            sort_by: 排序字段
+            sort_order: 排序方向
 
-        Returns:
-            Tuple of (skills, total_count)
+        返回：
+            元组 (技能列表, 总数)
         """
         return [], 0
 
     async def get_categories_with_counts(self) -> List[dict]:
         """
-        Get all categories with skill counts.
+        获取所有分类及其技能计数。
 
-        Returns:
-            List of {category, count} dicts
+        返回：
+            {category, count} 字典列表
         """
         return []
 
@@ -155,15 +155,15 @@ class SkillService:
         min_growth_rate: float = 10.0,
     ) -> List[SkillWithGapScore]:
         """
-        Get skills with rapidly growing demand.
+        获取需求快速增长的技能。
 
-        Args:
-            industry_id: Optional industry filter
-            limit: Maximum results
-            min_growth_rate: Minimum growth rate
+        参数：
+            industry_id: 可选的行业过滤
+            limit: 最大结果数
+            min_growth_rate: 最小增长率
 
-        Returns:
-            List of emerging skills
+        返回：
+            新兴技能列表
         """
         return []
 
@@ -174,15 +174,15 @@ class SkillService:
         time_range_days: int = 365,
     ) -> dict:
         """
-        Compare multiple skills.
+        比较多个技能。
 
-        Args:
-            skill_ids: Skills to compare
-            industry_id: Industry context
-            time_range_days: Time range
+        参数：
+            skill_ids: 要比较的技能
+            industry_id: 行业上下文
+            time_range_days: 时间范围
 
-        Returns:
-            Comparison data
+        返回：
+            比较数据
         """
         return {
             "skills": [],
@@ -198,16 +198,16 @@ class SkillService:
         granularity: str = "week",
     ) -> List[SkillTrend]:
         """
-        Get historical trend data for a skill.
+        获取技能的历史趋势数据。
 
-        Args:
-            skill_id: Skill ID
-            industry_id: Industry filter
-            days: Time range
-            granularity: Data frequency
+        参数：
+            skill_id: 技能 ID
+            industry_id: 行业过滤
+            days: 时间范围
+            granularity: 数据频率
 
-        Returns:
-            List of trend data points
+        返回：
+            趋势数据点列表
         """
         return []
 
@@ -218,14 +218,14 @@ class SkillService:
         limit: int = 10,
     ) -> List[SkillRelationship]:
         """
-        Get skills related to the specified skill.
+        获取与指定技能相关的技能。
 
-        Args:
-            skill_id: Source skill
-            relationship_type: Filter by type
-            limit: Maximum results
+        参数：
+            skill_id: 源技能
+            relationship_type: 按类型过滤
+            limit: 最大结果数
 
-        Returns:
-            List of skill relationships
+        返回：
+            技能关系列表
         """
         return []

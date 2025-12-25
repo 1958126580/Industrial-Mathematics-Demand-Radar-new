@@ -1,14 +1,14 @@
 """
-IMDRS V2.0 Rate Limiting Middleware
+IMDRS V2.0 速率限制中间件
 
-This module implements rate limiting to prevent API abuse and ensure fair usage.
-It uses Redis for distributed rate limiting across multiple server instances.
+本模块实现速率限制以防止 API 滥用并确保公平使用。
+它使用 Redis 在多个服务器实例之间实现分布式速率限制。
 
-Features:
-- Token bucket algorithm for smooth rate limiting
-- Per-user and per-IP rate limits
-- Configurable limits for different user tiers
-- Automatic retry-after header inclusion
+功能特性：
+- 用于平滑速率限制的 token bucket 算法
+- 按用户和按 IP 的速率限制
+- 针对不同用户层级的可配置限制
+- 自动包含 retry-after header
 """
 
 import time
@@ -23,7 +23,7 @@ from server.api.middleware.exception_handlers import RateLimitException
 logger = structlog.get_logger(__name__)
 
 
-# Rate limit tiers (requests per minute)
+# 速率限制层级（每分钟请求数）
 RATE_LIMITS = {
     "anonymous": 30,
     "basic": 60,
@@ -31,7 +31,7 @@ RATE_LIMITS = {
     "admin": 300,
 }
 
-# Burst allowance (additional requests allowed in short bursts)
+# 突发容量（短时间内允许的额外请求数）
 BURST_ALLOWANCE = {
     "anonymous": 5,
     "basic": 10,
@@ -42,32 +42,32 @@ BURST_ALLOWANCE = {
 
 class RateLimiter:
     """
-    Rate limiter using the token bucket algorithm.
+    使用 token bucket 算法的速率限制器。
 
-    This class implements distributed rate limiting using Redis as a backend.
-    It supports multiple rate limit tiers based on user type.
+    此类使用 Redis 作为后端实现分布式速率限制。
+    支持基于用户类型的多个速率限制层级。
 
-    Attributes:
-        redis: Redis client for storing rate limit counters
-        window_size: Time window in seconds for rate calculation
+    属性：
+        redis: 用于存储速率限制计数器的 Redis 客户端
+        window_size: 用于速率计算的时间窗口（秒）
     """
 
     def __init__(self, window_size: int = 60):
         """
-        Initialize the rate limiter.
+        初始化速率限制器。
 
-        Args:
-            window_size: Time window in seconds (default: 60 = 1 minute)
+        参数：
+            window_size: 时间窗口（秒）（默认：60 = 1 分钟）
         """
         self.window_size = window_size
         self._redis = None
 
     async def _get_redis(self):
         """
-        Get or create Redis connection.
+        获取或创建 Redis 连接。
 
-        Returns:
-            Redis client instance or None if unavailable
+        返回值：
+            Redis 客户端实例，如果不可用则返回 None
         """
         if self._redis is None:
             try:
@@ -81,26 +81,25 @@ class RateLimiter:
 
     def _get_client_identifier(self, request: Request) -> str:
         """
-        Extract a unique identifier for the client.
+        提取客户端的唯一标识符。
 
-        Uses the authenticated user ID if available, otherwise falls back
-        to the client IP address.
+        如果可用，使用已认证的用户 ID，否则回退到客户端 IP 地址。
 
-        Args:
-            request: The incoming HTTP request
+        参数：
+            request: 传入的 HTTP 请求
 
-        Returns:
-            String identifier for the client
+        返回值：
+            客户端的字符串标识符
         """
-        # Check for authenticated user
+        # 检查已认证的用户
         if hasattr(request.state, "user") and request.state.user:
             return f"user:{request.state.user.id}"
 
-        # Fall back to IP address
-        # Handle X-Forwarded-For for clients behind proxies
+        # 回退到 IP 地址
+        # 处理代理后面客户端的 X-Forwarded-For
         forwarded_for = request.headers.get("X-Forwarded-For")
         if forwarded_for:
-            # Take the first IP (original client)
+            # 取第一个 IP（原始客户端）
             client_ip = forwarded_for.split(",")[0].strip()
         else:
             client_ip = request.client.host if request.client else "unknown"
@@ -109,15 +108,15 @@ class RateLimiter:
 
     def _get_user_tier(self, request: Request) -> str:
         """
-        Determine the user's rate limit tier.
+        确定用户的速率限制层级。
 
-        Args:
-            request: The incoming HTTP request
+        参数：
+            request: 传入的 HTTP 请求
 
-        Returns:
-            String tier name (anonymous, basic, premium, admin)
+        返回值：
+            层级名称字符串（anonymous, basic, premium, admin）
         """
-        # Check for authenticated user with role
+        # 检查具有角色的已认证用户
         if hasattr(request.state, "user") and request.state.user:
             user = request.state.user
             if hasattr(user, "role"):
@@ -138,66 +137,66 @@ class RateLimiter:
         custom_key: Optional[str] = None,
     ) -> Tuple[bool, int, int]:
         """
-        Check if a request is within rate limits.
+        检查请求是否在速率限制范围内。
 
-        Uses a sliding window algorithm to track request counts.
+        使用滑动窗口算法跟踪请求计数。
 
-        Args:
-            request: The incoming HTTP request
-            custom_limit: Optional override for the rate limit
-            custom_key: Optional custom key for rate limiting
+        参数：
+            request: 传入的 HTTP 请求
+            custom_limit: 可选的速率限制覆盖值
+            custom_key: 可选的自定义速率限制键
 
-        Returns:
-            Tuple of (allowed: bool, remaining: int, reset_time: int)
+        返回值：
+            元组 (allowed: bool, remaining: int, reset_time: int)
         """
         redis = await self._get_redis()
 
-        # If Redis is unavailable, allow the request (fail open)
+        # 如果 Redis 不可用，允许请求（失败时开放）
         if redis is None:
             return True, -1, 0
 
-        # Build the rate limit key
+        # 构建速率限制键
         identifier = custom_key or self._get_client_identifier(request)
         tier = self._get_user_tier(request)
         key = f"ratelimit:{identifier}:{tier}"
 
-        # Get the rate limit for this tier
+        # 获取此层级的速率限制
         limit = custom_limit or RATE_LIMITS.get(tier, 30)
         burst = BURST_ALLOWANCE.get(tier, 5)
         total_limit = limit + burst
 
-        # Current timestamp
+        # 当前时间戳
         now = int(time.time())
         window_start = now - self.window_size
 
         try:
-            # Use Redis pipeline for atomic operations
+            # 使用 Redis pipeline 进行原子操作
             async with redis.pipeline(transaction=True) as pipe:
-                # Remove old entries outside the window
+                # 删除窗口外的旧条目
                 await pipe.zremrangebyscore(key, 0, window_start)
 
-                # Count current requests in window
+                # 统计窗口内的当前请求数
                 await pipe.zcard(key)
 
-                # Add current request
+                # 添加当前请求
                 await pipe.zadd(key, {str(now): now})
 
-                # Set expiry on the key
+                # 设置键的过期时间
                 await pipe.expire(key, self.window_size * 2)
 
-                # Execute pipeline
+                # 执行 pipeline
                 results = await pipe.execute()
 
-            # Get the count (result of zcard)
+            # 获取计数（zcard 的结果）
             current_count = results[1]
 
-            # Calculate remaining requests
+            # 计算剩余请求数
             remaining = max(0, total_limit - current_count - 1)
 
-            # Calculate reset time
+            # 计算重置时间
             reset_time = now + self.window_size
 
-            # Check if over limit
+            # 检查是否超过限制
             if current_count >= total_limit:
                 logger.warning(
                     "Rate limit exceeded",
@@ -212,7 +211,7 @@ class RateLimiter:
 
         except Exception as e:
             logger.error("Rate limit check failed", error=str(e))
-            # Fail open on errors
+            # 出错时失败开放
             return True, -1, 0
 
     async def get_rate_limit_headers(
@@ -220,13 +219,13 @@ class RateLimiter:
         request: Request,
     ) -> dict[str, str]:
         """
-        Get rate limit headers for the response.
+        获取响应的速率限制 header。
 
-        Args:
-            request: The incoming HTTP request
+        参数：
+            request: 传入的 HTTP 请求
 
-        Returns:
-            Dictionary of rate limit headers
+        返回值：
+            速率限制 header 字典
         """
         tier = self._get_user_tier(request)
         limit = RATE_LIMITS.get(tier, 30)
@@ -241,23 +240,23 @@ class RateLimiter:
         }
 
 
-# Global rate limiter instance
+# 全局速率限制器实例
 rate_limiter = RateLimiter()
 
 
 async def rate_limit_dependency(request: Request) -> None:
     """
-    FastAPI dependency for rate limiting.
+    用于速率限制的 FastAPI 依赖项。
 
-    Add this to route dependencies to enforce rate limits.
+    将此项添加到路由依赖项中以执行速率限制。
 
-    Args:
-        request: The incoming HTTP request
+    参数：
+        request: 传入的 HTTP 请求
 
-    Raises:
-        RateLimitException: If rate limit is exceeded
+    异常：
+        RateLimitException: 如果超过速率限制
 
-    Usage:
+    使用方法：
         @router.get("/endpoint", dependencies=[Depends(rate_limit_dependency)])
         async def endpoint():
             pass
@@ -271,26 +270,26 @@ async def rate_limit_dependency(request: Request) -> None:
 
 def rate_limit(requests_per_minute: int = 60):
     """
-    Decorator factory for custom rate limits.
+    自定义速率限制的装饰器工厂函数。
 
-    Creates a dependency with a custom rate limit for specific endpoints.
+    为特定端点创建具有自定义速率限制的依赖项。
 
-    Args:
-        requests_per_minute: Maximum requests allowed per minute
+    参数：
+        requests_per_minute: 每分钟允许的最大请求数
 
-    Returns:
-        Dependency function for rate limiting
+    返回值：
+        用于速率限制的依赖函数
 
-    Usage:
+    使用方法：
         @router.get("/heavy-endpoint")
         async def heavy_endpoint(
-            _: None = Depends(rate_limit(10))  # Only 10 requests/minute
+            _: None = Depends(rate_limit(10))  # 仅 10 次请求/分钟
         ):
             pass
     """
 
     async def custom_rate_limit(request: Request) -> None:
-        """Custom rate limit check with specified limit."""
+        """使用指定限制进行自定义速率限制检查。"""
         allowed, remaining, reset_time = await rate_limiter.check_rate_limit(
             request, custom_limit=requests_per_minute
         )

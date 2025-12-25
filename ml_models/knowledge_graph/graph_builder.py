@@ -1,15 +1,14 @@
 """
-IMDRS V2.0 Knowledge Graph Builder
+IMDRS V2.0 知识图谱构建器
 
-This module constructs and manages the knowledge graph of skills,
-industries, companies, and their relationships.
+本模块构建和管理技能、行业、公司及其关系的知识图谱。
 
-Features:
-- Graph construction from extracted entities
-- Relationship aggregation
-- Graph querying and traversal
-- Graph persistence
-- Subgraph extraction
+功能特性：
+- 从提取的实体构建图谱
+- 关系聚合
+- 图谱查询和遍历
+- 图谱持久化
+- 子图提取
 """
 
 from typing import List, Dict, Optional, Set, Tuple, Any
@@ -31,15 +30,15 @@ logger = structlog.get_logger(__name__)
 @dataclass
 class GraphNode:
     """
-    A node in the knowledge graph.
+    知识图谱中的节点。
 
-    Attributes:
-        id: Unique node identifier
-        type: Node type (skill, industry, company)
-        name: Node name
-        properties: Additional node properties
-        created_at: Creation timestamp
-        updated_at: Last update timestamp
+    属性：
+        id: 唯一节点标识符
+        type: 节点类型（skill、industry、company）
+        name: 节点名称
+        properties: 额外的节点属性
+        created_at: 创建时间戳
+        updated_at: 最后更新时间戳
     """
 
     id: int
@@ -61,17 +60,17 @@ class GraphNode:
 @dataclass
 class GraphEdge:
     """
-    An edge in the knowledge graph.
+    知识图谱中的边。
 
-    Attributes:
-        source_id: Source node ID
-        source_type: Source node type
-        target_id: Target node ID
-        target_type: Target node type
-        relation_type: Type of relationship
-        weight: Edge weight (based on confidence)
-        properties: Additional edge properties
-        created_at: Creation timestamp
+    属性：
+        source_id: 源节点 ID
+        source_type: 源节点类型
+        target_id: 目标节点 ID
+        target_type: 目标节点类型
+        relation_type: 关系类型
+        weight: 边权重（基于置信度）
+        properties: 额外的边属性
+        created_at: 创建时间戳
     """
 
     source_id: int
@@ -95,7 +94,7 @@ class GraphEdge:
 
 @dataclass
 class GraphStats:
-    """Statistics about the knowledge graph."""
+    """关于知识图谱的统计信息。"""
 
     total_nodes: int
     total_edges: int
@@ -107,28 +106,28 @@ class GraphStats:
 
 class KnowledgeGraphBuilder:
     """
-    Builds and manages the knowledge graph.
+    构建和管理知识图谱。
 
-    The graph contains:
-    - Skill nodes: Mathematical and technical skills
-    - Industry nodes: Industry sectors
-    - Company nodes: Organizations
-    - Edges: Relationships between entities
+    图谱包含：
+    - 技能节点：数学和技术技能
+    - 行业节点：行业领域
+    - 公司节点：组织
+    - 边：实体之间的关系
     """
 
     def __init__(self):
-        """Initialize the knowledge graph builder."""
-        # Node storage: {(id, type): GraphNode}
+        """初始化知识图谱构建器。"""
+        # 节点存储：{(id, type): GraphNode}
         self._nodes: Dict[Tuple[int, str], GraphNode] = {}
 
-        # Edge storage: {(source_id, source_type, target_id, target_type, rel_type): GraphEdge}
+        # 边存储：{(source_id, source_type, target_id, target_type, rel_type): GraphEdge}
         self._edges: Dict[Tuple, GraphEdge] = {}
 
-        # Adjacency lists for efficient traversal
+        # 邻接表用于高效遍历
         self._outgoing: Dict[Tuple[int, str], List[GraphEdge]] = defaultdict(list)
         self._incoming: Dict[Tuple[int, str], List[GraphEdge]] = defaultdict(list)
 
-        # Type indices for efficient type-based lookups
+        # 类型索引用于高效的基于类型的查找
         self._nodes_by_type: Dict[str, Set[int]] = defaultdict(set)
 
     def add_node(
@@ -139,28 +138,28 @@ class KnowledgeGraphBuilder:
         properties: Dict = None,
     ) -> GraphNode:
         """
-        Add a node to the graph.
+        向图谱添加节点。
 
-        Args:
-            node_id: Unique node identifier
-            node_type: Type of node (skill, industry, company)
-            name: Node name
-            properties: Additional properties
+        参数：
+            node_id: 唯一节点标识符
+            node_type: 节点类型（skill、industry、company）
+            name: 节点名称
+            properties: 额外属性
 
-        Returns:
-            Created or updated GraphNode
+        返回：
+            创建或更新的 GraphNode
         """
         key = (node_id, node_type)
 
         if key in self._nodes:
-            # Update existing node
+            # 更新现有节点
             node = self._nodes[key]
             node.name = name
             if properties:
                 node.properties.update(properties)
             node.updated_at = datetime.utcnow()
         else:
-            # Create new node
+            # 创建新节点
             node = GraphNode(
                 id=node_id,
                 type=node_type,
@@ -183,30 +182,30 @@ class KnowledgeGraphBuilder:
         properties: Dict = None,
     ) -> GraphEdge:
         """
-        Add an edge to the graph.
+        向图谱添加边。
 
-        Args:
-            source_id: Source node ID
-            source_type: Source node type
-            target_id: Target node ID
-            target_type: Target node type
-            relation_type: Type of relationship
-            weight: Edge weight
-            properties: Additional properties
+        参数：
+            source_id: 源节点 ID
+            source_type: 源节点类型
+            target_id: 目标节点 ID
+            target_type: 目标节点类型
+            relation_type: 关系类型
+            weight: 边权重
+            properties: 额外属性
 
-        Returns:
-            Created or updated GraphEdge
+        返回：
+            创建或更新的 GraphEdge
         """
         edge_key = (source_id, source_type, target_id, target_type, relation_type)
 
         if edge_key in self._edges:
-            # Update existing edge (accumulate weight)
+            # 更新现有边（累积权重）
             edge = self._edges[edge_key]
-            edge.weight = min(2.0, edge.weight + weight * 0.1)  # Damped accumulation
+            edge.weight = min(2.0, edge.weight + weight * 0.1)  # 阻尼累积
             if properties:
                 edge.properties.update(properties)
         else:
-            # Create new edge
+            # 创建新边
             edge = GraphEdge(
                 source_id=source_id,
                 source_type=source_type,
@@ -218,7 +217,7 @@ class KnowledgeGraphBuilder:
             )
             self._edges[edge_key] = edge
 
-            # Update adjacency lists
+            # 更新邻接表
             source_key = (source_id, source_type)
             target_key = (target_id, target_type)
             self._outgoing[source_key].append(edge)
@@ -228,13 +227,13 @@ class KnowledgeGraphBuilder:
 
     def add_relationship(self, relationship: Relationship) -> GraphEdge:
         """
-        Add a relationship as an edge.
+        将关系添加为边。
 
-        Args:
-            relationship: Extracted relationship
+        参数：
+            relationship: 提取的关系
 
-        Returns:
-            Created graph edge
+        返回：
+            创建的图边
         """
         return self.add_edge(
             source_id=relationship.source_id,
@@ -255,26 +254,26 @@ class KnowledgeGraphBuilder:
         node_type: str,
     ) -> Optional[GraphNode]:
         """
-        Get a node by ID and type.
+        通过 ID 和类型获取节点。
 
-        Args:
-            node_id: Node identifier
-            node_type: Node type
+        参数：
+            node_id: 节点标识符
+            node_type: 节点类型
 
-        Returns:
-            GraphNode or None
+        返回：
+            GraphNode 或 None
         """
         return self._nodes.get((node_id, node_type))
 
     def get_nodes_by_type(self, node_type: str) -> List[GraphNode]:
         """
-        Get all nodes of a specific type.
+        获取特定类型的所有节点。
 
-        Args:
-            node_type: Type to filter by
+        参数：
+            node_type: 要过滤的类型
 
-        Returns:
-            List of nodes
+        返回：
+            节点列表
         """
         node_ids = self._nodes_by_type.get(node_type, set())
         return [self._nodes[(nid, node_type)] for nid in node_ids]
@@ -287,16 +286,16 @@ class KnowledgeGraphBuilder:
         relation_types: List[RelationType] = None,
     ) -> List[Tuple[GraphNode, GraphEdge]]:
         """
-        Get neighboring nodes.
+        获取邻居节点。
 
-        Args:
-            node_id: Node identifier
-            node_type: Node type
-            direction: "outgoing", "incoming", or "both"
-            relation_types: Filter by relationship types
+        参数：
+            node_id: 节点标识符
+            node_type: 节点类型
+            direction: "outgoing"、"incoming" 或 "both"
+            relation_types: 按关系类型过滤
 
-        Returns:
-            List of (neighbor_node, edge) tuples
+        返回：
+            (neighbor_node, edge) 元组列表
         """
         neighbors = []
         node_key = (node_id, node_type)
@@ -326,15 +325,15 @@ class KnowledgeGraphBuilder:
         min_weight: float = 0.5,
     ) -> List[Tuple[GraphNode, float]]:
         """
-        Get skills related to a given skill.
+        获取与给定技能相关的技能。
 
-        Args:
-            skill_id: Source skill ID
-            max_depth: Maximum traversal depth
-            min_weight: Minimum edge weight to follow
+        参数：
+            skill_id: 源技能 ID
+            max_depth: 最大遍历深度
+            min_weight: 要跟随的最小边权重
 
-        Returns:
-            List of (skill_node, relevance_score) tuples
+        返回：
+            (skill_node, relevance_score) 元组列表
         """
         related = {}
         visited = set()
@@ -364,18 +363,18 @@ class KnowledgeGraphBuilder:
                 if edge.weight < min_weight:
                     continue
 
-                # Calculate relevance score
+                # 计算相关性分数
                 relevance = accumulated_weight * edge.weight
 
                 if neighbor.id not in related or related[neighbor.id] < relevance:
                     related[neighbor.id] = relevance
 
-                # Continue traversal
+                # 继续遍历
                 traverse(neighbor.id, depth + 1, relevance)
 
         traverse(skill_id, 0, 1.0)
 
-        # Sort by relevance
+        # 按相关性排序
         results = []
         for nid, relevance in sorted(related.items(), key=lambda x: -x[1]):
             node = self.get_node(nid, "skill")
@@ -390,14 +389,14 @@ class KnowledgeGraphBuilder:
         min_weight: float = 0.3,
     ) -> List[Tuple[GraphNode, float]]:
         """
-        Get skills demanded by an industry.
+        获取行业需求的技能。
 
-        Args:
-            industry_id: Industry identifier
-            min_weight: Minimum relationship weight
+        参数：
+            industry_id: 行业标识符
+            min_weight: 最小关系权重
 
-        Returns:
-            List of (skill_node, demand_score) tuples
+        返回：
+            (skill_node, demand_score) 元组列表
         """
         skills = []
 
@@ -415,7 +414,7 @@ class KnowledgeGraphBuilder:
             if neighbor.type == "skill" and edge.weight >= min_weight:
                 skills.append((neighbor, edge.weight))
 
-        # Sort by weight
+        # 按权重排序
         skills.sort(key=lambda x: -x[1])
 
         return skills
@@ -426,14 +425,14 @@ class KnowledgeGraphBuilder:
         min_weight: float = 0.3,
     ) -> List[Tuple[GraphNode, float]]:
         """
-        Get industries that demand a skill.
+        获取需求某技能的行业。
 
-        Args:
-            skill_id: Skill identifier
-            min_weight: Minimum relationship weight
+        参数：
+            skill_id: 技能标识符
+            min_weight: 最小关系权重
 
-        Returns:
-            List of (industry_node, demand_score) tuples
+        返回：
+            (industry_node, demand_score) 元组列表
         """
         industries = []
 
@@ -451,7 +450,7 @@ class KnowledgeGraphBuilder:
             if neighbor.type == "industry" and edge.weight >= min_weight:
                 industries.append((neighbor, edge.weight))
 
-        # Sort by weight
+        # 按权重排序
         industries.sort(key=lambda x: -x[1])
 
         return industries
@@ -463,20 +462,20 @@ class KnowledgeGraphBuilder:
         max_depth: int = 5,
     ) -> Optional[List[GraphNode]]:
         """
-        Find a path between two skills (learning path).
+        查找两个技能之间的路径（学习路径）。
 
-        Args:
-            source_skill_id: Starting skill ID
-            target_skill_id: Target skill ID
-            max_depth: Maximum path length
+        参数：
+            source_skill_id: 起始技能 ID
+            target_skill_id: 目标技能 ID
+            max_depth: 最大路径长度
 
-        Returns:
-            List of nodes in path, or None if no path exists
+        返回：
+            路径中的节点列表，如果不存在路径则返回 None
         """
         if source_skill_id == target_skill_id:
             return [self.get_node(source_skill_id, "skill")]
 
-        # BFS for shortest path
+        # BFS 寻找最短路径
         from collections import deque
 
         visited = {source_skill_id}
@@ -504,7 +503,7 @@ class KnowledgeGraphBuilder:
                     continue
 
                 if neighbor.id == target_skill_id:
-                    # Found path
+                    # 找到路径
                     full_path = path + [neighbor.id]
                     return [self.get_node(nid, "skill") for nid in full_path]
 
@@ -520,14 +519,14 @@ class KnowledgeGraphBuilder:
         include_neighbors: bool = True,
     ) -> "KnowledgeGraphBuilder":
         """
-        Extract a subgraph containing specified nodes.
+        提取包含指定节点的子图。
 
-        Args:
-            node_ids: List of (node_id, node_type) tuples
-            include_neighbors: Whether to include direct neighbors
+        参数：
+            node_ids: (node_id, node_type) 元组列表
+            include_neighbors: 是否包含直接邻居
 
-        Returns:
-            New KnowledgeGraphBuilder with subgraph
+        返回：
+            包含子图的新 KnowledgeGraphBuilder
         """
         subgraph = KnowledgeGraphBuilder()
         nodes_to_include = set(node_ids)
@@ -538,7 +537,7 @@ class KnowledgeGraphBuilder:
                 for neighbor, _ in neighbors:
                     nodes_to_include.add((neighbor.id, neighbor.type))
 
-        # Add nodes
+        # 添加节点
         for node_id, node_type in nodes_to_include:
             node = self.get_node(node_id, node_type)
             if node:
@@ -549,7 +548,7 @@ class KnowledgeGraphBuilder:
                     node.properties,
                 )
 
-        # Add edges between included nodes
+        # 添加包含节点之间的边
         for edge_key, edge in self._edges.items():
             source_key = (edge.source_id, edge.source_type)
             target_key = (edge.target_id, edge.target_type)
@@ -569,15 +568,15 @@ class KnowledgeGraphBuilder:
 
     def get_stats(self) -> GraphStats:
         """
-        Get statistics about the graph.
+        获取关于图谱的统计信息。
 
-        Returns:
-            GraphStats object
+        返回：
+            GraphStats 对象
         """
         total_nodes = len(self._nodes)
         total_edges = len(self._edges)
 
-        # Count by type
+        # 按类型计数
         nodes_by_type = {}
         for node_type, node_ids in self._nodes_by_type.items():
             nodes_by_type[node_type] = len(node_ids)
@@ -586,7 +585,7 @@ class KnowledgeGraphBuilder:
         for edge in self._edges.values():
             edges_by_type[edge.relation_type.value] += 1
 
-        # Calculate average degree
+        # 计算平均度
         avg_degree = 0.0
         if total_nodes > 0:
             total_degree = sum(
@@ -594,7 +593,7 @@ class KnowledgeGraphBuilder:
             )
             avg_degree = total_degree / total_nodes
 
-        # Calculate density
+        # 计算密度
         density = 0.0
         if total_nodes > 1:
             max_edges = total_nodes * (total_nodes - 1)
@@ -611,10 +610,10 @@ class KnowledgeGraphBuilder:
 
     def to_dict(self) -> Dict[str, Any]:
         """
-        Convert graph to dictionary for serialization.
+        将图谱转换为字典以进行序列化。
 
-        Returns:
-            Dictionary representation
+        返回：
+            字典表示
         """
         return {
             "nodes": [
@@ -646,19 +645,19 @@ class KnowledgeGraphBuilder:
 
     def from_dict(self, data: Dict[str, Any]) -> None:
         """
-        Load graph from dictionary.
+        从字典加载图谱。
 
-        Args:
-            data: Dictionary representation
+        参数：
+            data: 字典表示
         """
-        # Clear existing data
+        # 清除现有数据
         self._nodes.clear()
         self._edges.clear()
         self._outgoing.clear()
         self._incoming.clear()
         self._nodes_by_type.clear()
 
-        # Load nodes
+        # 加载节点
         for node_data in data.get("nodes", []):
             self.add_node(
                 node_data["id"],
@@ -667,7 +666,7 @@ class KnowledgeGraphBuilder:
                 node_data.get("properties", {}),
             )
 
-        # Load edges
+        # 加载边
         for edge_data in data.get("edges", []):
             self.add_edge(
                 edge_data["source_id"],
@@ -686,7 +685,7 @@ class KnowledgeGraphBuilder:
         )
 
     def clear(self) -> None:
-        """Clear all nodes and edges from the graph."""
+        """清除图谱中的所有节点和边。"""
         self._nodes.clear()
         self._edges.clear()
         self._outgoing.clear()

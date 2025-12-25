@@ -1,8 +1,8 @@
 """
-IMDRS V2.0 News & Industry Trend Fetcher
+IMDRS V2.0 新闻与行业趋势获取器
 
-This module provides news and industry report aggregation.
-Uses RSS feeds and news APIs to gather industry trends.
+该模块提供新闻和行业报告聚合功能。
+使用 RSS 源和新闻 API 收集行业趋势。
 """
 
 from datetime import datetime
@@ -19,13 +19,13 @@ logger = structlog.get_logger(__name__)
 
 class NewsIndustryTrendFetcher(BaseConnector):
     """
-    News and industry trend aggregator.
+    新闻和行业趋势聚合器。
 
-    Fetches news articles and industry reports relevant to
-    mathematical skills and industry demands.
+    获取与数学技能和行业需求相关的
+    新闻文章和行业报告。
     """
 
-    # RSS feeds for industry news
+    # 行业新闻的 RSS 源
     RSS_FEEDS = [
         ("mit_tech_review", "https://www.technologyreview.com/feed/"),
         ("hbr", "https://hbr.org/feed"),
@@ -38,11 +38,11 @@ class NewsIndustryTrendFetcher(BaseConnector):
         **kwargs,
     ):
         """
-        Initialize the news fetcher.
+        初始化新闻获取器。
 
         Args:
-            feeds: List of (name, url) tuples for RSS feeds
-            **kwargs: Base connector arguments
+            feeds: RSS 源的（名称、url）元组列表
+            **kwargs: 基础连接器参数
         """
         super().__init__(**kwargs)
         self.feeds = feeds or self.RSS_FEEDS
@@ -55,16 +55,16 @@ class NewsIndustryTrendFetcher(BaseConnector):
         **kwargs,
     ) -> AsyncIterator[RawDocument]:
         """
-        Fetch news from configured sources.
+        从配置的源获取新闻。
 
         Args:
-            query: Search query for filtering
-            max_results: Maximum results per source
+            query: 用于过滤的搜索查询
+            max_results: 每个源的最大结果数
 
         Yields:
-            RawDocument for each article
+            每篇文章的 RawDocument
         """
-        # Fetch from RSS feeds
+        # 从 RSS 源获取
         for feed_name, feed_url in self.feeds:
             try:
                 async for doc in self._fetch_rss(feed_name, feed_url, max_results):
@@ -72,7 +72,7 @@ class NewsIndustryTrendFetcher(BaseConnector):
             except Exception as e:
                 logger.warning(f"RSS feed {feed_name} failed", error=str(e))
 
-        # Fetch from News API if configured
+        # 如果配置了 News API，则从中获取
         if self.news_api_key and query:
             try:
                 async for doc in self._fetch_news_api(query, max_results):
@@ -87,15 +87,15 @@ class NewsIndustryTrendFetcher(BaseConnector):
         max_results: int,
     ) -> AsyncIterator[RawDocument]:
         """
-        Fetch articles from an RSS feed.
+        从 RSS 源获取文章。
 
         Args:
-            feed_name: Feed identifier
-            feed_url: RSS feed URL
-            max_results: Maximum items
+            feed_name: 源标识符
+            feed_url: RSS 源 URL
+            max_results: 最大项目数
 
         Yields:
-            RawDocument for each article
+            每篇文章的 RawDocument
         """
         logger.info(f"Fetching RSS feed: {feed_name}")
 
@@ -104,7 +104,7 @@ class NewsIndustryTrendFetcher(BaseConnector):
 
             root = ET.fromstring(xml_content)
 
-            # Handle both RSS and Atom formats
+            # 处理 RSS 和 Atom 两种格式
             items = root.findall(".//item") or root.findall(".//{http://www.w3.org/2005/Atom}entry")
 
             for i, item in enumerate(items[:max_results]):
@@ -120,17 +120,17 @@ class NewsIndustryTrendFetcher(BaseConnector):
 
     def _parse_rss_item(self, item: ET.Element, feed_name: str) -> Optional[Dict]:
         """
-        Parse an RSS/Atom item.
+        解析 RSS/Atom 项目。
 
         Args:
-            item: XML element
-            feed_name: Source feed name
+            item: XML 元素
+            feed_name: 源名称
 
         Returns:
-            Parsed article data
+            解析的文章数据
         """
         try:
-            # Try RSS format first
+            # 首先尝试 RSS 格式
             title_elem = item.find("title")
             title = title_elem.text if title_elem is not None else ""
 
@@ -150,7 +150,7 @@ class NewsIndustryTrendFetcher(BaseConnector):
                 except Exception:
                     pass
 
-            # Try Atom format if RSS didn't work
+            # 如果 RSS 不起作用，尝试 Atom 格式
             if not title:
                 ns = {"atom": "http://www.w3.org/2005/Atom"}
                 title_elem = item.find("atom:title", ns)
@@ -180,14 +180,14 @@ class NewsIndustryTrendFetcher(BaseConnector):
         max_results: int,
     ) -> AsyncIterator[RawDocument]:
         """
-        Fetch from NewsAPI.
+        从 NewsAPI 获取数据。
 
         Args:
-            query: Search query
-            max_results: Maximum results
+            query: 搜索查询
+            max_results: 最大结果数
 
         Yields:
-            RawDocument for each article
+            每篇文章的 RawDocument
         """
         base_url = "https://newsapi.org/v2/everything"
 
@@ -219,7 +219,7 @@ class NewsIndustryTrendFetcher(BaseConnector):
             logger.error("News API fetch failed", error=str(e))
 
     def _parse_date(self, date_str: Optional[str]) -> Optional[datetime]:
-        """Parse ISO date string."""
+        """解析 ISO 日期字符串。"""
         if not date_str:
             return None
         try:
@@ -229,20 +229,20 @@ class NewsIndustryTrendFetcher(BaseConnector):
 
     def normalize(self, raw_data: Any) -> RawDocument:
         """
-        Normalize article data to RawDocument format.
+        将文章数据标准化为 RawDocument 格式。
 
         Args:
-            raw_data: Parsed article data dict
+            raw_data: 解析的文章数据字典
 
         Returns:
-            Normalized RawDocument
+            标准化的 RawDocument
         """
         import hashlib
 
         content = f"{raw_data.get('title', '')}\n\n"
         content += raw_data.get("description", "")
 
-        # Generate ID from URL
+        # 从 URL 生成 ID
         url = raw_data.get("url", "")
         source_id = hashlib.md5(url.encode()).hexdigest()[:16]
 

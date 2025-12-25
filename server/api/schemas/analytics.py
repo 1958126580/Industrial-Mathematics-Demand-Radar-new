@@ -1,13 +1,13 @@
 """
-IMDRS V2.0 Analytics Schemas
+IMDRS V2.0 分析 Schemas
 
-This module defines Pydantic models for analytics and forecasting:
-- Gap score calculations and responses
-- Trend data points
-- Forecasting results
-- Demand-supply analysis
+本模块定义了分析和预测的 Pydantic 模型:
+- 差距分数计算和响应
+- 趋势数据点
+- 预测结果
+- 需求-供给分析
 
-These schemas support the Analytics & Forecasting Core (AC) module.
+这些 schemas 支持分析与预测核心(AC)模块。
 """
 
 from datetime import datetime
@@ -18,117 +18,117 @@ from pydantic import BaseModel, Field
 
 class TrendDataPoint(BaseModel):
     """
-    Single data point in a time series trend.
+    时间序列趋势中的单个数据点。
 
-    Used for historical demand/supply data visualization.
+    用于历史需求/供给数据可视化。
     """
 
     date: datetime = Field(
-        description="Date of the data point",
+        description="数据点的日期",
     )
     value: float = Field(
-        description="Metric value at this date",
+        description="该日期的指标值",
         examples=[75.5],
     )
     source_breakdown: Optional[dict] = Field(
         default=None,
-        description="Value breakdown by source",
+        description="按来源的值细分",
         examples=[{"jobs": 50, "papers": 20, "patents": 5.5}],
     )
 
 
 class GapScoreBreakdown(BaseModel):
     """
-    Breakdown of gap score calculation components.
+    差距分数计算组成部分的细分。
 
-    Shows how the final gap score was computed from its components.
+    显示最终差距分数如何从其组成部分计算得出。
     """
 
     demand_volume_score: float = Field(
         ge=0,
         le=1,
-        description="Normalized demand volume score",
+        description="标准化需求量分数",
         examples=[0.75],
     )
     supply_volume_score: float = Field(
         ge=0,
         le=1,
-        description="Normalized supply volume score",
+        description="标准化供给量分数",
         examples=[0.35],
     )
     demand_growth_rate: float = Field(
-        description="Demand growth rate (percentage)",
+        description="需求增长率(百分比)",
         examples=[25.5],
     )
     semantic_centrality: float = Field(
         ge=0,
         le=1,
-        description="Skill's centrality in knowledge graph",
+        description="技能在知识图谱中的中心性",
         examples=[0.6],
     )
     weight_demand_volume: float = Field(
         ge=0,
         le=1,
-        description="Weight applied to demand volume",
+        description="应用于需求量的权重",
         examples=[0.35],
     )
     weight_supply_volume: float = Field(
         ge=0,
         le=1,
-        description="Weight applied to supply volume",
+        description="应用于供给量的权重",
         examples=[0.25],
     )
     weight_growth_rate: float = Field(
         ge=0,
         le=1,
-        description="Weight applied to growth rate",
+        description="应用于增长率的权重",
         examples=[0.25],
     )
     weight_centrality: float = Field(
         ge=0,
         le=1,
-        description="Weight applied to centrality",
+        description="应用于中心性的权重",
         examples=[0.15],
     )
 
 
 class GapScoreResponse(BaseModel):
     """
-    Demand-supply gap score response.
+    需求-供给差距分数响应。
 
-    Contains the calculated gap score with full breakdown and context.
+    包含计算的差距分数及完整的细分和上下文。
     """
 
     skill_id: int = Field(
-        description="Skill identifier",
+        description="技能标识符",
     )
     skill_name: str = Field(
-        description="Skill name",
+        description="技能名称",
         examples=["Topological Data Analysis"],
     )
     industry_id: Optional[int] = Field(
         default=None,
-        description="Industry context (None for overall)",
+        description="行业背景(None 表示整体)",
     )
     industry_name: Optional[str] = Field(
         default=None,
-        description="Industry name",
+        description="行业名称",
     )
     gap_score: float = Field(
         ge=0,
         le=100,
-        description="Calculated gap score (0-100)",
+        description="计算的差距分数(0-100)",
         examples=[72.5],
     )
     gap_classification: str = Field(
-        description="Gap classification",
+        description="差距分类",
         examples=["high_demand"],
     )
     breakdown: GapScoreBreakdown = Field(
-        description="Score calculation breakdown",
+        description="分数计算细分",
     )
     demand_metrics: dict = Field(
-        description="Raw demand metrics",
+        description="原始需求指标",
         examples=[
             {
                 "job_posting_count": 500,
@@ -138,7 +138,7 @@ class GapScoreResponse(BaseModel):
         ],
     )
     supply_metrics: dict = Field(
-        description="Raw supply metrics",
+        description="原始供给指标",
         examples=[
             {
                 "research_paper_count": 120,
@@ -148,7 +148,7 @@ class GapScoreResponse(BaseModel):
         ],
     )
     calculated_at: datetime = Field(
-        description="When the score was calculated",
+        description="分数计算时间",
     )
 
     class Config:
@@ -185,69 +185,69 @@ class GapScoreResponse(BaseModel):
 
 class ForecastDataPoint(BaseModel):
     """
-    Single data point in a forecast.
+    预测中的单个数据点。
     """
 
     date: datetime = Field(
-        description="Forecasted date",
+        description="预测日期",
     )
     predicted_value: float = Field(
-        description="Predicted value",
+        description="预测值",
         examples=[78.5],
     )
     lower_bound: float = Field(
-        description="Lower confidence bound",
+        description="置信区间下界",
         examples=[72.0],
     )
     upper_bound: float = Field(
-        description="Upper confidence bound",
+        description="置信区间上界",
         examples=[85.0],
     )
     confidence_level: float = Field(
         ge=0,
         le=1,
-        description="Confidence level (e.g., 0.95 for 95%)",
+        description="置信水平(例如,0.95 表示 95%)",
         examples=[0.95],
     )
 
 
 class ForecastResponse(BaseModel):
     """
-    Skill demand forecast response.
+    技能需求预测响应。
 
-    Contains predicted future demand with confidence intervals.
+    包含预测的未来需求及置信区间。
     """
 
     skill_id: int = Field(
-        description="Skill identifier",
+        description="技能标识符",
     )
     skill_name: str = Field(
-        description="Skill name",
+        description="技能名称",
     )
     industry_id: Optional[int] = Field(
         default=None,
-        description="Industry context",
+        description="行业背景",
     )
     industry_name: Optional[str] = Field(
         default=None,
-        description="Industry name",
+        description="行业名称",
     )
     forecast_type: str = Field(
-        description="Type of forecast",
+        description="预测类型",
         examples=["demand_score", "gap_score", "job_count"],
     )
     model_used: str = Field(
-        description="Forecasting model used",
+        description="使用的预测模型",
         examples=["prophet", "lstm", "arima"],
     )
     historical_data: List[TrendDataPoint] = Field(
-        description="Historical data used for forecasting",
+        description="用于预测的历史数据",
     )
     forecast_data: List[ForecastDataPoint] = Field(
-        description="Forecasted data points",
+        description="预测的数据点",
     )
     model_metrics: dict = Field(
-        description="Model performance metrics",
+        description="模型性能指标",
         examples=[
             {
                 "mape": 8.5,
@@ -257,7 +257,7 @@ class ForecastResponse(BaseModel):
         ],
     )
     generated_at: datetime = Field(
-        description="When forecast was generated",
+        description="预测生成时间",
     )
 
     class Config:
@@ -279,65 +279,65 @@ class ForecastResponse(BaseModel):
 
 class DemandSupplyAnalysis(BaseModel):
     """
-    Comprehensive demand-supply analysis for a skill-industry pair.
+    技能-行业对的综合需求-供给分析。
 
-    Combines current metrics, historical trends, and forecasts.
+    结合当前指标、历史趋势和预测。
     """
 
     skill_id: int = Field(
-        description="Skill identifier",
+        description="技能标识符",
     )
     skill_name: str = Field(
-        description="Skill name",
+        description="技能名称",
     )
     industry_id: Optional[int] = Field(
         default=None,
-        description="Industry context",
+        description="行业背景",
     )
     industry_name: Optional[str] = Field(
         default=None,
-        description="Industry name",
+        description="行业名称",
     )
 
-    # Current metrics
+    # 当前指标
     current_gap_score: float = Field(
         ge=0,
         le=100,
-        description="Current gap score",
+        description="当前差距分数",
     )
     current_demand_level: str = Field(
-        description="Demand classification",
+        description="需求分类",
         examples=["high", "medium", "low"],
     )
 
-    # Historical data
+    # 历史数据
     demand_trend: List[TrendDataPoint] = Field(
-        description="Historical demand trend",
+        description="历史需求趋势",
     )
     supply_trend: List[TrendDataPoint] = Field(
-        description="Historical supply trend",
+        description="历史供给趋势",
     )
     gap_trend: List[TrendDataPoint] = Field(
-        description="Historical gap score trend",
+        description="历史差距分数趋势",
     )
 
-    # Analysis insights
+    # 分析洞察
     trend_direction: str = Field(
-        description="Overall trend direction",
+        description="整体趋势方向",
         examples=["rising", "stable", "declining"],
     )
     acceleration: float = Field(
-        description="Rate of change in trend",
+        description="趋势的变化率",
         examples=[5.2],
     )
     seasonality: Optional[dict] = Field(
         default=None,
-        description="Detected seasonality patterns",
+        description="检测到的季节性模式",
     )
 
-    # Forecast
+    # 预测
     forecast_summary: dict = Field(
-        description="Summary of forecast",
+        description="预测摘要",
         examples=[
             {
                 "3_month_prediction": 75.0,
@@ -348,18 +348,18 @@ class DemandSupplyAnalysis(BaseModel):
         ],
     )
 
-    # Context
+    # 上下文
     related_skills: Optional[List[dict]] = Field(
         default=None,
-        description="Related skills with their gap scores",
+        description="相关技能及其差距分数",
     )
     top_companies: Optional[List[dict]] = Field(
         default=None,
-        description="Top companies hiring for this skill",
+        description="招聘该技能的顶级公司",
     )
 
     analyzed_at: datetime = Field(
-        description="When analysis was performed",
+        description="执行分析的时间",
     )
 
     class Config:
@@ -385,23 +385,23 @@ class DemandSupplyAnalysis(BaseModel):
 
 class RadarViewData(BaseModel):
     """
-    Data for the radar chart visualization.
+    雷达图可视化的数据。
 
-    Contains skills positioned for the interactive radar view.
+    包含为交互式雷达视图定位的技能。
     """
 
     industry_id: int = Field(
-        description="Center industry for the radar",
+        description="雷达的中心行业",
     )
     industry_name: str = Field(
-        description="Industry name",
+        description="行业名称",
     )
     skill_categories: List[str] = Field(
-        description="Categories forming radar axes",
+        description="形成雷达轴的类别",
         examples=[["ML", "Stats", "Optimization", "Linear Algebra"]],
     )
     skills: List[dict] = Field(
-        description="Skills positioned on radar",
+        description="定位在雷达上的技能",
         examples=[
             [
                 {
@@ -417,7 +417,7 @@ class RadarViewData(BaseModel):
         ],
     )
     generated_at: datetime = Field(
-        description="When data was generated",
+        description="数据生成时间",
     )
 
     class Config:
@@ -434,34 +434,34 @@ class RadarViewData(BaseModel):
 
 class AnalyticsRequest(BaseModel):
     """
-    Request schema for analytics endpoints.
+    分析端点的请求 schema。
     """
 
     skill_ids: Optional[List[int]] = Field(
         default=None,
         max_length=50,
-        description="Specific skills to analyze",
+        description="要分析的特定技能",
     )
     industry_ids: Optional[List[int]] = Field(
         default=None,
         max_length=20,
-        description="Industries to analyze",
+        description="要分析的行业",
     )
     time_range_days: int = Field(
         default=365,
         ge=30,
         le=1825,
-        description="Time range for analysis",
+        description="分析的时间范围",
     )
     include_forecast: bool = Field(
         default=True,
-        description="Whether to include forecasts",
+        description="是否包含预测",
     )
     forecast_horizon_days: int = Field(
         default=90,
         ge=30,
         le=365,
-        description="Forecast horizon in days",
+        description="预测范围(天)",
     )
 
     class Config:

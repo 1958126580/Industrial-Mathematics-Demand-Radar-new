@@ -1,12 +1,12 @@
 /**
- * IMDRS V2.0 Dashboard Page
+ * IMDRS V2.0 Dashboard 页面
  *
- * Main dashboard with:
- * - Key metrics overview
- * - Top skills by demand
- * - Industry highlights
- * - Recent trends
- * - Quick actions
+ * 主要仪表盘功能包括：
+ * - 关键指标概览
+ * - 需求最高的技能
+ * - 行业亮点
+ * - 最新趋势
+ * - 快捷操作
  */
 
 import React, { useEffect } from 'react';
@@ -29,7 +29,7 @@ import LoadingSpinner from '@/components/common/LoadingSpinner';
 import RadarChart, { RadarSeries } from '@/components/charts/RadarChart';
 
 /**
- * Main dashboard page component.
+ * 主仪表盘页面组件。
  */
 const Dashboard: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -41,13 +41,13 @@ const Dashboard: React.FC = () => {
     (state: RootState) => state.industries
   );
 
-  // Load dashboard data
+  // 加载仪表盘数据
   useEffect(() => {
     dispatch(fetchSkills({ limit: 10 }));
     dispatch(fetchTopIndustries(5));
   }, [dispatch]);
 
-  // Sample radar data for demo
+  // 用于演示的雷达图样本数据
   const radarData: RadarSeries[] = [
     {
       name: 'Current Demand',
@@ -75,7 +75,7 @@ const Dashboard: React.FC = () => {
     },
   ];
 
-  // Animation variants
+  // 动画变体
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -96,7 +96,7 @@ const Dashboard: React.FC = () => {
       animate="visible"
       className="space-y-6"
     >
-      {/* Welcome section */}
+      {/* 欢迎区域 */}
       <motion.div variants={itemVariants}>
         <h1 className="text-2xl font-bold text-secondary-900 dark:text-secondary-100">
           Welcome back, {user?.fullName?.split(' ')[0]}
@@ -106,7 +106,7 @@ const Dashboard: React.FC = () => {
         </p>
       </motion.div>
 
-      {/* Metrics grid */}
+      {/* 指标网格 */}
       <motion.div
         variants={itemVariants}
         className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"
@@ -141,9 +141,9 @@ const Dashboard: React.FC = () => {
         />
       </motion.div>
 
-      {/* Main content grid */}
+      {/* 主要内容网格 */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Radar chart */}
+        {/* 雷达图 */}
         <motion.div variants={itemVariants} className="lg:col-span-2 card p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-secondary-900 dark:text-secondary-100">
@@ -167,7 +167,7 @@ const Dashboard: React.FC = () => {
           </div>
         </motion.div>
 
-        {/* Top skills */}
+        {/* 热门技能 */}
         <motion.div variants={itemVariants} className="card p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-secondary-900 dark:text-secondary-100">
@@ -218,7 +218,7 @@ const Dashboard: React.FC = () => {
         </motion.div>
       </div>
 
-      {/* Industries section */}
+      {/* 行业区域 */}
       <motion.div variants={itemVariants} className="card p-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold text-secondary-900 dark:text-secondary-100">
@@ -272,7 +272,7 @@ const Dashboard: React.FC = () => {
   );
 };
 
-// Metric card component
+// 指标卡片组件
 interface MetricCardProps {
   title: string;
   value: string;

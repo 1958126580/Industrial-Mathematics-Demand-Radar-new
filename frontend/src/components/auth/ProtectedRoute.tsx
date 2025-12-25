@@ -1,8 +1,8 @@
 /**
- * IMDRS V2.0 Protected Route Component
+ * IMDRS V2.0 受保护路由组件
  *
- * Wraps routes that require authentication.
- * Redirects to login if user is not authenticated.
+ * 包装需要身份验证的路由。
+ * 如果用户未认证，则重定向到登录页面。
  */
 
 import React from 'react';
@@ -18,8 +18,8 @@ interface ProtectedRouteProps {
 }
 
 /**
- * Route wrapper that requires authentication.
- * Optionally checks for specific user role.
+ * 需要身份验证的路由包装器。
+ * 可选检查特定用户角色。
  */
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   children,
@@ -30,7 +30,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     (state: RootState) => state.auth
   );
 
-  // Show loading state while checking auth
+  // 在检查身份验证时显示加载状态
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-secondary-50 dark:bg-secondary-900">
@@ -39,12 +39,12 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     );
   }
 
-  // Redirect to login if not authenticated
+  // 如果未认证则重定向到登录页面
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  // Check role requirement
+  // 检查角色要求
   if (requiredRole && user?.role !== requiredRole && user?.role !== 'admin') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-secondary-50 dark:bg-secondary-900">

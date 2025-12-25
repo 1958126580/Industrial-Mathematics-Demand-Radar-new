@@ -1,7 +1,7 @@
 """
 IMDRS V2.0 Recommendation Service
 
-This module provides personalized recommendations.
+本模块提供个性化推荐功能。
 """
 
 from typing import List, Optional
@@ -11,7 +11,7 @@ logger = structlog.get_logger(__name__)
 
 
 class RecommendationService:
-    """Service for recommendation operations."""
+    """推荐操作的服务类。"""
 
     async def get_skill_recommendations(
         self,
@@ -20,7 +20,7 @@ class RecommendationService:
         industry_id: Optional[int] = None,
         limit: int = 10,
     ) -> List[dict]:
-        """Get skill learning recommendations."""
+        """获取技能学习推荐。"""
         return []
 
     async def get_industry_recommendations(
@@ -28,7 +28,7 @@ class RecommendationService:
         user_id: int,
         limit: int = 5,
     ) -> List[dict]:
-        """Get industry recommendations."""
+        """获取行业推荐。"""
         return []
 
     async def get_company_recommendations(
@@ -37,7 +37,7 @@ class RecommendationService:
         industry_id: Optional[int] = None,
         limit: int = 10,
     ) -> List[dict]:
-        """Get company recommendations."""
+        """获取公司推荐。"""
         return []
 
     async def get_paper_recommendations(
@@ -46,11 +46,11 @@ class RecommendationService:
         skill_id: Optional[int] = None,
         limit: int = 10,
     ) -> List[dict]:
-        """Get research paper recommendations."""
+        """获取研究论文推荐。"""
         return []
 
     async def get_personalized_recommendations(self, user_id: int) -> dict:
-        """Get complete personalized recommendations."""
+        """获取完整的个性化推荐。"""
         return {
             "skills": [],
             "industries": [],
@@ -64,7 +64,7 @@ class RecommendationService:
         target_role: Optional[str] = None,
         target_industry: Optional[int] = None,
     ) -> dict:
-        """Get career path recommendations."""
+        """获取职业路径推荐。"""
         return {"current_position": {}, "recommended_path": [], "milestones": []}
 
     async def record_feedback(
@@ -73,9 +73,9 @@ class RecommendationService:
         recommendation_id: str,
         feedback_type: str,
     ) -> None:
-        """Record feedback on a recommendation."""
+        """记录对推荐的反馈。"""
         logger.info("Feedback recorded", user_id=user_id, recommendation_id=recommendation_id)
 
     async def get_user_recommendations(self, user_id: int, limit: int = 10) -> dict:
-        """Get user recommendations (alias for personalized)."""
+        """获取用户推荐（个性化推荐的别名）。"""
         return await self.get_personalized_recommendations(user_id)

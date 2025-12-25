@@ -1,18 +1,18 @@
 """
-IMDRS V2.0 Relationship Extractor
+IMDRS V2.0 关系提取器
 
-This module extracts relationships between entities for the knowledge graph.
-Identifies connections between:
-- Skills and industries
-- Skills and skills (prerequisites, related)
-- Industries and trends
-- Companies and skills
+本模块为知识图谱提取实体之间的关系。
+识别以下实体之间的连接：
+- 技能与行业
+- 技能与技能（前置条件、相关）
+- 行业与趋势
+- 公司与技能
 
-Features:
-- Co-occurrence analysis
-- Dependency extraction
-- Semantic similarity
-- Temporal relationship tracking
+功能特性：
+- 共现分析
+- 依赖关系提取
+- 语义相似度
+- 时间关系跟踪
 """
 
 from typing import List, Dict, Optional, Tuple, Set
@@ -26,34 +26,34 @@ logger = structlog.get_logger(__name__)
 
 
 class RelationType(Enum):
-    """Types of relationships that can be extracted."""
+    """可提取的关系类型。"""
 
-    REQUIRES = "requires"  # Skill A requires Skill B
-    RELATED_TO = "related_to"  # Skills are related
-    PREREQUISITE = "prerequisite"  # Skill A is prerequisite for B
-    DEMANDED_BY = "demanded_by"  # Skill demanded by industry
-    EMERGING_IN = "emerging_in"  # Skill emerging in industry
-    DECLINING_IN = "declining_in"  # Skill declining in industry
-    COMPLEMENTS = "complements"  # Skills complement each other
-    SUBSTITUTES = "substitutes"  # Skills can substitute each other
-    EMPLOYED_AT = "employed_at"  # Skill employed at company
+    REQUIRES = "requires"  # 技能 A 需要技能 B
+    RELATED_TO = "related_to"  # 技能相关
+    PREREQUISITE = "prerequisite"  # 技能 A 是 B 的前置条件
+    DEMANDED_BY = "demanded_by"  # 技能被行业需求
+    EMERGING_IN = "emerging_in"  # 技能在行业中新兴
+    DECLINING_IN = "declining_in"  # 技能在行业中衰退
+    COMPLEMENTS = "complements"  # 技能互补
+    SUBSTITUTES = "substitutes"  # 技能可相互替代
+    EMPLOYED_AT = "employed_at"  # 技能在公司中使用
 
 
 @dataclass
 class Relationship:
     """
-    Represents an extracted relationship between entities.
+    表示提取的实体间关系。
 
-    Attributes:
-        source_id: Source entity ID
-        source_type: Type of source (skill, industry, company)
-        target_id: Target entity ID
-        target_type: Type of target
-        relation_type: Type of relationship
-        confidence: Extraction confidence (0-1)
-        evidence: Supporting evidence for the relationship
-        timestamp: When the relationship was extracted
-        metadata: Additional relationship metadata
+    属性：
+        source_id: 源实体 ID
+        source_type: 源类型（skill、industry、company）
+        target_id: 目标实体 ID
+        target_type: 目标类型
+        relation_type: 关系类型
+        confidence: 提取置信度 (0-1)
+        evidence: 关系的支持证据
+        timestamp: 关系提取时间
+        metadata: 额外的关系元数据
     """
 
     source_id: int
@@ -67,7 +67,7 @@ class Relationship:
     metadata: Dict = field(default_factory=dict)
 
     def to_dict(self) -> Dict:
-        """Convert relationship to dictionary representation."""
+        """将关系转换为字典表示。"""
         return {
             "source_id": self.source_id,
             "source_type": self.source_type,
@@ -84,14 +84,14 @@ class Relationship:
 @dataclass
 class EntityNode:
     """
-    Represents an entity node in the knowledge graph.
+    表示知识图谱中的实体节点。
 
-    Attributes:
-        id: Entity identifier
-        type: Entity type (skill, industry, company)
-        name: Entity name
-        attributes: Additional attributes
-        embeddings: Vector embeddings for similarity
+    属性：
+        id: 实体标识符
+        type: 实体类型（skill、industry、company）
+        name: 实体名称
+        attributes: 额外属性
+        embeddings: 用于相似度计算的向量 embedding
     """
 
     id: int
@@ -103,16 +103,16 @@ class EntityNode:
 
 class RelationshipExtractor:
     """
-    Extracts relationships between entities for knowledge graph construction.
+    为知识图谱构建提取实体间关系。
 
-    Uses multiple methods:
-    1. Co-occurrence analysis in documents
-    2. Pattern-based extraction
-    3. Semantic similarity between entities
-    4. Temporal co-occurrence trends
+    使用多种方法：
+    1. 文档中的共现分析
+    2. 基于模式的提取
+    3. 实体间的语义相似度
+    4. 时间共现趋势
     """
 
-    # Patterns that indicate skill relationships
+    # 表明技能关系的模式
     SKILL_RELATIONSHIP_PATTERNS = {
         "requires": [
             r"(?P<skill1>[\w\s]+)\s+requires?\s+(?P<skill2>[\w\s]+)",
@@ -133,12 +133,12 @@ class RelationshipExtractor:
         use_embeddings: bool = True,
     ):
         """
-        Initialize the relationship extractor.
+        初始化关系提取器。
 
-        Args:
-            min_cooccurrence: Minimum co-occurrence count for relationship
-            min_confidence: Minimum confidence threshold
-            use_embeddings: Whether to use embedding similarity
+        参数：
+            min_cooccurrence: 关系的最小共现次数
+            min_confidence: 最小置信度阈值
+            use_embeddings: 是否使用 embedding 相似度
         """
         self.min_cooccurrence = min_cooccurrence
         self.min_confidence = min_confidence
@@ -148,7 +148,7 @@ class RelationshipExtractor:
         self._cooccurrence_matrix: Dict[Tuple[int, int], int] = {}
 
     async def load_embedding_model(self) -> None:
-        """Load the embedding model for semantic similarity."""
+        """加载用于语义相似度的 embedding 模型。"""
         if self.use_embeddings and self._embedding_model is None:
             try:
                 from sentence_transformers import SentenceTransformer
@@ -169,20 +169,20 @@ class RelationshipExtractor:
         text: str,
     ) -> List[Relationship]:
         """
-        Extract relationships from a single document.
+        从单个文档中提取关系。
 
-        Args:
-            document_id: Source document ID
-            skills: Skills mentioned in the document
-            industries: Industries mentioned in the document
-            text: Document text
+        参数：
+            document_id: 源文档 ID
+            skills: 文档中提到的技能
+            industries: 文档中提到的行业
+            text: 文档文本
 
-        Returns:
-            List of extracted relationships
+        返回：
+            提取的关系列表
         """
         relationships = []
 
-        # Extract skill-skill relationships from co-occurrence
+        # 从共现中提取技能-技能关系
         skill_pairs = self._find_cooccurring_skills(skills, text)
         for skill1, skill2, confidence in skill_pairs:
             relationships.append(Relationship(
@@ -196,7 +196,7 @@ class RelationshipExtractor:
                 metadata={"document_id": document_id},
             ))
 
-        # Extract skill-industry relationships
+        # 提取技能-行业关系
         for skill in skills:
             for industry in industries:
                 relationships.append(Relationship(
@@ -205,12 +205,12 @@ class RelationshipExtractor:
                     target_id=industry.id,
                     target_type="industry",
                     relation_type=RelationType.DEMANDED_BY,
-                    confidence=0.7,  # Base confidence for co-occurrence
+                    confidence=0.7,  # 共现的基础置信度
                     evidence=[f"Both mentioned in document {document_id}"],
                     metadata={"document_id": document_id},
                 ))
 
-        # Extract pattern-based relationships
+        # 提取基于模式的关系
         pattern_rels = self._extract_pattern_relationships(skills, text)
         relationships.extend(pattern_rels)
 
@@ -229,17 +229,17 @@ class RelationshipExtractor:
         window_size: int = 200,
     ) -> List[Tuple[EntityNode, EntityNode, float]]:
         """
-        Find skills that co-occur within a text window.
+        查找在文本窗口内共现的技能。
 
-        Args:
-            skills: Skills to check for co-occurrence
-            text: Document text
-            window_size: Character window for co-occurrence
+        参数：
+            skills: 要检查共现的技能
+            text: 文档文本
+            window_size: 共现的字符窗口大小
 
-        Returns:
-            List of (skill1, skill2, confidence) tuples
+        返回：
+            (skill1, skill2, confidence) 元组列表
         """
-        # Find positions of each skill in text
+        # 查找每个技能在文本中的位置
         skill_positions: Dict[int, List[int]] = {}
         text_lower = text.lower()
 
@@ -257,7 +257,7 @@ class RelationshipExtractor:
 
             skill_positions[skill.id] = positions
 
-        # Find co-occurring pairs
+        # 查找共现对
         cooccurring = []
         seen_pairs: Set[Tuple[int, int]] = set()
 
@@ -267,7 +267,7 @@ class RelationshipExtractor:
                 if pair_key in seen_pairs:
                     continue
 
-                # Check if they co-occur within window
+                # 检查它们是否在窗口内共现
                 positions1 = skill_positions.get(skill1.id, [])
                 positions2 = skill_positions.get(skill2.id, [])
 
@@ -278,7 +278,7 @@ class RelationshipExtractor:
                             cooccurrence_count += 1
 
                 if cooccurrence_count > 0:
-                    # Confidence based on co-occurrence frequency
+                    # 基于共现频率的置信度
                     confidence = min(0.95, 0.5 + cooccurrence_count * 0.1)
                     cooccurring.append((skill1, skill2, confidence))
                     seen_pairs.add(pair_key)
@@ -291,14 +291,14 @@ class RelationshipExtractor:
         text: str,
     ) -> List[Relationship]:
         """
-        Extract relationships using regex patterns.
+        使用正则表达式模式提取关系。
 
-        Args:
-            skills: Skills to match
-            text: Document text
+        参数：
+            skills: 要匹配的技能
+            text: 文档文本
 
-        Returns:
-            List of pattern-based relationships
+        返回：
+            基于模式的关系列表
         """
         import re
 
@@ -312,7 +312,7 @@ class RelationshipExtractor:
                     skill1_text = groups.get("skill1", "").strip().lower()
                     skill2_text = groups.get("skill2", "").strip().lower()
 
-                    # Check if matched text corresponds to known skills
+                    # 检查匹配的文本是否对应已知技能
                     skill1 = skill_name_to_node.get(skill1_text)
                     skill2 = skill_name_to_node.get(skill2_text)
 
@@ -327,7 +327,7 @@ class RelationshipExtractor:
                             target_id=skill2.id,
                             target_type="skill",
                             relation_type=rel_type,
-                            confidence=0.85,  # Pattern matches are reliable
+                            confidence=0.85,  # 模式匹配是可靠的
                             evidence=[match.group(0)],
                         ))
 
@@ -339,19 +339,19 @@ class RelationshipExtractor:
         entity2: EntityNode,
     ) -> float:
         """
-        Compute semantic similarity between two entities.
+        计算两个实体之间的语义相似度。
 
-        Args:
-            entity1: First entity
-            entity2: Second entity
+        参数：
+            entity1: 第一个实体
+            entity2: 第二个实体
 
-        Returns:
-            Similarity score (0-1)
+        返回：
+            相似度分数 (0-1)
         """
         if not self.use_embeddings or self._embedding_model is None:
             return 0.0
 
-        # Use cached embeddings if available
+        # 使用缓存的 embedding（如果可用）
         if entity1.embeddings is None:
             entity1.embeddings = self._embedding_model.encode(
                 entity1.name
@@ -361,7 +361,7 @@ class RelationshipExtractor:
                 entity2.name
             ).tolist()
 
-        # Compute cosine similarity
+        # 计算余弦相似度
         import numpy as np
 
         vec1 = np.array(entity1.embeddings)
@@ -376,15 +376,15 @@ class RelationshipExtractor:
         relationships: List[Relationship],
     ) -> List[Relationship]:
         """
-        Aggregate multiple relationships between same entities.
+        聚合相同实体间的多个关系。
 
-        Args:
-            relationships: Raw relationships
+        参数：
+            relationships: 原始关系
 
-        Returns:
-            Aggregated relationships with updated confidence
+        返回：
+            带有更新置信度的聚合关系
         """
-        # Group by (source, target, relation_type)
+        # 按 (source, target, relation_type) 分组
         grouped: Dict[Tuple, List[Relationship]] = {}
 
         for rel in relationships:
@@ -399,23 +399,23 @@ class RelationshipExtractor:
                 grouped[key] = []
             grouped[key].append(rel)
 
-        # Aggregate each group
+        # 聚合每组
         aggregated = []
         for key, rels in grouped.items():
             if len(rels) < self.min_cooccurrence:
                 continue
 
-            # Combine confidence scores
+            # 合并置信度分数
             combined_confidence = 1 - (
                 1 - rels[0].confidence
             )
             for rel in rels[1:]:
                 combined_confidence = 1 - (1 - combined_confidence) * (1 - rel.confidence)
 
-            # Combine evidence
+            # 合并证据
             all_evidence = []
             for rel in rels:
-                all_evidence.extend(rel.evidence[:2])  # Limit evidence per relationship
+                all_evidence.extend(rel.evidence[:2])  # 限制每个关系的证据数量
 
             if combined_confidence >= self.min_confidence:
                 aggregated.append(Relationship(
@@ -425,7 +425,7 @@ class RelationshipExtractor:
                     target_type=key[3],
                     relation_type=key[4],
                     confidence=min(0.99, combined_confidence),
-                    evidence=all_evidence[:10],  # Limit total evidence
+                    evidence=all_evidence[:10],  # 限制总证据数量
                     metadata={"occurrence_count": len(rels)},
                 ))
 
@@ -443,21 +443,21 @@ class RelationshipExtractor:
         time_periods: List[datetime],
     ) -> List[Relationship]:
         """
-        Detect emerging skill-industry relationships over time.
+        检测随时间变化的新兴技能-行业关系。
 
-        Args:
-            historical_relationships: Relationships for each time period
-            time_periods: Timestamps for each period
+        参数：
+            historical_relationships: 每个时间段的关系
+            time_periods: 每个时期的时间戳
 
-        Returns:
-            Relationships showing emerging trends
+        返回：
+            显示新兴趋势的关系
         """
         if len(historical_relationships) < 2:
             return []
 
         emerging = []
 
-        # Build relationship count by period
+        # 按时期构建关系计数
         period_counts: Dict[Tuple, List[int]] = {}
 
         for period_idx, rels in enumerate(historical_relationships):
@@ -472,11 +472,11 @@ class RelationshipExtractor:
                     period_counts[key] = [0] * len(historical_relationships)
                 period_counts[key][period_idx] += 1
 
-        # Find relationships with increasing trend
+        # 查找具有增长趋势的关系
         for key, counts in period_counts.items():
-            # Simple trend: compare last period to first
+            # 简单趋势：比较最后一个时期与第一个时期
             if len(counts) >= 2 and counts[-1] > counts[0] * 1.5:
-                # Check for consistent growth
+                # 检查持续增长
                 growth_periods = sum(
                     1 for i in range(1, len(counts)) if counts[i] > counts[i - 1]
                 )

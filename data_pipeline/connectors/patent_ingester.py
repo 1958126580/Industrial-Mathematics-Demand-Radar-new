@@ -1,13 +1,13 @@
 """
-IMDRS V2.0 Patent Data Ingester
+IMDRS V2.0 专利数据摄取器
 
-This module provides API integration for patent databases.
-Targets: USPTO, Espacenet (EPO), Google Patents.
+该模块提供专利数据库的 API 集成。
+目标源：USPTO、Espacenet (EPO)、Google Patents。
 
-Features:
-- Patent metadata extraction
-- Claims and description parsing
-- Mathematical concept identification
+功能：
+- 专利元数据提取
+- 权利要求和说明书解析
+- 数学概念识别
 """
 
 from datetime import datetime
@@ -23,13 +23,13 @@ logger = structlog.get_logger(__name__)
 
 class PatentsDataIngester(BaseConnector):
     """
-    Patent database ingester for extracting patent data.
+    用于提取专利数据的专利数据库摄取器。
 
-    Uses public APIs to fetch patent information focusing on
-    mathematical methods, algorithms, and computational innovations.
+    使用公共 API 获取专利信息，重点关注
+    数学方法、算法和计算创新。
     """
 
-    # CPC classification codes for mathematical/computational patents
+    # 数学/计算专利的 CPC 分类代码
     CPC_CLASSIFICATIONS = [
         "G06F",  # Electric digital data processing
         "G06N",  # Computing arrangements based on specific computational models
@@ -45,11 +45,11 @@ class PatentsDataIngester(BaseConnector):
         **kwargs,
     ):
         """
-        Initialize the patent ingester.
+        初始化专利摄取器。
 
         Args:
-            sources: Patent databases to use
-            **kwargs: Base connector arguments
+            sources: 要使用的专利数据库
+            **kwargs: 基础连接器参数
         """
         super().__init__(**kwargs)
         self.sources = sources or ["uspto"]
@@ -63,15 +63,15 @@ class PatentsDataIngester(BaseConnector):
         **kwargs,
     ) -> AsyncIterator[RawDocument]:
         """
-        Fetch patents from configured databases.
+        从配置的数据库获取专利。
 
         Args:
-            query: Search query
-            classifications: CPC/IPC classifications to filter
-            max_results: Maximum results
+            query: 搜索查询
+            classifications: 要过滤的 CPC/IPC 分类
+            max_results: 最大结果数
 
         Yields:
-            RawDocument for each patent
+            每个专利的 RawDocument
         """
         for source in self.sources:
             try:
@@ -93,20 +93,20 @@ class PatentsDataIngester(BaseConnector):
         max_results: int,
     ) -> AsyncIterator[RawDocument]:
         """
-        Fetch patents from USPTO API.
+        从 USPTO API 获取专利。
 
         Args:
-            query: Search query
-            classifications: CPC codes
-            max_results: Maximum results
+            query: 搜索查询
+            classifications: CPC 代码
+            max_results: 最大结果数
 
         Yields:
-            RawDocument for each patent
+            每个专利的 RawDocument
         """
-        # USPTO PatentsView API endpoint
+        # USPTO PatentsView API 端点
         base_url = "https://api.patentsview.org/patents/query"
 
-        # Build query criteria
+        # 构建查询条件
         criteria = []
 
         if query:
@@ -161,20 +161,20 @@ class PatentsDataIngester(BaseConnector):
 
     def _parse_uspto_patent(self, patent: Dict) -> Optional[Dict]:
         """
-        Parse a USPTO patent record.
+        解析 USPTO 专利记录。
 
         Args:
-            patent: USPTO patent dict
+            patent: USPTO 专利字典
 
         Returns:
-            Parsed patent data
+            解析的专利数据
         """
         try:
             patent_number = patent.get("patent_number", "")
             title = patent.get("patent_title", "")
             abstract = patent.get("patent_abstract", "")
 
-            # Extract date
+            # 提取日期
             date_str = patent.get("patent_date", "")
             patent_date = None
             if date_str:
@@ -183,14 +183,14 @@ class PatentsDataIngester(BaseConnector):
                 except ValueError:
                     pass
 
-            # Extract inventors
+            # 提取发明人
             inventors = []
             for inv in patent.get("inventors", []):
                 name = f"{inv.get('inventor_first_name', '')} {inv.get('inventor_last_name', '')}".strip()
                 if name:
                     inventors.append(name)
 
-            # Extract assignee
+            # 提取受让人
             assignees = []
             for asg in patent.get("assignees", []):
                 org = asg.get("assignee_organization", "")
@@ -216,13 +216,13 @@ class PatentsDataIngester(BaseConnector):
 
     def normalize(self, raw_data: Any) -> RawDocument:
         """
-        Normalize patent data to RawDocument format.
+        将专利数据标准化为 RawDocument 格式。
 
         Args:
-            raw_data: Parsed patent data dict
+            raw_data: 解析的专利数据字典
 
         Returns:
-            Normalized RawDocument
+            标准化的 RawDocument
         """
         content = f"{raw_data.get('title', '')}\n\n"
 

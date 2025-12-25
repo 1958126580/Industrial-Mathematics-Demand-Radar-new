@@ -1,10 +1,10 @@
 """
-IMDRS V2.0 NLP Models Package
+IMDRS V2.0 NLP 模型包
 
-This package contains NLP models for:
-- Skill entity extraction
-- Industry classification
-- Text embeddings
+本包包含以下 NLP 模型：
+- 技能实体提取
+- 行业分类
+- 文本 embedding
 """
 
 from ml_models.nlp.skill_extractor import SkillEntityExtractor

@@ -1,14 +1,13 @@
 """
-IMDRS V2.0 Industry Classifier
+IMDRS V2.0 行业分类器
 
-This module provides multi-label text classification for
-industry sector assignment. Classifies documents into
-relevant industry categories based on content analysis.
+本模块提供多标签文本分类功能，用于行业领域分配。
+基于内容分析将文档分类到相关的行业类别。
 
-Features:
-- Multi-label classification
-- Confidence scoring
-- Keyword-based and ML-based approaches
+功能特性：
+- 多标签分类
+- 置信度评分
+- 基于关键词和 ML 的方法
 """
 
 from typing import List, Dict, Tuple, Optional
@@ -22,13 +21,13 @@ logger = structlog.get_logger(__name__)
 @dataclass
 class IndustryClassification:
     """
-    Represents an industry classification result.
+    表示行业分类结果。
 
-    Attributes:
-        industry_id: Industry identifier
-        industry_name: Industry name
-        confidence: Classification confidence (0-1)
-        evidence: Keywords or phrases that led to classification
+    属性：
+        industry_id: 行业标识符
+        industry_name: 行业名称
+        confidence: 分类置信度 (0-1)
+        evidence: 导致分类的关键词或短语
     """
 
     industry_id: int
@@ -39,13 +38,13 @@ class IndustryClassification:
 
 class IndustryClassifier:
     """
-    Multi-label industry classifier.
+    多标签行业分类器。
 
-    Classifies documents into industry sectors based on
-    content analysis using keyword matching and ML models.
+    基于内容分析，使用关键词匹配和 ML 模型
+    将文档分类到行业领域。
     """
 
-    # Industry keywords for rule-based classification
+    # 基于规则分类的行业关键词
     INDUSTRY_KEYWORDS = {
         "fintech": {
             "name": "Financial Technology",
@@ -150,11 +149,11 @@ class IndustryClassifier:
         confidence_threshold: float = 0.3,
     ):
         """
-        Initialize the industry classifier.
+        初始化行业分类器。
 
-        Args:
-            use_ml: Whether to use ML-based classification
-            confidence_threshold: Minimum confidence for classification
+        参数：
+            use_ml: 是否使用基于 ML 的分类
+            confidence_threshold: 分类的最小置信度阈值
         """
         self.use_ml = use_ml
         self.confidence_threshold = confidence_threshold
@@ -166,14 +165,14 @@ class IndustryClassifier:
         top_k: int = 3,
     ) -> List[IndustryClassification]:
         """
-        Classify text into industry sectors.
+        将文本分类到行业领域。
 
-        Args:
-            text: Input text to classify
-            top_k: Maximum number of industries to return
+        参数：
+            text: 待分类的输入文本
+            top_k: 返回的最大行业数量
 
-        Returns:
-            List of industry classifications sorted by confidence
+        返回：
+            按置信度排序的行业分类列表
         """
         if not text or not text.strip():
             return []
@@ -181,7 +180,7 @@ class IndustryClassifier:
         text_lower = text.lower()
         classifications = []
 
-        # Keyword-based classification
+        # 基于关键词的分类
         for industry_id, config in self.INDUSTRY_KEYWORDS.items():
             matches = []
             for keyword in config["keywords"]:
@@ -189,23 +188,23 @@ class IndustryClassifier:
                     matches.append(keyword)
 
             if matches:
-                # Calculate confidence based on match count and specificity
+                # 根据匹配数量和特异性计算置信度
                 confidence = min(1.0, len(matches) * 0.15 + 0.2)
 
                 classifications.append(IndustryClassification(
-                    industry_id=hash(industry_id) % 1000,  # Placeholder ID
+                    industry_id=hash(industry_id) % 1000,  # 占位符 ID
                     industry_name=config["name"],
                     confidence=confidence,
                     evidence=matches[:5],
                 ))
 
-        # ML-based classification (if enabled and model loaded)
+        # 基于 ML 的分类（如果启用且模型已加载）
         if self.use_ml and self._ml_model is not None:
             ml_classifications = self._classify_with_ml(text)
-            # Merge with keyword results
+            # 与关键词结果合并
             classifications = self._merge_classifications(classifications, ml_classifications)
 
-        # Filter by threshold and sort by confidence
+        # 按阈值过滤并按置信度排序
         classifications = [c for c in classifications if c.confidence >= self.confidence_threshold]
         classifications.sort(key=lambda c: c.confidence, reverse=True)
 
@@ -213,16 +212,16 @@ class IndustryClassifier:
 
     def _classify_with_ml(self, text: str) -> List[IndustryClassification]:
         """
-        Classify using ML model.
+        使用 ML 模型进行分类。
 
-        Args:
-            text: Input text
+        参数：
+            text: 输入文本
 
-        Returns:
-            ML-based classifications
+        返回：
+            基于 ML 的分类结果
         """
-        # Placeholder for ML-based classification
-        # In production, this would use a trained classifier
+        # 基于 ML 分类的占位符
+        # 在生产环境中，这将使用训练好的分类器
         return []
 
     def _merge_classifications(
@@ -231,21 +230,21 @@ class IndustryClassifier:
         ml_results: List[IndustryClassification],
     ) -> List[IndustryClassification]:
         """
-        Merge keyword and ML classification results.
+        合并关键词和 ML 分类结果。
 
-        Args:
-            keyword_results: Keyword-based classifications
-            ml_results: ML-based classifications
+        参数：
+            keyword_results: 基于关键词的分类结果
+            ml_results: 基于 ML 的分类结果
 
-        Returns:
-            Merged classifications
+        返回：
+            合并后的分类结果
         """
-        # Build a dict for merging
+        # 构建用于合并的字典
         merged = {c.industry_name: c for c in keyword_results}
 
         for ml_class in ml_results:
             if ml_class.industry_name in merged:
-                # Average the confidences
+                # 对置信度取平均
                 existing = merged[ml_class.industry_name]
                 existing.confidence = (existing.confidence + ml_class.confidence) / 2
                 existing.evidence.extend(ml_class.evidence)
@@ -255,10 +254,10 @@ class IndustryClassifier:
         return list(merged.values())
 
     async def load_model(self) -> None:
-        """Load ML classification model."""
+        """加载 ML 分类模型。"""
         if self.use_ml:
             try:
-                # Load transformer-based classifier
+                # 加载基于 transformer 的分类器
                 from transformers import pipeline
 
                 self._ml_model = pipeline(
@@ -276,13 +275,13 @@ class IndustryClassifier:
         top_k: int = 3,
     ) -> List[List[IndustryClassification]]:
         """
-        Classify multiple texts.
+        对多个文本进行分类。
 
-        Args:
-            texts: List of texts to classify
-            top_k: Maximum industries per text
+        参数：
+            texts: 待分类的文本列表
+            top_k: 每个文本的最大行业数量
 
-        Returns:
-            List of classification results
+        返回：
+            分类结果列表
         """
         return [self.classify(text, top_k) for text in texts]

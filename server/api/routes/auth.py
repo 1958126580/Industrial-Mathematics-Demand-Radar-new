@@ -1,17 +1,16 @@
 """
-IMDRS V2.0 Authentication Routes
+IMDRS V2.0 身份认证路由
 
-This module provides authentication endpoints for user login, registration,
-token management, and password operations.
+本模块提供用户登录、注册、token 管理和密码操作的身份认证 endpoint。
 
 Endpoints:
-- POST /auth/register: Create new user account
-- POST /auth/login: Authenticate and get tokens
-- POST /auth/refresh: Refresh access token
-- POST /auth/logout: Invalidate refresh token
-- POST /auth/password/change: Change password (authenticated)
-- POST /auth/password/reset: Request password reset
-- POST /auth/password/reset/confirm: Complete password reset
+- POST /auth/register: 创建新用户账户
+- POST /auth/login: 认证并获取 token
+- POST /auth/refresh: 刷新访问 token
+- POST /auth/logout: 使刷新 token 失效
+- POST /auth/password/change: 更改密码（需认证）
+- POST /auth/password/reset: 请求密码重置
+- POST /auth/password/reset/confirm: 完成密码重置
 """
 
 from datetime import datetime, timezone
@@ -48,12 +47,12 @@ router = APIRouter()
     "/register",
     response_model=UserResponse,
     status_code=status.HTTP_201_CREATED,
-    summary="Register New User",
-    description="Create a new user account with email and password",
+    summary="注册新用户",
+    description="使用邮箱和密码创建新用户账户",
     responses={
-        201: {"description": "User created successfully"},
-        409: {"description": "Email already registered"},
-        422: {"description": "Validation error"},
+        201: {"description": "用户创建成功"},
+        409: {"description": "邮箱已被注册"},
+        422: {"description": "验证错误"},
     },
 )
 async def register(
@@ -61,28 +60,28 @@ async def register(
     background_tasks: BackgroundTasks,
 ) -> UserResponse:
     """
-    Register a new user account.
+    注册新用户账户。
 
-    Creates a new user with the provided information. The password is
-    hashed before storage. A welcome email is sent in the background.
+    使用提供的信息创建新用户。密码在存储前会被哈希处理。
+    欢迎邮件将在后台发送。
 
     Args:
-        user_data: User registration data including email and password
-        background_tasks: FastAPI background tasks for async operations
+        user_data: 用户注册数据，包括邮箱和密码
+        background_tasks: FastAPI 后台任务，用于异步操作
 
     Returns:
-        UserResponse: The created user's public information
+        UserResponse: 已创建用户的公开信息
 
     Raises:
-        HTTPException 409: If email is already registered
-        HTTPException 422: If validation fails
+        HTTPException 409: 如果邮箱已被注册
+        HTTPException 422: 如果验证失败
     """
     from server.api.services.user_service import UserService
     from server.api.middleware.exception_handlers import DuplicateResourceException
 
     user_service = UserService()
 
-    # Check if email already exists
+    # 检查邮箱是否已存在
     existing_user = await user_service.get_user_by_email(user_data.email)
     if existing_user:
         raise DuplicateResourceException(
@@ -91,10 +90,10 @@ async def register(
             value=user_data.email,
         )
 
-    # Create the user
+    # 创建用户
     user = await user_service.create_user(user_data)
 
-    # Send welcome email in background
+    # 在后台发送欢迎邮件
     background_tasks.add_task(
         send_welcome_email,
         email=user.email,
@@ -113,37 +112,37 @@ async def register(
 @router.post(
     "/login",
     response_model=TokenResponse,
-    summary="User Login",
-    description="Authenticate with email and password to get access tokens",
+    summary="用户登录",
+    description="使用邮箱和密码进行身份认证以获取访问 token",
     responses={
-        200: {"description": "Login successful"},
-        401: {"description": "Invalid credentials"},
+        200: {"description": "登录成功"},
+        401: {"description": "无效的凭证"},
     },
 )
 async def login(
     form_data: OAuth2PasswordRequestForm = Depends(),
 ) -> TokenResponse:
     """
-    Authenticate user and issue JWT tokens.
+    验证用户身份并颁发 JWT token。
 
-    Validates the user's email and password, then issues an access token
-    and refresh token for API authentication.
+    验证用户的邮箱和密码，然后颁发访问 token 和刷新 token
+    用于 API 身份认证。
 
     Args:
-        form_data: OAuth2 password form with username (email) and password
+        form_data: OAuth2 密码表单，包含用户名（邮箱）和密码
 
     Returns:
-        TokenResponse: Access and refresh tokens
+        TokenResponse: 访问 token 和刷新 token
 
     Raises:
-        HTTPException 401: If credentials are invalid
+        HTTPException 401: 如果凭证无效
     """
     from server.api.services.user_service import UserService
     from server.api.services.auth_service import verify_password
 
     user_service = UserService()
 
-    # Get user by email (username in OAuth2 is email for us)
+    # 通过邮箱获取用户（OAuth2 中的 username 对我们来说是 email）
     user = await user_service.get_user_by_email(form_data.username)
 
     if not user:
@@ -154,7 +153,7 @@ async def login(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    # Verify password
+    # 验证密码
     if not await verify_password(form_data.password, user.hashed_password):
         logger.warning("Login attempt with invalid password", email=form_data.username)
         raise HTTPException(
@@ -163,7 +162,7 @@ async def login(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    # Check if user is active
+    # 检查用户是否激活
     if not user.is_active:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -171,14 +170,14 @@ async def login(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    # Generate tokens
+    # 生成 token
     access_token = create_access_token(
         subject=user.email,
         additional_claims={"role": user.role},
     )
     refresh_token = create_refresh_token(subject=user.email)
 
-    # Update last login timestamp
+    # 更新最后登录时间戳
     await user_service.update_last_login(user.id)
 
     logger.info("User logged in", user_id=user.id, email=user.email)
@@ -194,34 +193,33 @@ async def login(
 @router.post(
     "/login/json",
     response_model=TokenResponse,
-    summary="User Login (JSON)",
-    description="Alternative login endpoint accepting JSON body",
+    summary="用户登录 (JSON)",
+    description="接受 JSON 请求体的替代登录 endpoint",
     responses={
-        200: {"description": "Login successful"},
-        401: {"description": "Invalid credentials"},
+        200: {"description": "登录成功"},
+        401: {"description": "无效的凭证"},
     },
 )
 async def login_json(
     login_data: LoginRequest,
 ) -> TokenResponse:
     """
-    Authenticate user with JSON request body.
+    使用 JSON 请求体进行用户身份验证。
 
-    Alternative to the OAuth2 form-based login for clients that prefer
-    JSON request bodies.
+    对于偏好使用 JSON 请求体的客户端，这是 OAuth2 表单登录的替代方案。
 
     Args:
-        login_data: Login credentials as JSON
+        login_data: JSON 格式的登录凭证
 
     Returns:
-        TokenResponse: Access and refresh tokens
+        TokenResponse: 访问 token 和刷新 token
     """
     from server.api.services.user_service import UserService
     from server.api.services.auth_service import verify_password
 
     user_service = UserService()
 
-    # Get user by email
+    # 通过邮箱获取用户
     user = await user_service.get_user_by_email(login_data.email)
 
     if not user:
@@ -230,7 +228,7 @@ async def login_json(
             detail="Invalid email or password",
         )
 
-    # Verify password
+    # 验证密码
     if not await verify_password(login_data.password, user.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -243,7 +241,7 @@ async def login_json(
             detail="Account is disabled",
         )
 
-    # Generate tokens
+    # 生成 token
     access_token = create_access_token(
         subject=user.email,
         additional_claims={"role": user.role},
@@ -263,34 +261,34 @@ async def login_json(
 @router.post(
     "/refresh",
     response_model=TokenResponse,
-    summary="Refresh Access Token",
-    description="Get a new access token using a valid refresh token",
+    summary="刷新访问 Token",
+    description="使用有效的刷新 token 获取新的访问 token",
     responses={
-        200: {"description": "Token refreshed successfully"},
-        401: {"description": "Invalid or expired refresh token"},
+        200: {"description": "Token 刷新成功"},
+        401: {"description": "无效或已过期的刷新 token"},
     },
 )
 async def refresh_token(
     refresh_data: RefreshTokenRequest,
 ) -> TokenResponse:
     """
-    Refresh the access token using a valid refresh token.
+    使用有效的刷新 token 刷新访问 token。
 
-    The refresh token must be valid and not expired. A new access token
-    and optionally a new refresh token are issued.
+    刷新 token 必须有效且未过期。将颁发新的访问 token，
+    并可选地颁发新的刷新 token。
 
     Args:
-        refresh_data: Request containing the refresh token
+        refresh_data: 包含刷新 token 的请求
 
     Returns:
-        TokenResponse: New access and refresh tokens
+        TokenResponse: 新的访问 token 和刷新 token
 
     Raises:
-        HTTPException 401: If refresh token is invalid or expired
+        HTTPException 401: 如果刷新 token 无效或已过期
     """
     from server.api.services.user_service import UserService
 
-    # Verify the refresh token
+    # 验证刷新 token
     token_data = verify_token(refresh_data.refresh_token, expected_type="refresh")
 
     if not token_data.sub:
@@ -299,7 +297,7 @@ async def refresh_token(
             detail="Invalid refresh token",
         )
 
-    # Verify user still exists and is active
+    # 验证用户仍然存在且处于激活状态
     user_service = UserService()
     user = await user_service.get_user_by_email(token_data.sub)
 
@@ -309,7 +307,7 @@ async def refresh_token(
             detail="User not found or inactive",
         )
 
-    # Generate new tokens
+    # 生成新 token
     access_token = create_access_token(
         subject=user.email,
         additional_claims={"role": user.role},
@@ -329,29 +327,29 @@ async def refresh_token(
 @router.post(
     "/logout",
     response_model=MessageResponse,
-    summary="User Logout",
-    description="Invalidate the current refresh token",
+    summary="用户登出",
+    description="使当前刷新 token 失效",
     responses={
-        200: {"description": "Logged out successfully"},
+        200: {"description": "登出成功"},
     },
 )
 async def logout(
     current_user: UserResponse = Depends(get_current_user),
 ) -> MessageResponse:
     """
-    Log out the current user.
+    登出当前用户。
 
-    Invalidates the user's refresh token to prevent further token refreshes.
-    The current access token remains valid until expiration.
+    使用户的刷新 token 失效以防止进一步的 token 刷新。
+    当前访问 token 在过期前仍然有效。
 
     Args:
-        current_user: The authenticated user
+        current_user: 已认证的用户
 
     Returns:
-        MessageResponse confirming logout
+        确认登出的 MessageResponse
     """
-    # In a production system, you would add the token to a blocklist
-    # stored in Redis with TTL matching token expiration
+    # 在生产系统中，您应该将 token 添加到黑名单中
+    # 存储在 Redis 中，TTL 与 token 过期时间匹配
 
     logger.info("User logged out", user_id=current_user.id)
 
@@ -364,11 +362,11 @@ async def logout(
 @router.post(
     "/password/change",
     response_model=MessageResponse,
-    summary="Change Password",
-    description="Change the current user's password",
+    summary="更改密码",
+    description="更改当前用户的密码",
     responses={
-        200: {"description": "Password changed successfully"},
-        400: {"description": "Current password is incorrect"},
+        200: {"description": "密码更改成功"},
+        400: {"description": "当前密码不正确"},
     },
 )
 async def change_password(
@@ -376,36 +374,36 @@ async def change_password(
     current_user: UserResponse = Depends(get_current_user),
 ) -> MessageResponse:
     """
-    Change the authenticated user's password.
+    更改已认证用户的密码。
 
-    Requires the current password for verification before setting a new one.
+    在设置新密码前需要当前密码进行验证。
 
     Args:
-        password_data: Current and new password information
-        current_user: The authenticated user
+        password_data: 当前密码和新密码信息
+        current_user: 已认证的用户
 
     Returns:
-        MessageResponse confirming password change
+        确认密码更改的 MessageResponse
 
     Raises:
-        HTTPException 400: If current password is incorrect
+        HTTPException 400: 如果当前密码不正确
     """
     from server.api.services.user_service import UserService
     from server.api.services.auth_service import verify_password
 
     user_service = UserService()
 
-    # Get full user record with hashed password
+    # 获取包含哈希密码的完整用户记录
     user = await user_service.get_user_by_id(current_user.id)
 
-    # Verify current password
+    # 验证当前密码
     if not await verify_password(password_data.current_password, user.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Current password is incorrect",
         )
 
-    # Update password
+    # 更新密码
     await user_service.change_password(current_user.id, password_data.new_password)
 
     logger.info("Password changed", user_id=current_user.id)
@@ -419,11 +417,11 @@ async def change_password(
 @router.post(
     "/password/reset",
     response_model=MessageResponse,
-    summary="Request Password Reset",
-    description="Send a password reset email",
-    dependencies=[Depends(rate_limit(5))],  # 5 requests per minute
+    summary="请求密码重置",
+    description="发送密码重置邮件",
+    dependencies=[Depends(rate_limit(5))],  # 每分钟 5 次请求
     responses={
-        200: {"description": "Reset email sent (if email exists)"},
+        200: {"description": "重置邮件已发送（如果邮箱存在）"},
     },
 )
 async def request_password_reset(
@@ -431,33 +429,33 @@ async def request_password_reset(
     background_tasks: BackgroundTasks,
 ) -> MessageResponse:
     """
-    Request a password reset email.
+    请求密码重置邮件。
 
-    If the email exists, a reset link is sent. The response is always
-    successful to prevent email enumeration.
+    如果邮箱存在，将发送重置链接。响应始终成功，
+    以防止邮箱枚举。
 
     Args:
-        reset_data: Email address for password reset
-        background_tasks: Background task handler
+        reset_data: 密码重置的邮箱地址
+        background_tasks: 后台任务处理器
 
     Returns:
-        MessageResponse confirming the request was processed
+        确认请求已处理的 MessageResponse
     """
     from server.api.services.user_service import UserService
 
     user_service = UserService()
 
-    # Check if user exists
+    # 检查用户是否存在
     user = await user_service.get_user_by_email(reset_data.email)
 
     if user:
-        # Generate reset token
+        # 生成重置 token
         reset_token = create_access_token(
             subject=user.email,
             additional_claims={"purpose": "password_reset"},
         )
 
-        # Send reset email in background
+        # 在后台发送重置邮件
         background_tasks.add_task(
             send_password_reset_email,
             email=user.email,
@@ -467,7 +465,7 @@ async def request_password_reset(
 
         logger.info("Password reset requested", email=reset_data.email)
 
-    # Always return success to prevent email enumeration
+    # 始终返回成功以防止邮箱枚举
     return MessageResponse(
         message="If the email exists, a password reset link has been sent",
         success=True,
@@ -477,34 +475,34 @@ async def request_password_reset(
 @router.post(
     "/password/reset/confirm",
     response_model=MessageResponse,
-    summary="Confirm Password Reset",
-    description="Complete password reset with token from email",
+    summary="确认密码重置",
+    description="使用邮件中的 token 完成密码重置",
     responses={
-        200: {"description": "Password reset successfully"},
-        400: {"description": "Invalid or expired reset token"},
+        200: {"description": "密码重置成功"},
+        400: {"description": "无效或已过期的重置 token"},
     },
 )
 async def confirm_password_reset(
     reset_confirm: PasswordResetConfirm,
 ) -> MessageResponse:
     """
-    Complete the password reset process.
+    完成密码重置流程。
 
-    Validates the reset token from the email and sets the new password.
+    验证邮件中的重置 token 并设置新密码。
 
     Args:
-        reset_confirm: Reset token and new password
+        reset_confirm: 重置 token 和新密码
 
     Returns:
-        MessageResponse confirming password reset
+        确认密码重置的 MessageResponse
 
     Raises:
-        HTTPException 400: If token is invalid or expired
+        HTTPException 400: 如果 token 无效或已过期
     """
     from server.api.services.user_service import UserService
 
     try:
-        # Verify the reset token
+        # 验证重置 token
         token_data = verify_token(reset_confirm.token, expected_type="access")
 
         if not token_data.sub:
@@ -513,7 +511,7 @@ async def confirm_password_reset(
                 detail="Invalid reset token",
             )
 
-        # Update password
+        # 更新密码
         user_service = UserService()
         user = await user_service.get_user_by_email(token_data.sub)
 
@@ -541,33 +539,33 @@ async def confirm_password_reset(
 
 
 # =============================================================================
-# Background Task Functions
+# 后台任务函数
 # =============================================================================
 
 
 async def send_welcome_email(email: str, name: str) -> None:
     """
-    Send a welcome email to a newly registered user.
+    向新注册用户发送欢迎邮件。
 
     Args:
-        email: User's email address
-        name: User's full name
+        email: 用户的邮箱地址
+        name: 用户的全名
     """
-    # In production, integrate with an email service
+    # 在生产环境中，集成邮件服务
     logger.info("Sending welcome email", email=email, name=name)
-    # TODO: Implement actual email sending
+    # TODO: 实现实际的邮件发送
 
 
 async def send_password_reset_email(email: str, name: str, reset_token: str) -> None:
     """
-    Send a password reset email.
+    发送密码重置邮件。
 
     Args:
-        email: User's email address
-        name: User's full name
-        reset_token: Password reset token
+        email: 用户的邮箱地址
+        name: 用户的全名
+        reset_token: 密码重置 token
     """
-    # In production, integrate with an email service
+    # 在生产环境中，集成邮件服务
     reset_url = f"https://imdrs.com/reset-password?token={reset_token}"
     logger.info("Sending password reset email", email=email, reset_url=reset_url)
-    # TODO: Implement actual email sending
+    # TODO: 实现实际的邮件发送

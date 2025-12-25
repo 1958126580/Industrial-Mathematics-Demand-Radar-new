@@ -1,12 +1,12 @@
 """
-IMDRS V2.0 Test Configuration
+IMDRS V2.0 测试配置
 
-Pytest configuration and fixtures for testing the IMDRS application.
-Provides:
-- Test database setup
-- API client fixtures
-- Mock data generators
-- Authentication helpers
+为 IMDRS 应用程序测试提供 Pytest 配置和 fixtures。
+提供的功能包括:
+- 测试数据库设置
+- API 客户端 fixtures
+- Mock 数据生成器
+- 认证辅助工具
 """
 
 import asyncio
@@ -18,13 +18,13 @@ import pytest_asyncio
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 
-# Test database URL (use SQLite for testing)
+# 测试数据库 URL（使用 SQLite 进行测试）
 TEST_DATABASE_URL = "sqlite+aiosqlite:///./test.db"
 
 
 @pytest.fixture(scope="session")
 def event_loop() -> Generator:
-    """Create an event loop for the test session."""
+    """为测试会话创建事件循环。"""
     loop = asyncio.get_event_loop_policy().new_event_loop()
     yield loop
     loop.close()
@@ -32,7 +32,7 @@ def event_loop() -> Generator:
 
 @pytest_asyncio.fixture
 async def async_client() -> AsyncGenerator[AsyncClient, None]:
-    """Create an async HTTP client for API testing."""
+    """为 API 测试创建异步 HTTP 客户端。"""
     from server.api.main import app
 
     async with AsyncClient(app=app, base_url="http://test") as client:
@@ -41,7 +41,7 @@ async def async_client() -> AsyncGenerator[AsyncClient, None]:
 
 @pytest_asyncio.fixture
 async def db_session() -> AsyncGenerator[AsyncSession, None]:
-    """Create a database session for testing."""
+    """为测试创建数据库会话。"""
     engine = create_async_engine(TEST_DATABASE_URL, echo=False)
     async_session_maker = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
@@ -51,7 +51,7 @@ async def db_session() -> AsyncGenerator[AsyncSession, None]:
 
 @pytest.fixture
 def sample_user() -> dict:
-    """Sample user data for testing."""
+    """用于测试的示例用户数据。"""
     return {
         "email": "test@example.com",
         "password": "TestPassword123!",
@@ -62,7 +62,7 @@ def sample_user() -> dict:
 
 @pytest.fixture
 def sample_skill() -> dict:
-    """Sample skill data for testing."""
+    """用于测试的示例技能数据。"""
     return {
         "name": "Machine Learning",
         "category": "machine_learning",
@@ -73,7 +73,7 @@ def sample_skill() -> dict:
 
 @pytest.fixture
 def sample_industry() -> dict:
-    """Sample industry data for testing."""
+    """用于测试的示例行业数据。"""
     return {
         "name": "Financial Technology",
         "sector": "finance",
@@ -83,7 +83,7 @@ def sample_industry() -> dict:
 
 @pytest.fixture
 def sample_document() -> dict:
-    """Sample document data for testing."""
+    """用于测试的示例文档数据。"""
     return {
         "title": "Machine Learning Engineer Position",
         "type": "job_posting",
@@ -94,7 +94,7 @@ def sample_document() -> dict:
 
 @pytest.fixture
 def auth_headers(sample_user: dict) -> dict:
-    """Generate authentication headers for testing."""
+    """为测试生成认证请求头。"""
     from server.api.middleware.auth import create_access_token
 
     token = create_access_token({"sub": sample_user["email"]})
@@ -103,7 +103,7 @@ def auth_headers(sample_user: dict) -> dict:
 
 @pytest.fixture
 def sample_gap_score() -> dict:
-    """Sample gap score data for testing."""
+    """用于测试的示例差距分数数据。"""
     return {
         "skill_id": 1,
         "industry_id": 1,
@@ -121,7 +121,7 @@ def sample_gap_score() -> dict:
 
 @pytest.fixture
 def sample_forecast_data() -> list:
-    """Sample forecast data for testing."""
+    """用于测试的示例预测数据。"""
     base_date = datetime.utcnow()
     return [
         {
@@ -133,7 +133,7 @@ def sample_forecast_data() -> list:
 
 
 class MockRedis:
-    """Mock Redis client for testing."""
+    """用于测试的 Mock Redis 客户端。"""
 
     def __init__(self):
         self._data = {}
@@ -153,5 +153,5 @@ class MockRedis:
 
 @pytest.fixture
 def mock_redis() -> MockRedis:
-    """Provide a mock Redis instance."""
+    """提供一个 Mock Redis 实例。"""
     return MockRedis()

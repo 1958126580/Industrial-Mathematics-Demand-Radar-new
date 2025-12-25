@@ -1,13 +1,13 @@
 """
-IMDRS V2.0 Companies Routes
+IMDRS V2.0 公司路由
 
-This module provides endpoints for company management and analysis.
+本模块提供公司管理和分析的 endpoint。
 
 Endpoints:
-- GET /companies: List companies with filtering
-- GET /companies/{id}: Get company details
-- GET /companies/{id}/skills: Get skills demanded by company
-- GET /companies/{id}/jobs: Get job postings from company
+- GET /companies: 列出公司并支持筛选
+- GET /companies/{id}: 获取公司详情
+- GET /companies/{id}/skills: 获取公司需求的技能
+- GET /companies/{id}/jobs: 获取公司的职位发布
 """
 
 from typing import List, Optional
@@ -26,35 +26,35 @@ router = APIRouter()
 @router.get(
     "",
     response_model=PaginatedResponse[dict],
-    summary="List Companies",
-    description="Get a paginated list of companies with optional filtering",
+    summary="列出公司",
+    description="获取可选筛选的公司分页列表",
     responses={
-        200: {"description": "Companies retrieved successfully"},
+        200: {"description": "公司检索成功"},
     },
 )
 async def list_companies(
-    page: int = Query(1, ge=1, description="Page number"),
-    page_size: int = Query(20, ge=1, le=100, description="Items per page"),
-    industry_id: Optional[int] = Query(None, description="Filter by industry"),
-    min_job_count: Optional[int] = Query(None, ge=0, description="Minimum job postings"),
-    search: Optional[str] = Query(None, description="Search in company name"),
-    sort_by: Optional[str] = Query("job_count", description="Field to sort by"),
-    sort_order: Optional[str] = Query("desc", description="Sort order"),
+    page: int = Query(1, ge=1, description="页码"),
+    page_size: int = Query(20, ge=1, le=100, description="每页项数"),
+    industry_id: Optional[int] = Query(None, description="按行业筛选"),
+    min_job_count: Optional[int] = Query(None, ge=0, description="最小职位发布数"),
+    search: Optional[str] = Query(None, description="在公司名称中搜索"),
+    sort_by: Optional[str] = Query("job_count", description="排序字段"),
+    sort_order: Optional[str] = Query("desc", description="排序顺序"),
 ) -> PaginatedResponse[dict]:
     """
-    List companies with filtering and pagination.
+    列出公司并支持筛选和分页。
 
     Args:
-        page: Page number (1-indexed)
-        page_size: Number of items per page
-        industry_id: Optional industry filter
-        min_job_count: Minimum number of job postings
-        search: Optional text search
-        sort_by: Field to sort by
-        sort_order: Sort direction
+        page: 页码（从 1 开始）
+        page_size: 每页项数
+        industry_id: 可选的行业筛选
+        min_job_count: 最小职位发布数
+        search: 可选的文本搜索
+        sort_by: 排序字段
+        sort_order: 排序方向
 
     Returns:
-        Paginated list of companies
+        公司的分页列表
     """
     from server.api.services.company_service import CompanyService
 
@@ -81,30 +81,29 @@ async def list_companies(
 @router.get(
     "/{company_id}",
     response_model=dict,
-    summary="Get Company Details",
-    description="Get detailed information about a specific company",
+    summary="获取公司详情",
+    description="获取特定公司的详细信息",
     responses={
-        200: {"description": "Company retrieved"},
-        404: {"description": "Company not found"},
+        200: {"description": "公司已检索"},
+        404: {"description": "公司未找到"},
     },
 )
 async def get_company(
     company_id: int,
 ) -> dict:
     """
-    Get detailed information about a company.
+    获取公司的详细信息。
 
-    Returns company profile including industries, skill demands,
-    and recent job postings.
+    返回包括行业、技能需求和最近职位发布的公司资料。
 
     Args:
-        company_id: The company's ID
+        company_id: 公司的 ID
 
     Returns:
-        Company details
+        公司详情
 
     Raises:
-        HTTPException 404: If company not found
+        HTTPException 404: 如果公司未找到
     """
     from server.api.services.company_service import CompanyService
 
@@ -120,34 +119,34 @@ async def get_company(
 @router.get(
     "/{company_id}/skills",
     response_model=List[dict],
-    summary="Get Company Skills",
-    description="Get skills demanded by a company",
+    summary="获取公司技能",
+    description="获取公司需求的技能",
     responses={
-        200: {"description": "Skills retrieved"},
-        404: {"description": "Company not found"},
+        200: {"description": "技能已检索"},
+        404: {"description": "公司未找到"},
     },
 )
 async def get_company_skills(
     company_id: int,
-    limit: int = Query(20, ge=1, le=100, description="Maximum skills to return"),
+    limit: int = Query(20, ge=1, le=100, description="返回的最大技能数"),
 ) -> List[dict]:
     """
-    Get skills demanded by a company.
+    获取公司需求的技能。
 
-    Based on analysis of the company's job postings.
+    基于公司职位发布的分析。
 
     Args:
-        company_id: The company's ID
-        limit: Maximum number of skills
+        company_id: 公司的 ID
+        limit: 最大技能数
 
     Returns:
-        List of skills with demand metrics
+        包含需求指标的技能列表
     """
     from server.api.services.company_service import CompanyService
 
     company_service = CompanyService()
 
-    # Verify company exists
+    # 验证公司是否存在
     company = await company_service.get_company_by_id(company_id)
     if not company:
         raise NotFoundException(resource="Company", identifier=company_id)
@@ -160,36 +159,36 @@ async def get_company_skills(
 @router.get(
     "/{company_id}/jobs",
     response_model=PaginatedResponse[dict],
-    summary="Get Company Jobs",
-    description="Get job postings from a company",
+    summary="获取公司职位",
+    description="获取公司的职位发布",
     responses={
-        200: {"description": "Jobs retrieved"},
-        404: {"description": "Company not found"},
+        200: {"description": "职位已检索"},
+        404: {"description": "公司未找到"},
     },
 )
 async def get_company_jobs(
     company_id: int,
-    page: int = Query(1, ge=1, description="Page number"),
-    page_size: int = Query(10, ge=1, le=50, description="Items per page"),
-    skill_id: Optional[int] = Query(None, description="Filter by required skill"),
+    page: int = Query(1, ge=1, description="页码"),
+    page_size: int = Query(10, ge=1, le=50, description="每页项数"),
+    skill_id: Optional[int] = Query(None, description="按要求技能筛选"),
 ) -> PaginatedResponse[dict]:
     """
-    Get job postings from a company.
+    获取公司的职位发布。
 
     Args:
-        company_id: The company's ID
-        page: Page number
-        page_size: Items per page
-        skill_id: Optional skill filter
+        company_id: 公司的 ID
+        page: 页码
+        page_size: 每页项数
+        skill_id: 可选的技能筛选
 
     Returns:
-        Paginated list of job postings
+        职位发布的分页列表
     """
     from server.api.services.company_service import CompanyService
 
     company_service = CompanyService()
 
-    # Verify company exists
+    # 验证公司是否存在
     company = await company_service.get_company_by_id(company_id)
     if not company:
         raise NotFoundException(resource="Company", identifier=company_id)

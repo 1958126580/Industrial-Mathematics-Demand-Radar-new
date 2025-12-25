@@ -1,8 +1,8 @@
 /**
- * IMDRS V2.0 Main Application Component
+ * IMDRS V2.0 主应用组件
  *
- * Defines the application layout and routing structure.
- * Includes protected routes, lazy loading, and theme management.
+ * 定义应用程序的布局和路由结构。
+ * 包括受保护路由、懒加载和主题管理。
  */
 
 import React, { Suspense, lazy, useEffect } from 'react';
@@ -16,7 +16,7 @@ import Layout from './components/layout/Layout';
 import LoadingSpinner from './components/common/LoadingSpinner';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 
-// Lazy load pages for code splitting
+// 懒加载页面以实现代码分割
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const RadarView = lazy(() => import('./pages/RadarView'));
 const SkillDetail = lazy(() => import('./pages/SkillDetail'));
@@ -33,18 +33,18 @@ const Register = lazy(() => import('./pages/Register'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 /**
- * Main App component with routing and authentication.
+ * 带路由和身份验证的主 App 组件。
  */
 const App: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { isInitialized } = useSelector((state: RootState) => state.auth);
 
-  // Check authentication status on mount
+  // 挂载时检查身份验证状态
   useEffect(() => {
     dispatch(checkAuth());
   }, [dispatch]);
 
-  // Show loading state while checking auth
+  // 检查身份验证时显示加载状态
   if (!isInitialized) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-secondary-50 dark:bg-secondary-900">
@@ -62,11 +62,11 @@ const App: React.FC = () => {
       }
     >
       <Routes>
-        {/* Public routes */}
+        {/* 公开路由 */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
-        {/* Protected routes with layout */}
+        {/* 带布局的受保护路由 */}
         <Route
           element={
             <ProtectedRoute>
@@ -89,7 +89,7 @@ const App: React.FC = () => {
           <Route path="/profile" element={<Profile />} />
         </Route>
 
-        {/* 404 page */}
+        {/* 404 页面 */}
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>

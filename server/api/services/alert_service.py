@@ -1,7 +1,7 @@
 """
 IMDRS V2.0 Alert Service
 
-This module provides alert management functionality.
+本模块提供告警管理功能。
 """
 
 from typing import List, Optional
@@ -11,14 +11,14 @@ logger = structlog.get_logger(__name__)
 
 
 class AlertService:
-    """Service for alert operations."""
+    """告警操作的服务类。"""
 
     async def get_user_alerts(
         self,
         user_id: int,
         is_active: Optional[bool] = None,
     ) -> List[dict]:
-        """Get user's alerts."""
+        """获取用户的告警。"""
         return []
 
     async def create_alert(
@@ -31,7 +31,7 @@ class AlertService:
         threshold: Optional[float] = None,
         notification_channels: List[str] = None,
     ) -> dict:
-        """Create a new alert."""
+        """创建新告警。"""
         return {
             "id": 1,
             "name": name,
@@ -42,7 +42,7 @@ class AlertService:
         }
 
     async def get_alert(self, alert_id: int, user_id: int) -> Optional[dict]:
-        """Get alert details."""
+        """获取告警详情。"""
         return None
 
     async def update_alert(
@@ -54,11 +54,11 @@ class AlertService:
         is_active: Optional[bool] = None,
         notification_channels: Optional[List[str]] = None,
     ) -> Optional[dict]:
-        """Update an alert."""
+        """更新告警。"""
         return None
 
     async def delete_alert(self, alert_id: int, user_id: int) -> bool:
-        """Delete an alert."""
+        """删除告警。"""
         return True
 
     async def get_notifications(
@@ -67,11 +67,11 @@ class AlertService:
         unread_only: bool = False,
         limit: int = 20,
     ) -> List[dict]:
-        """Get user notifications."""
+        """获取用户通知。"""
         return []
 
     async def get_unread_count(self, user_id: int) -> int:
-        """Get count of unread notifications."""
+        """获取未读通知数量。"""
         return 0
 
     async def acknowledge_notification(
@@ -79,9 +79,9 @@ class AlertService:
         notification_id: int,
         user_id: int,
     ) -> bool:
-        """Mark notification as read."""
+        """将通知标记为已读。"""
         return True
 
     async def acknowledge_all_notifications(self, user_id: int) -> int:
-        """Mark all notifications as read."""
+        """将所有通知标记为已读。"""
         return 0

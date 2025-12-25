@@ -1,10 +1,10 @@
 /**
- * IMDRS V2.0 Industries Service
+ * IMDRS V2.0 行业服务
  *
- * Handles all industry-related API calls:
- * - Industry CRUD operations
- * - Industry statistics
- * - Industry-skill relationships
+ * 处理所有与行业相关的 API 调用:
+ * - 行业 CRUD 操作
+ * - 行业统计数据
+ * - 行业-技能关系
  */
 
 import apiClient from './client';
@@ -16,11 +16,11 @@ import type {
 } from '@/types';
 
 /**
- * Industries service for managing industry data.
+ * 行业服务，用于管理行业数据。
  */
 export const industriesService = {
   /**
-   * Get paginated list of industries.
+   * 获取分页的行业列表。
    */
   async getIndustries(params?: {
     page?: number;
@@ -46,7 +46,7 @@ export const industriesService = {
   },
 
   /**
-   * Get single industry by ID with statistics.
+   * 根据 ID 获取单个行业及其统计数据。
    */
   async getIndustryById(id: number): Promise<IndustryWithStats> {
     const response = await apiClient.get(`/industries/${id}`);
@@ -54,7 +54,7 @@ export const industriesService = {
   },
 
   /**
-   * Get top industries by demand.
+   * 按需求获取热门行业。
    */
   async getTopIndustries(limit: number = 10): Promise<IndustryWithStats[]> {
     const response = await apiClient.get(`/industries/top?limit=${limit}`);
@@ -62,7 +62,7 @@ export const industriesService = {
   },
 
   /**
-   * Get industries that demand a specific skill.
+   * 获取需要特定技能的行业。
    */
   async getIndustriesForSkill(skillId: number): Promise<Industry[]> {
     const response = await apiClient.get(`/skills/${skillId}/industries`);
@@ -70,7 +70,7 @@ export const industriesService = {
   },
 
   /**
-   * Get industry sectors list.
+   * 获取行业部门列表。
    */
   async getSectors(): Promise<{ value: string; label: string }[]> {
     const response = await apiClient.get('/industries/sectors');
@@ -78,7 +78,7 @@ export const industriesService = {
   },
 
   /**
-   * Get skills demanded by an industry.
+   * 获取某个行业需要的技能。
    */
   async getIndustrySkills(industryId: number): Promise<any[]> {
     const response = await apiClient.get(`/industries/${industryId}/skills`);
@@ -86,7 +86,7 @@ export const industriesService = {
   },
 
   /**
-   * Get industry companies.
+   * 获取行业内的公司。
    */
   async getIndustryCompanies(industryId: number): Promise<any[]> {
     const response = await apiClient.get(`/industries/${industryId}/companies`);

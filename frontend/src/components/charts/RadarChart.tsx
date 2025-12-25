@@ -1,15 +1,14 @@
 /**
- * IMDRS V2.0 Radar Chart Component
+ * IMDRS V2.0 雷达图组件
  *
- * D3.js-based radar chart for visualizing skill demand
- * across multiple dimensions (industries, categories).
+ * 基于 D3.js 的雷达图，用于可视化跨多个维度（行业、类别）的技能需求。
  *
- * Features:
- * - Multiple data series overlay
- * - Interactive tooltips
- * - Animated transitions
- * - Responsive sizing
- * - Accessibility support
+ * 功能特性：
+ * - 多数据系列叠加
+ * - 交互式工具提示
+ * - 动画过渡效果
+ * - 响应式尺寸
+ * - 无障碍支持
  */
 
 import React, { useRef, useEffect, useMemo } from 'react';
@@ -43,7 +42,7 @@ interface RadarChartProps {
 }
 
 /**
- * Interactive radar chart for multi-dimensional data visualization.
+ * 用于多维数据可视化的交互式雷达图。
  */
 const RadarChart: React.FC<RadarChartProps> = ({
   data,
@@ -63,57 +62,57 @@ const RadarChart: React.FC<RadarChartProps> = ({
   const svgRef = useRef<SVGSVGElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
 
-  // Calculate dimensions
+  // 计算尺寸
   const margin = { top: 60, right: 60, bottom: 60, left: 60 };
   const innerWidth = width - margin.left - margin.right;
   const innerHeight = height - margin.top - margin.bottom;
   const radius = Math.min(innerWidth, innerHeight) / 2;
 
-  // Get all unique axes from data
+  // 从数据中获取所有唯一的轴
   const axes = useMemo(() => {
     if (!data.length || !data[0].data.length) return [];
     return data[0].data.map((d) => d.axis);
   }, [data]);
 
-  // Angle slice for each axis
+  // 每个轴的角度切片
   const angleSlice = useMemo(
     () => (Math.PI * 2) / Math.max(axes.length, 1),
     [axes.length]
   );
 
-  // Scale for the radius
+  // 半径比例尺
   const rScale = useMemo(
     () => d3.scaleLinear().domain([0, maxValue]).range([0, radius]),
     [maxValue, radius]
   );
 
-  // Format value for display
+  // 格式化显示值
   const formatValue = (value: number): string => {
     return value.toFixed(1);
   };
 
-  // Draw the chart
+  // 绘制图表
   useEffect(() => {
     if (!svgRef.current || !data.length || !axes.length) return;
 
     const svg = d3.select(svgRef.current);
     const tooltip = d3.select(tooltipRef.current);
 
-    // Clear previous content
+    // 清除之前的内容
     svg.selectAll('*').remove();
 
-    // Create main group centered in SVG
+    // 创建居中于 SVG 的主组
     const g = svg
       .append('g')
       .attr('transform', `translate(${width / 2}, ${height / 2})`);
 
-    // Draw circular grid lines
+    // 绘制圆形网格线
     const gridGroup = g.append('g').attr('class', 'radar-grid');
 
     for (let level = 1; level <= levels; level++) {
       const levelRadius = (radius / levels) * level;
 
-      // Circular grid line
+      // 圆形网格线
       gridGroup
         .append('circle')
         .attr('cx', 0)
@@ -124,7 +123,7 @@ const RadarChart: React.FC<RadarChartProps> = ({
         .attr('stroke', 'currentColor')
         .attr('stroke-opacity', 0.15);
 
-      // Level label
+      // 层级标签
       gridGroup
         .append('text')
         .attr('x', 5)
@@ -133,7 +132,7 @@ const RadarChart: React.FC<RadarChartProps> = ({
         .text(formatValue((maxValue / levels) * level));
     }
 
-    // Draw axis lines and labels
+    // 绘制轴线和标签
     const axisGroup = g.append('g').attr('class', 'radar-axes');
 
     axes.forEach((axis, i) => {
@@ -141,7 +140,7 @@ const RadarChart: React.FC<RadarChartProps> = ({
       const x = radius * Math.cos(angle);
       const y = radius * Math.sin(angle);
 
-      // Axis line
+      // 轴线
       axisGroup
         .append('line')
         .attr('x1', 0)
@@ -152,7 +151,7 @@ const RadarChart: React.FC<RadarChartProps> = ({
         .attr('stroke', 'currentColor')
         .attr('stroke-opacity', 0.2);
 
-      // Axis label
+      // 轴标签
       const labelX = radius * labelFactor * Math.cos(angle);
       const labelY = radius * labelFactor * Math.sin(angle);
 
@@ -171,7 +170,7 @@ const RadarChart: React.FC<RadarChartProps> = ({
         .attr('class', 'text-xs font-medium fill-secondary-700 dark:fill-secondary-300')
         .text(axis);
 
-      // Make labels clickable
+      // 使标签可点击
       if (onAxisClick) {
         label
           .style('cursor', 'pointer')
@@ -188,11 +187,11 @@ const RadarChart: React.FC<RadarChartProps> = ({
       }
     });
 
-    // Draw data areas
+    // 绘制数据区域
     const dataGroup = g.append('g').attr('class', 'radar-data');
 
     data.forEach((series) => {
-      // Calculate points for this series
+      // 计算此系列的点
       const points = series.data.map((d, i) => {
         const angle = angleSlice * i - Math.PI / 2;
         const r = rScale(Math.min(d.value, maxValue));
@@ -204,14 +203,14 @@ const RadarChart: React.FC<RadarChartProps> = ({
         };
       });
 
-      // Create line generator
+      // 创建线条生成器
       const radarLine = d3
         .lineRadial<RadarDataPoint>()
         .radius((d) => rScale(Math.min(d.value, maxValue)))
         .angle((_, i) => i * angleSlice)
         .curve(d3.curveLinearClosed);
 
-      // Draw filled area
+      // 绘制填充区域
       const area = dataGroup
         .append('path')
         .datum(series.data)
@@ -222,7 +221,7 @@ const RadarChart: React.FC<RadarChartProps> = ({
         .attr('stroke-width', 2)
         .attr('stroke-opacity', animated ? 0 : 1);
 
-      // Animate area
+      // 动画效果
       if (animated) {
         area
           .transition()
@@ -232,7 +231,7 @@ const RadarChart: React.FC<RadarChartProps> = ({
           .attr('stroke-opacity', 1);
       }
 
-      // Draw data points
+      // 绘制数据点
       const pointsGroup = dataGroup
         .append('g')
         .attr('class', `radar-points-${series.name}`);
@@ -248,7 +247,7 @@ const RadarChart: React.FC<RadarChartProps> = ({
           .attr('stroke-width', 2)
           .style('cursor', onPointClick ? 'pointer' : 'default');
 
-        // Animate dots
+        // 点的动画效果
         if (animated) {
           dot
             .transition()
@@ -259,16 +258,16 @@ const RadarChart: React.FC<RadarChartProps> = ({
             .attr('cy', point.y);
         }
 
-        // Tooltip and click events
+        // 工具提示和点击事件
         dot
           .on('mouseover', function (event) {
-            // Highlight dot
+            // 高亮显示点
             d3.select(this)
               .transition()
               .duration(150)
               .attr('r', dotRadius * 1.5);
 
-            // Show tooltip
+            // 显示工具提示
             tooltip
               .style('opacity', 1)
               .style('left', `${event.pageX + 10}px`)
@@ -278,13 +277,13 @@ const RadarChart: React.FC<RadarChartProps> = ({
               `);
           })
           .on('mouseout', function () {
-            // Reset dot
+            // 重置点
             d3.select(this)
               .transition()
               .duration(150)
               .attr('r', dotRadius);
 
-            // Hide tooltip
+            // 隐藏工具提示
             tooltip.style('opacity', 0);
           })
           .on('click', () => {
@@ -295,7 +294,7 @@ const RadarChart: React.FC<RadarChartProps> = ({
       });
     });
 
-    // Draw legend
+    // 绘制图例
     if (showLegend && data.length > 1) {
       const legendGroup = svg
         .append('g')

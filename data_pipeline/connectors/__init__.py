@@ -1,11 +1,11 @@
 """
-IMDRS V2.0 Data Connectors Package
+IMDRS V2.0 数据连接器包
 
-This package contains adapters for various data sources:
-- job_scraper: Job market scrapers (LinkedIn, Indeed)
-- academic_fetcher: Academic repository APIs (arXiv, CrossRef)
-- patent_ingester: Patent database APIs (USPTO, Espacenet)
-- news_fetcher: News and industry report aggregators
+该包包含各种数据源的适配器：
+- job_scraper: 职位市场爬虫（LinkedIn、Indeed）
+- academic_fetcher: 学术库 API（arXiv、CrossRef）
+- patent_ingester: 专利数据库 API（USPTO、Espacenet）
+- news_fetcher: 新闻和行业报告聚合器
 """
 
 from data_pipeline.connectors.base import BaseConnector

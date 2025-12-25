@@ -1,11 +1,10 @@
 """
-IMDRS V2.0 Exception Handlers
+IMDRS V2.0 异常处理器
 
-This module defines custom exception classes and registers global exception
-handlers for the FastAPI application. It ensures consistent error response
-formatting across all API endpoints.
+本模块定义自定义异常类并为 FastAPI 应用程序注册全局异常处理器。
+它确保所有 API 端点的错误响应格式保持一致。
 
-All error responses follow the format:
+所有错误响应遵循以下格式：
 {
     "detail": "Human-readable error message",
     "error_code": "MACHINE_READABLE_CODE",
@@ -28,22 +27,21 @@ logger = structlog.get_logger(__name__)
 
 
 # =============================================================================
-# Custom Exception Classes
+# 自定义异常类
 # =============================================================================
 
 
 class IMDRSException(Exception):
     """
-    Base exception class for all IMDRS custom exceptions.
+    所有 IMDRS 自定义异常的基类。
 
-    This provides a consistent interface for application-specific errors
-    with support for error codes, status codes, and additional details.
+    为应用程序特定的错误提供统一接口，支持错误代码、状态码和附加详情。
 
-    Attributes:
-        message: Human-readable error description
-        error_code: Machine-readable error identifier
-        status_code: HTTP status code to return
-        details: Optional additional error information
+    属性：
+        message: 人类可读的错误描述
+        error_code: 机器可读的错误标识符
+        status_code: 要返回的 HTTP 状态码
+        details: 可选的附加错误信息
     """
 
     def __init__(
@@ -62,9 +60,9 @@ class IMDRSException(Exception):
 
 class NotFoundException(IMDRSException):
     """
-    Exception raised when a requested resource is not found.
+    请求的资源未找到时抛出的异常。
 
-    Use this for 404 errors when looking up entities by ID or other identifiers.
+    在通过 ID 或其他标识符查找实体时，用于 404 错误。
     """
 
     def __init__(
@@ -83,9 +81,9 @@ class NotFoundException(IMDRSException):
 
 class DuplicateResourceException(IMDRSException):
     """
-    Exception raised when attempting to create a duplicate resource.
+    尝试创建重复资源时抛出的异常。
 
-    Use this for conflicts when creating entities that must be unique.
+    用于创建必须唯一的实体时的冲突情况。
     """
 
     def __init__(
@@ -105,9 +103,9 @@ class DuplicateResourceException(IMDRSException):
 
 class ValidationException(IMDRSException):
     """
-    Exception raised for business logic validation failures.
+    业务逻辑验证失败时抛出的异常。
 
-    Use this when input passes schema validation but fails business rules.
+    当输入通过模式验证但不符合业务规则时使用。
     """
 
     def __init__(
@@ -126,9 +124,9 @@ class ValidationException(IMDRSException):
 
 class AuthenticationException(IMDRSException):
     """
-    Exception raised for authentication failures.
+    认证失败时抛出的异常。
 
-    Use this for invalid credentials, expired tokens, etc.
+    用于无效凭据、过期 token 等情况。
     """
 
     def __init__(
@@ -146,9 +144,9 @@ class AuthenticationException(IMDRSException):
 
 class AuthorizationException(IMDRSException):
     """
-    Exception raised for authorization failures.
+    授权失败时抛出的异常。
 
-    Use this when authenticated users lack permission for an action.
+    当已认证用户缺少某操作的权限时使用。
     """
 
     def __init__(
@@ -169,9 +167,9 @@ class AuthorizationException(IMDRSException):
 
 class RateLimitException(IMDRSException):
     """
-    Exception raised when rate limit is exceeded.
+    超过速率限制时抛出的异常。
 
-    Includes retry-after information in details.
+    在详情中包含重试等待时间信息。
     """
 
     def __init__(
@@ -189,9 +187,9 @@ class RateLimitException(IMDRSException):
 
 class ExternalServiceException(IMDRSException):
     """
-    Exception raised when an external service call fails.
+    外部服务调用失败时抛出的异常。
 
-    Use this for third-party API failures, database connection issues, etc.
+    用于第三方 API 失败、数据库连接问题等情况。
     """
 
     def __init__(
@@ -209,15 +207,15 @@ class ExternalServiceException(IMDRSException):
 
 
 # =============================================================================
-# Error Response Schema
+# 错误响应模式
 # =============================================================================
 
 
 class ErrorResponse(BaseModel):
     """
-    Standard error response schema.
+    标准错误响应模式。
 
-    All API errors return this consistent format for easy client-side handling.
+    所有 API 错误都返回这种统一格式，便于客户端处理。
     """
 
     detail: str
@@ -241,7 +239,7 @@ class ErrorResponse(BaseModel):
 
 
 # =============================================================================
-# Exception Handlers
+# 异常处理器
 # =============================================================================
 
 
@@ -253,22 +251,22 @@ def create_error_response(
     details: Optional[dict[str, Any]] = None,
 ) -> ORJSONResponse:
     """
-    Create a standardized error response.
+    创建标准化的错误响应。
 
-    Args:
-        request: The incoming request object
-        message: Human-readable error message
-        error_code: Machine-readable error code
-        status_code: HTTP status code
-        details: Optional additional error details
+    参数：
+        request: 传入的请求对象
+        message: 人类可读的错误消息
+        error_code: 机器可读的错误代码
+        status_code: HTTP 状态码
+        details: 可选的附加错误详情
 
-    Returns:
-        ORJSONResponse with the error payload
+    返回值：
+        包含错误负载的 ORJSONResponse
     """
-    # Get request ID if available
+    # 获取请求 ID（如果可用）
     request_id = getattr(request.state, "request_id", None)
 
-    # Build the error response
+    # 构建错误响应
     error_response = ErrorResponse(
         detail=message,
         error_code=error_code,
@@ -278,7 +276,7 @@ def create_error_response(
         details=details,
     )
 
-    # Log the error
+    # 记录错误日志
     logger.error(
         "API Error",
         error_code=error_code,
@@ -299,14 +297,14 @@ async def imdrs_exception_handler(
     exc: IMDRSException,
 ) -> ORJSONResponse:
     """
-    Handle IMDRS custom exceptions.
+    处理 IMDRS 自定义异常。
 
-    Args:
-        request: The incoming request
-        exc: The IMDRS exception that was raised
+    参数：
+        request: 传入的请求
+        exc: 抛出的 IMDRS 异常
 
-    Returns:
-        Formatted error response
+    返回值：
+        格式化的错误响应
     """
     return create_error_response(
         request=request,
@@ -322,22 +320,21 @@ async def validation_exception_handler(
     exc: RequestValidationError,
 ) -> ORJSONResponse:
     """
-    Handle Pydantic validation errors.
+    处理 Pydantic 验证错误。
 
-    Transforms validation errors into a user-friendly format with
-    field-specific error messages.
+    将验证错误转换为用户友好的格式，包含字段特定的错误消息。
 
-    Args:
-        request: The incoming request
-        exc: The validation exception from Pydantic
+    参数：
+        request: 传入的请求
+        exc: 来自 Pydantic 的验证异常
 
-    Returns:
-        Formatted error response with field errors
+    返回值：
+        包含字段错误的格式化错误响应
     """
-    # Extract and format validation errors
+    # 提取并格式化验证错误
     errors = []
     for error in exc.errors():
-        # Build the field path (e.g., "body.user.email")
+        # 构建字段路径（例如 "body.user.email"）
         field_path = ".".join(str(loc) for loc in error["loc"])
         errors.append({
             "field": field_path,
@@ -359,14 +356,14 @@ async def http_exception_handler(
     exc: Exception,
 ) -> ORJSONResponse:
     """
-    Handle generic HTTP exceptions from FastAPI.
+    处理来自 FastAPI 的通用 HTTP 异常。
 
-    Args:
-        request: The incoming request
-        exc: The HTTP exception
+    参数：
+        request: 传入的请求
+        exc: HTTP 异常
 
-    Returns:
-        Formatted error response
+    返回值：
+        格式化的错误响应
     """
     from fastapi import HTTPException
 
@@ -378,7 +375,7 @@ async def http_exception_handler(
             status_code=exc.status_code,
         )
 
-    # Shouldn't reach here, but handle gracefully
+    # 不应该到达这里，但优雅地处理
     return create_error_response(
         request=request,
         message="An unexpected error occurred",
@@ -392,21 +389,21 @@ async def generic_exception_handler(
     exc: Exception,
 ) -> ORJSONResponse:
     """
-    Handle unexpected exceptions as a catch-all.
+    作为全面捕获处理意外异常。
 
-    This handler catches any unhandled exceptions and returns a generic
-    error response. In debug mode, it includes the exception details.
+    此处理器捕获所有未处理的异常并返回通用错误响应。
+    在调试模式下，它会包含异常详情。
 
-    Args:
-        request: The incoming request
-        exc: The unhandled exception
+    参数：
+        request: 传入的请求
+        exc: 未处理的异常
 
-    Returns:
-        Formatted error response
+    返回值：
+        格式化的错误响应
     """
     from server.config import settings
 
-    # Log the full exception for debugging
+    # 记录完整异常以供调试
     logger.exception(
         "Unhandled exception",
         exception_type=type(exc).__name__,
@@ -414,7 +411,7 @@ async def generic_exception_handler(
         path=str(request.url.path),
     )
 
-    # Include details in debug mode only
+    # 仅在调试模式下包含详情
     details = None
     if settings.DEBUG:
         details = {
@@ -433,17 +430,16 @@ async def generic_exception_handler(
 
 def register_exception_handlers(app: FastAPI) -> None:
     """
-    Register all exception handlers with the FastAPI application.
+    向 FastAPI 应用程序注册所有异常处理器。
 
-    This function should be called during application startup to ensure
-    all custom exceptions are properly handled.
+    应在应用程序启动时调用此函数，以确保所有自定义异常都得到正确处理。
 
-    Args:
-        app: The FastAPI application instance
+    参数：
+        app: FastAPI 应用程序实例
     """
     from fastapi import HTTPException
 
-    # Register handlers in order of specificity (most specific first)
+    # 按特定性顺序注册处理器（最具体的优先）
     app.add_exception_handler(IMDRSException, imdrs_exception_handler)
     app.add_exception_handler(RequestValidationError, validation_exception_handler)
     app.add_exception_handler(HTTPException, http_exception_handler)

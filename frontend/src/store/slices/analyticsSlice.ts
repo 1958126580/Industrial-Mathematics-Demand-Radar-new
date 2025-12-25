@@ -1,11 +1,11 @@
 /**
- * IMDRS V2.0 Analytics Redux Slice
+ * IMDRS V2.0 分析 Redux Slice
  *
- * Manages analytics data state including:
- * - Gap scores
- * - Forecasts
- * - Radar chart data
- * - Trend analysis
+ * 管理分析数据状态，包括：
+ * - 差距分数
+ * - 预测
+ * - 雷达图数据
+ * - 趋势分析
  */
 
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
@@ -18,7 +18,7 @@ import type {
   AnalyticsFilters,
 } from '@/types';
 
-// Analytics state interface
+// Analytics state 接口
 interface AnalyticsState {
   gapScores: GapScore[];
   selectedGapScore: GapScore | null;
@@ -35,7 +35,7 @@ interface AnalyticsState {
   error: string | null;
 }
 
-// Initial state
+// 初始状态
 const initialState: AnalyticsState = {
   gapScores: [],
   selectedGapScore: null,
@@ -52,10 +52,10 @@ const initialState: AnalyticsState = {
   error: null,
 };
 
-// Async thunks
+// Async thunk
 
 /**
- * Fetch gap scores for skills in an industry.
+ * 获取某个行业中技能的差距分数。
  */
 export const fetchGapScores = createAsyncThunk(
   'analytics/fetchGapScores',
@@ -75,7 +75,7 @@ export const fetchGapScores = createAsyncThunk(
 );
 
 /**
- * Fetch gap score for a specific skill-industry pair.
+ * 获取特定技能-行业对的差距分数详情。
  */
 export const fetchGapScoreDetail = createAsyncThunk(
   'analytics/fetchGapScoreDetail',
@@ -95,7 +95,7 @@ export const fetchGapScoreDetail = createAsyncThunk(
 );
 
 /**
- * Fetch skill demand forecast.
+ * 获取技能需求预测。
  */
 export const fetchForecast = createAsyncThunk(
   'analytics/fetchForecast',
@@ -115,7 +115,7 @@ export const fetchForecast = createAsyncThunk(
 );
 
 /**
- * Fetch radar chart data.
+ * 获取雷达图数据。
  */
 export const fetchRadarData = createAsyncThunk(
   'analytics/fetchRadarData',
@@ -135,7 +135,7 @@ export const fetchRadarData = createAsyncThunk(
 );
 
 /**
- * Fetch trend data for skills.
+ * 获取技能的趋势数据。
  */
 export const fetchTrends = createAsyncThunk(
   'analytics/fetchTrends',
@@ -155,7 +155,7 @@ export const fetchTrends = createAsyncThunk(
 );
 
 /**
- * Fetch comparison data for multiple skills or industries.
+ * 获取多个技能或行业的比较数据。
  */
 export const fetchComparisonData = createAsyncThunk(
   'analytics/fetchComparisonData',
@@ -182,33 +182,33 @@ const analyticsSlice = createSlice({
   name: 'analytics',
   initialState,
   reducers: {
-    // Set filters
+    // 设置筛选器
     setFilters: (state, action: PayloadAction<AnalyticsFilters>) => {
       state.filters = action.payload;
     },
-    // Clear filters
+    // 清除筛选器
     clearFilters: (state) => {
       state.filters = {};
     },
-    // Set selected gap score
+    // 设置选中的差距分数
     setSelectedGapScore: (state, action: PayloadAction<GapScore | null>) => {
       state.selectedGapScore = action.payload;
     },
-    // Clear forecast
+    // 清除预测
     clearForecast: (state) => {
       state.forecast = null;
     },
-    // Clear comparison data
+    // 清除比较数据
     clearComparisonData: (state) => {
       state.comparisonData = { skills: [], industries: [] };
     },
-    // Clear error
+    // 清除错误
     clearError: (state) => {
       state.error = null;
     },
   },
   extraReducers: (builder) => {
-    // Fetch gap scores
+    // 获取差距分数
     builder
       .addCase(fetchGapScores.pending, (state) => {
         state.isLoading = true;
@@ -223,7 +223,7 @@ const analyticsSlice = createSlice({
         state.error = action.payload as string;
       });
 
-    // Fetch gap score detail
+    // 获取差距分数详情
     builder
       .addCase(fetchGapScoreDetail.pending, (state) => {
         state.isLoading = true;
@@ -237,7 +237,7 @@ const analyticsSlice = createSlice({
         state.error = action.payload as string;
       });
 
-    // Fetch forecast
+    // 获取预测
     builder
       .addCase(fetchForecast.pending, (state) => {
         state.isForecastLoading = true;
@@ -252,7 +252,7 @@ const analyticsSlice = createSlice({
         state.error = action.payload as string;
       });
 
-    // Fetch radar data
+    // 获取雷达图数据
     builder
       .addCase(fetchRadarData.pending, (state) => {
         state.isLoading = true;
@@ -266,7 +266,7 @@ const analyticsSlice = createSlice({
         state.error = action.payload as string;
       });
 
-    // Fetch trends
+    // 获取趋势
     builder
       .addCase(fetchTrends.pending, (state) => {
         state.isLoading = true;
@@ -280,7 +280,7 @@ const analyticsSlice = createSlice({
         state.error = action.payload as string;
       });
 
-    // Fetch comparison data
+    // 获取比较数据
     builder
       .addCase(fetchComparisonData.pending, (state) => {
         state.isLoading = true;

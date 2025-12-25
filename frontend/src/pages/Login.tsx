@@ -1,11 +1,11 @@
 /**
- * IMDRS V2.0 Login Page
+ * IMDRS V2.0 登录页面
  *
- * User authentication page with:
- * - Email/password login
- * - Form validation
- * - Error handling
- * - Remember me option
+ * 用户认证页面功能包括：
+ * - 邮箱/密码登录
+ * - 表单验证
+ * - 错误处理
+ * - 记住我选项
  */
 
 import React from 'react';
@@ -21,7 +21,7 @@ import { RootState, AppDispatch } from '@/store';
 import { login, clearError } from '@/store/slices/authSlice';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 
-// Validation schema
+// 验证模式
 const loginSchema = z.object({
   email: z.string().email('Invalid email address'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
@@ -31,7 +31,7 @@ const loginSchema = z.object({
 type LoginFormData = z.infer<typeof loginSchema>;
 
 /**
- * Login page component.
+ * 登录页面组件。
  */
 const Login: React.FC = () => {
   const navigate = useNavigate();
@@ -39,10 +39,10 @@ const Login: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { isLoading, error } = useSelector((state: RootState) => state.auth);
 
-  // Get redirect path from location state
+  // 从 location state 获取重定向路径
   const from = (location.state as any)?.from?.pathname || '/dashboard';
 
-  // Form setup
+  // 表单设置
   const {
     register,
     handleSubmit,
@@ -56,7 +56,7 @@ const Login: React.FC = () => {
     },
   });
 
-  // Handle form submission
+  // 处理表单提交
   const onSubmit = async (data: LoginFormData) => {
     dispatch(clearError());
     const result = await dispatch(login(data));
@@ -73,7 +73,7 @@ const Login: React.FC = () => {
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-md"
       >
-        {/* Logo */}
+        {/* Logo 标志 */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 text-primary-600">
             <FiGrid className="w-10 h-10" />
@@ -87,17 +87,17 @@ const Login: React.FC = () => {
           </p>
         </div>
 
-        {/* Login form */}
+        {/* 登录表单 */}
         <div className="card p-6">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            {/* Error message */}
+            {/* 错误消息 */}
             {error && (
               <div className="p-3 rounded-md bg-danger-50 dark:bg-danger-900/20 text-danger-600 dark:text-danger-400 text-sm">
                 {error}
               </div>
             )}
 
-            {/* Email field */}
+            {/* 邮箱字段 */}
             <div>
               <label htmlFor="email" className="label">
                 Email address
@@ -119,7 +119,7 @@ const Login: React.FC = () => {
               )}
             </div>
 
-            {/* Password field */}
+            {/* 密码字段 */}
             <div>
               <label htmlFor="password" className="label">
                 Password
@@ -143,7 +143,7 @@ const Login: React.FC = () => {
               )}
             </div>
 
-            {/* Remember me and forgot password */}
+            {/* 记住我和忘记密码 */}
             <div className="flex items-center justify-between">
               <label className="flex items-center gap-2">
                 <input
@@ -163,7 +163,7 @@ const Login: React.FC = () => {
               </Link>
             </div>
 
-            {/* Submit button */}
+            {/* 提交按钮 */}
             <button
               type="submit"
               disabled={isLoading}
@@ -177,7 +177,7 @@ const Login: React.FC = () => {
             </button>
           </form>
 
-          {/* Register link */}
+          {/* 注册链接 */}
           <div className="mt-6 text-center text-sm">
             <span className="text-secondary-600 dark:text-secondary-400">
               Don't have an account?{' '}

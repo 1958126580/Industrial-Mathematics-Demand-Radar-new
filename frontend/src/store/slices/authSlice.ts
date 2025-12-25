@@ -1,18 +1,18 @@
 /**
- * IMDRS V2.0 Authentication Redux Slice
+ * IMDRS V2.0 身份验证 Redux Slice
  *
- * Manages authentication state including:
- * - User login/logout
- * - Token management
- * - User profile
- * - Authentication status
+ * 管理身份验证状态，包括：
+ * - 用户登录/登出
+ * - Token 管理
+ * - 用户配置文件
+ * - 身份验证状态
  */
 
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { authService } from '@/services/api/authService';
 import type { User, LoginCredentials, RegisterData } from '@/types';
 
-// Auth state interface
+// Auth state 接口
 interface AuthState {
   user: User | null;
   token: string | null;
@@ -22,7 +22,7 @@ interface AuthState {
   error: string | null;
 }
 
-// Initial state
+// 初始状态
 const initialState: AuthState = {
   user: null,
   token: localStorage.getItem('imdrs_token'),
@@ -32,10 +32,10 @@ const initialState: AuthState = {
   error: null,
 };
 
-// Async thunks for authentication actions
+// 身份验证操作的 async thunk
 
 /**
- * Login user with email and password.
+ * 使用邮箱和密码登录用户。
  */
 export const login = createAsyncThunk(
   'auth/login',
@@ -51,7 +51,7 @@ export const login = createAsyncThunk(
 );
 
 /**
- * Register new user.
+ * 注册新用户。
  */
 export const register = createAsyncThunk(
   'auth/register',
@@ -69,7 +69,7 @@ export const register = createAsyncThunk(
 );
 
 /**
- * Check authentication status on app load.
+ * 应用加载时检查身份验证状态。
  */
 export const checkAuth = createAsyncThunk(
   'auth/checkAuth',
@@ -90,7 +90,7 @@ export const checkAuth = createAsyncThunk(
 );
 
 /**
- * Logout user.
+ * 用户登出。
  */
 export const logout = createAsyncThunk('auth/logout', async () => {
   localStorage.removeItem('imdrs_token');
@@ -98,7 +98,7 @@ export const logout = createAsyncThunk('auth/logout', async () => {
 });
 
 /**
- * Update user profile.
+ * 更新用户配置文件。
  */
 export const updateProfile = createAsyncThunk(
   'auth/updateProfile',
@@ -119,17 +119,17 @@ const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
-    // Clear error state
+    // 清除错误状态
     clearError: (state) => {
       state.error = null;
     },
-    // Set user manually
+    // 手动设置用户
     setUser: (state, action: PayloadAction<User>) => {
       state.user = action.payload;
     },
   },
   extraReducers: (builder) => {
-    // Login
+    // 登录
     builder
       .addCase(login.pending, (state) => {
         state.isLoading = true;
@@ -146,7 +146,7 @@ const authSlice = createSlice({
         state.error = action.payload as string;
       });
 
-    // Register
+    // 注册
     builder
       .addCase(register.pending, (state) => {
         state.isLoading = true;
@@ -163,7 +163,7 @@ const authSlice = createSlice({
         state.error = action.payload as string;
       });
 
-    // Check auth
+    // 检查身份验证
     builder
       .addCase(checkAuth.pending, (state) => {
         state.isLoading = true;
@@ -183,14 +183,14 @@ const authSlice = createSlice({
         state.token = null;
       });
 
-    // Logout
+    // 登出
     builder.addCase(logout.fulfilled, (state) => {
       state.isAuthenticated = false;
       state.user = null;
       state.token = null;
     });
 
-    // Update profile
+    // 更新配置文件
     builder
       .addCase(updateProfile.pending, (state) => {
         state.isLoading = true;

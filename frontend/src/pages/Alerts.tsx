@@ -1,7 +1,7 @@
 /**
- * IMDRS V2.0 Alerts Page
- * 
- * Placeholder page component.
+ * IMDRS V2.0 提醒页面
+ *
+ * 占位符页面组件。
  */
 
 import React from 'react';

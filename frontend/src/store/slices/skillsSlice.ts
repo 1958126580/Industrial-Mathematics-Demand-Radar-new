@@ -1,18 +1,18 @@
 /**
- * IMDRS V2.0 Skills Redux Slice
+ * IMDRS V2.0 技能 Redux Slice
  *
- * Manages skill data state including:
- * - Skill list and details
- * - Skill search and filtering
- * - Skill demand data
- * - User skills
+ * 管理技能数据状态，包括：
+ * - 技能列表和详情
+ * - 技能搜索和筛选
+ * - 技能需求数据
+ * - 用户技能
  */
 
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { skillsService } from '@/services/api/skillsService';
 import type { Skill, SkillWithGap, SkillFilters, PaginatedResponse } from '@/types';
 
-// Skills state interface
+// Skills state 接口
 interface SkillsState {
   items: Skill[];
   selectedSkill: Skill | null;
@@ -30,7 +30,7 @@ interface SkillsState {
   error: string | null;
 }
 
-// Initial state
+// 初始状态
 const initialState: SkillsState = {
   items: [],
   selectedSkill: null,
@@ -48,10 +48,10 @@ const initialState: SkillsState = {
   error: null,
 };
 
-// Async thunks
+// Async thunk
 
 /**
- * Fetch paginated skills list.
+ * 获取分页的技能列表。
  */
 export const fetchSkills = createAsyncThunk(
   'skills/fetchSkills',
@@ -71,7 +71,7 @@ export const fetchSkills = createAsyncThunk(
 );
 
 /**
- * Fetch single skill by ID.
+ * 根据 ID 获取单个技能。
  */
 export const fetchSkillById = createAsyncThunk(
   'skills/fetchSkillById',
@@ -88,7 +88,7 @@ export const fetchSkillById = createAsyncThunk(
 );
 
 /**
- * Fetch skills with gap scores for an industry.
+ * 获取某个行业的技能差距分数。
  */
 export const fetchSkillsWithGap = createAsyncThunk(
   'skills/fetchSkillsWithGap',
@@ -105,7 +105,7 @@ export const fetchSkillsWithGap = createAsyncThunk(
 );
 
 /**
- * Fetch related skills for a skill.
+ * 获取某个技能的相关技能。
  */
 export const fetchRelatedSkills = createAsyncThunk(
   'skills/fetchRelatedSkills',
@@ -122,7 +122,7 @@ export const fetchRelatedSkills = createAsyncThunk(
 );
 
 /**
- * Fetch user's skills.
+ * 获取用户的技能。
  */
 export const fetchUserSkills = createAsyncThunk(
   'skills/fetchUserSkills',
@@ -139,7 +139,7 @@ export const fetchUserSkills = createAsyncThunk(
 );
 
 /**
- * Add skill to user profile.
+ * 将技能添加到用户配置文件。
  */
 export const addUserSkill = createAsyncThunk(
   'skills/addUserSkill',
@@ -159,7 +159,7 @@ export const addUserSkill = createAsyncThunk(
 );
 
 /**
- * Search skills by query.
+ * 根据查询搜索技能。
  */
 export const searchSkills = createAsyncThunk(
   'skills/searchSkills',
@@ -180,25 +180,25 @@ const skillsSlice = createSlice({
   name: 'skills',
   initialState,
   reducers: {
-    // Set filters
+    // 设置筛选器
     setFilters: (state, action: PayloadAction<SkillFilters>) => {
       state.filters = action.payload;
     },
-    // Clear filters
+    // 清除筛选器
     clearFilters: (state) => {
       state.filters = {};
     },
-    // Set selected skill
+    // 设置选中的技能
     setSelectedSkill: (state, action: PayloadAction<Skill | null>) => {
       state.selectedSkill = action.payload;
     },
-    // Clear error
+    // 清除错误
     clearError: (state) => {
       state.error = null;
     },
   },
   extraReducers: (builder) => {
-    // Fetch skills
+    // 获取技能列表
     builder
       .addCase(fetchSkills.pending, (state) => {
         state.isLoading = true;
@@ -219,7 +219,7 @@ const skillsSlice = createSlice({
         state.error = action.payload as string;
       });
 
-    // Fetch skill by ID
+    // 根据 ID 获取技能
     builder
       .addCase(fetchSkillById.pending, (state) => {
         state.isLoading = true;
@@ -234,7 +234,7 @@ const skillsSlice = createSlice({
         state.error = action.payload as string;
       });
 
-    // Fetch skills with gap
+    // 获取技能差距
     builder
       .addCase(fetchSkillsWithGap.pending, (state) => {
         state.isLoading = true;
@@ -248,7 +248,7 @@ const skillsSlice = createSlice({
         state.error = action.payload as string;
       });
 
-    // Fetch related skills
+    // 获取相关技能
     builder
       .addCase(fetchRelatedSkills.pending, (state) => {
         state.isLoading = true;
@@ -262,7 +262,7 @@ const skillsSlice = createSlice({
         state.error = action.payload as string;
       });
 
-    // Fetch user skills
+    // 获取用户技能
     builder
       .addCase(fetchUserSkills.pending, (state) => {
         state.isLoading = true;
@@ -276,12 +276,12 @@ const skillsSlice = createSlice({
         state.error = action.payload as string;
       });
 
-    // Add user skill
+    // 添加用户技能
     builder.addCase(addUserSkill.fulfilled, (state, action) => {
       state.userSkills.push(action.payload);
     });
 
-    // Search skills
+    // 搜索技能
     builder
       .addCase(searchSkills.pending, (state) => {
         state.isLoading = true;

@@ -1,11 +1,11 @@
 /**
- * IMDRS V2.0 Skills Service
+ * IMDRS V2.0 技能服务
  *
- * Handles all skill-related API calls:
- * - Skill CRUD operations
- * - Skill search and filtering
- * - User skill management
- * - Related skills lookup
+ * 处理所有与技能相关的 API 调用:
+ * - 技能 CRUD 操作
+ * - 技能搜索和过滤
+ * - 用户技能管理
+ * - 相关技能查询
  */
 
 import apiClient from './client';
@@ -17,11 +17,11 @@ import type {
 } from '@/types';
 
 /**
- * Skills service for managing skill data.
+ * 技能服务，用于管理技能数据。
  */
 export const skillsService = {
   /**
-   * Get paginated list of skills.
+   * 获取分页的技能列表。
    */
   async getSkills(params?: {
     page?: number;
@@ -33,7 +33,7 @@ export const skillsService = {
     if (params?.page) queryParams.append('page', params.page.toString());
     if (params?.limit) queryParams.append('limit', params.limit.toString());
 
-    // Add filters
+    // 添加过滤条件
     if (params?.filters) {
       const { category, search, minDemand, maxDemand, trendDirection, industryId } =
         params.filters;
@@ -53,7 +53,7 @@ export const skillsService = {
   },
 
   /**
-   * Get single skill by ID.
+   * 根据 ID 获取单个技能。
    */
   async getSkillById(id: number): Promise<Skill> {
     const response = await apiClient.get(`/skills/${id}`);
@@ -61,7 +61,7 @@ export const skillsService = {
   },
 
   /**
-   * Get skills with gap scores for an industry.
+   * 获取某个行业的技能及其缺口分数。
    */
   async getSkillsWithGap(industryId: number): Promise<SkillWithGap[]> {
     const response = await apiClient.get(
@@ -71,7 +71,7 @@ export const skillsService = {
   },
 
   /**
-   * Get related skills for a skill.
+   * 获取某个技能的相关技能。
    */
   async getRelatedSkills(skillId: number): Promise<Skill[]> {
     const response = await apiClient.get(`/skills/${skillId}/related`);
@@ -79,7 +79,7 @@ export const skillsService = {
   },
 
   /**
-   * Get user's skills.
+   * 获取用户的技能。
    */
   async getUserSkills(): Promise<Skill[]> {
     const response = await apiClient.get('/users/me/skills');
@@ -87,7 +87,7 @@ export const skillsService = {
   },
 
   /**
-   * Add skill to user profile.
+   * 将技能添加到用户资料。
    */
   async addUserSkill(data: {
     skillId: number;
@@ -98,7 +98,7 @@ export const skillsService = {
   },
 
   /**
-   * Update user skill proficiency.
+   * 更新用户技能熟练度。
    */
   async updateUserSkill(
     skillId: number,
@@ -111,14 +111,14 @@ export const skillsService = {
   },
 
   /**
-   * Remove skill from user profile.
+   * 从用户资料中移除技能。
    */
   async removeUserSkill(skillId: number): Promise<void> {
     await apiClient.delete(`/users/me/skills/${skillId}`);
   },
 
   /**
-   * Search skills by query.
+   * 根据查询搜索技能。
    */
   async searchSkills(query: string): Promise<Skill[]> {
     const response = await apiClient.get(`/search/skills?q=${encodeURIComponent(query)}`);
@@ -126,7 +126,7 @@ export const skillsService = {
   },
 
   /**
-   * Get skill categories.
+   * 获取技能分类。
    */
   async getCategories(): Promise<{ value: string; label: string }[]> {
     const response = await apiClient.get('/skills/categories');
@@ -134,7 +134,7 @@ export const skillsService = {
   },
 
   /**
-   * Get top skills by demand.
+   * 按需求获取热门技能。
    */
   async getTopSkills(limit: number = 10): Promise<Skill[]> {
     const response = await apiClient.get(`/skills/top?limit=${limit}`);
@@ -142,7 +142,7 @@ export const skillsService = {
   },
 
   /**
-   * Get emerging skills.
+   * 获取新兴技能。
    */
   async getEmergingSkills(limit: number = 10): Promise<Skill[]> {
     const response = await apiClient.get(`/skills/emerging?limit=${limit}`);
@@ -150,7 +150,7 @@ export const skillsService = {
   },
 
   /**
-   * Get skill hierarchy (for tree visualization).
+   * 获取技能层次结构（用于树形可视化）。
    */
   async getSkillHierarchy(): Promise<any> {
     const response = await apiClient.get('/skills/hierarchy');

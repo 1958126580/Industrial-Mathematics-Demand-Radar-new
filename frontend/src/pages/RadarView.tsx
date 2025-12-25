@@ -1,11 +1,11 @@
 /**
- * IMDRS V2.0 Radar View Page
+ * IMDRS V2.0 雷达视图页面
  *
- * Interactive radar visualization with:
- * - Industry filter
- * - Multiple skill overlays
- * - Detailed tooltips
- * - Export functionality
+ * 交互式雷达图可视化功能包括：
+ * - 行业筛选器
+ * - 多技能叠加显示
+ * - 详细工具提示
+ * - 导出功能
  */
 
 import React, { useState, useEffect } from 'react';
@@ -20,7 +20,7 @@ import RadarChart, { RadarSeries } from '@/components/charts/RadarChart';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 
 /**
- * Full-page radar visualization with filtering.
+ * 带筛选功能的全页面雷达图可视化。
  */
 const RadarView: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -34,20 +34,20 @@ const RadarView: React.FC = () => {
   const [selectedIndustry, setSelectedIndustry] = useState<number | null>(null);
   const [showFilters, setShowFilters] = useState(false);
 
-  // Load data on mount
+  // 在组件挂载时加载数据
   useEffect(() => {
     dispatch(fetchIndustries({}));
     dispatch(fetchRadarData({}));
   }, [dispatch]);
 
-  // Reload data when industry changes
+  // 当行业变化时重新加载数据
   useEffect(() => {
     if (selectedIndustry) {
       dispatch(fetchRadarData({ industryId: selectedIndustry }));
     }
   }, [selectedIndustry, dispatch]);
 
-  // Sample radar data for demo
+  // 用于演示的雷达图样本数据
   const sampleRadarData: RadarSeries[] = [
     {
       name: 'Industry Demand',
@@ -79,13 +79,13 @@ const RadarView: React.FC = () => {
     },
   ];
 
-  // Handle axis click
+  // 处理坐标轴点击事件
   const handleAxisClick = (axis: string) => {
     console.log('Clicked axis:', axis);
-    // Navigate to skill detail or show modal
+    // 导航到技能详情或显示模态框
   };
 
-  // Handle point click
+  // 处理数据点点击事件
   const handlePointClick = (series: string, axis: string, value: number) => {
     console.log(`Clicked ${series} - ${axis}: ${value}`);
   };
@@ -96,7 +96,7 @@ const RadarView: React.FC = () => {
       animate={{ opacity: 1 }}
       className="space-y-6"
     >
-      {/* Header */}
+      {/* 页面头部 */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-secondary-900 dark:text-secondary-100">
@@ -131,7 +131,7 @@ const RadarView: React.FC = () => {
         </div>
       </div>
 
-      {/* Filters panel */}
+      {/* 筛选器面板 */}
       {showFilters && (
         <motion.div
           initial={{ height: 0, opacity: 0 }}
@@ -179,7 +179,7 @@ const RadarView: React.FC = () => {
         </motion.div>
       )}
 
-      {/* Main radar chart */}
+      {/* 主要雷达图 */}
       <div className="card p-6">
         {isLoading ? (
           <div className="flex items-center justify-center h-[500px]">
@@ -202,9 +202,9 @@ const RadarView: React.FC = () => {
         )}
       </div>
 
-      {/* Legend and insights */}
+      {/* 图例和洞察 */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Gap analysis */}
+        {/* 差距分析 */}
         <div className="card p-6">
           <h2 className="text-lg font-semibold text-secondary-900 dark:text-secondary-100 mb-4">
             Gap Analysis
@@ -247,7 +247,7 @@ const RadarView: React.FC = () => {
           </div>
         </div>
 
-        {/* Key insights */}
+        {/* 关键洞察 */}
         <div className="card p-6">
           <h2 className="text-lg font-semibold text-secondary-900 dark:text-secondary-100 mb-4">
             Key Insights

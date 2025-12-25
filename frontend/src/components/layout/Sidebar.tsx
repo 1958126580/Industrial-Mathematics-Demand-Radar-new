@@ -1,11 +1,11 @@
 /**
- * IMDRS V2.0 Sidebar Navigation Component
+ * IMDRS V2.0 侧边栏导航组件
  *
- * Main navigation sidebar with:
- * - Navigation links
- * - Collapsible mode
- * - Active state highlighting
- * - User quick actions
+ * 主导航侧边栏，包含：
+ * - 导航链接
+ * - 可折叠模式
+ * - 活动状态高亮
+ * - 用户快捷操作
  */
 
 import React from 'react';
@@ -33,7 +33,7 @@ interface SidebarProps {
   onToggleCollapse: () => void;
 }
 
-// Navigation items configuration
+// 导航项配置
 const navItems = [
   { to: '/dashboard', icon: FiHome, label: 'Dashboard' },
   { to: '/radar', icon: FiTarget, label: 'Radar View' },
@@ -46,7 +46,7 @@ const navItems = [
 ];
 
 /**
- * Sidebar navigation component with collapsible functionality.
+ * 带有可折叠功能的侧边栏导航组件。
  */
 const Sidebar: React.FC<SidebarProps> = ({
   isOpen,
@@ -56,7 +56,7 @@ const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const location = useLocation();
 
-  // Determine if a nav item is active
+  // 判断导航项是否处于活动状态
   const isActive = (path: string) => {
     if (path === '/dashboard') {
       return location.pathname === '/' || location.pathname === '/dashboard';
@@ -66,7 +66,7 @@ const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <AnimatePresence>
-      {/* Sidebar container */}
+      {/* 侧边栏容器 */}
       <motion.aside
         initial={{ x: -300 }}
         animate={{ x: isOpen ? 0 : -300 }}
@@ -82,7 +82,7 @@ const Sidebar: React.FC<SidebarProps> = ({
           lg:translate-x-0
         `}
       >
-        {/* Logo section */}
+        {/* Logo 区域 */}
         <div className="flex items-center justify-between h-16 px-4 border-b border-secondary-200 dark:border-secondary-700">
           {!isCollapsed && (
             <div className="flex items-center gap-2">
@@ -96,7 +96,7 @@ const Sidebar: React.FC<SidebarProps> = ({
             <FiGrid className="w-8 h-8 text-primary-600 mx-auto" />
           )}
 
-          {/* Collapse toggle button (desktop only) */}
+          {/* 折叠切换按钮（仅桌面端） */}
           <button
             onClick={onToggleCollapse}
             className="hidden lg:flex items-center justify-center w-8 h-8 rounded-md hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors"
@@ -110,7 +110,7 @@ const Sidebar: React.FC<SidebarProps> = ({
           </button>
         </div>
 
-        {/* Navigation links */}
+        {/* 导航链接 */}
         <nav className="flex-1 overflow-y-auto py-4">
           <ul className="space-y-1 px-2">
             {navItems.map((item) => (
@@ -118,7 +118,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                 <NavLink
                   to={item.to}
                   onClick={() => {
-                    // Close sidebar on mobile after navigation
+                    // 导航后在移动端关闭侧边栏
                     if (window.innerWidth < 1024) {
                       onClose();
                     }
@@ -145,7 +145,7 @@ const Sidebar: React.FC<SidebarProps> = ({
           </ul>
         </nav>
 
-        {/* Bottom section */}
+        {/* 底部区域 */}
         <div className="border-t border-secondary-200 dark:border-secondary-700 p-4">
           {!isCollapsed && (
             <div className="text-xs text-secondary-500 dark:text-secondary-400">

@@ -1,22 +1,22 @@
 """
-IMDRS V2.0 Main Application Entry Point
+IMDRS V2.0 主应用程序入口点
 
-This module creates and configures the FastAPI application instance.
-It sets up:
-- CORS middleware for cross-origin requests
-- Authentication middleware for JWT validation
-- Rate limiting middleware to prevent abuse
-- Logging middleware for request/response tracking
-- Exception handlers for consistent error responses
-- OpenAPI documentation configuration
-- Health check endpoints
-- All API route registrations
+本模块创建并配置 FastAPI 应用程序实例。
+它设置了：
+- CORS 中间件用于跨域请求
+- 认证中间件用于 JWT 验证
+- 限流中间件用于防止滥用
+- 日志中间件用于请求/响应追踪
+- 异常处理器用于一致的错误响应
+- OpenAPI 文档配置
+- 健康检查端点
+- 所有 API 路由注册
 
-Usage:
-    # Run with uvicorn
+使用方法：
+    # 使用 uvicorn 运行
     uvicorn server.api.main:app --reload
 
-    # Or programmatically
+    # 或通过程序方式运行
     from server.api.main import create_application
     app = create_application()
 """
@@ -34,7 +34,7 @@ from fastapi.responses import ORJSONResponse
 
 from server.config import settings
 
-# Configure structured logging for better observability
+# 配置结构化日志以提高可观测性
 structlog.configure(
     processors=[
         structlog.stdlib.filter_by_level,
@@ -53,178 +53,177 @@ structlog.configure(
     cache_logger_on_first_use=True,
 )
 
-# Create logger instance for this module
+# 为本模块创建日志记录器实例
 logger = structlog.get_logger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     """
-    Application lifespan context manager for startup and shutdown events.
+    应用程序生命周期上下文管理器，用于启动和关闭事件。
 
-    This context manager handles:
-    - Database connection pool initialization on startup
-    - Redis connection establishment on startup
-    - Elasticsearch client configuration on startup
-    - ML model loading/warming on startup
-    - Graceful resource cleanup on shutdown
+    此上下文管理器处理：
+    - 启动时初始化数据库连接池
+    - 启动时建立 Redis 连接
+    - 启动时配置 Elasticsearch 客户端
+    - 启动时加载/预热 ML 模型
+    - 关闭时优雅地清理资源
 
-    Args:
-        app: The FastAPI application instance
+    参数：
+        app: FastAPI 应用程序实例
 
-    Yields:
-        None - Control is passed to the application during normal operation
+    生成：
+        None - 在正常运行期间将控制权传递给应用程序
     """
     # =========================================================================
-    # Startup Logic
+    # 启动逻辑
     # =========================================================================
     logger.info(
-        "Starting IMDRS application",
+        "正在启动 IMDRS 应用程序",
         app_name=settings.APP_NAME,
         environment=settings.APP_ENV,
         debug=settings.DEBUG,
     )
 
-    # Initialize database connection pool
+    # 初始化数据库连接池
     try:
         from server.api.services.database import init_database, get_database
 
         await init_database()
-        logger.info("Database connection pool initialized successfully")
+        logger.info("数据库连接池初始化成功")
     except Exception as e:
-        logger.error("Failed to initialize database", error=str(e))
-        # Don't fail startup - allow app to run without DB for health checks
+        logger.error("初始化数据库失败", error=str(e))
+        # 不中断启动 - 允许应用在没有数据库的情况下运行以进行健康检查
 
-    # Initialize Redis connection
+    # 初始化 Redis 连接
     try:
         from server.api.services.cache import init_redis
 
         await init_redis()
-        logger.info("Redis connection established successfully")
+        logger.info("Redis 连接建立成功")
     except Exception as e:
-        logger.warning("Failed to connect to Redis - caching disabled", error=str(e))
+        logger.warning("连接 Redis 失败 - 缓存已禁用", error=str(e))
 
-    # Initialize Elasticsearch client
+    # 初始化 Elasticsearch 客户端
     try:
         from server.api.services.search import init_elasticsearch
 
         await init_elasticsearch()
-        logger.info("Elasticsearch client initialized successfully")
+        logger.info("Elasticsearch 客户端初始化成功")
     except Exception as e:
-        logger.warning("Failed to connect to Elasticsearch - search disabled", error=str(e))
+        logger.warning("连接 Elasticsearch 失败 - 搜索已禁用", error=str(e))
 
-    # Warm up ML models (optional, for faster first requests)
+    # 预热 ML 模型（可选，用于加快首次请求）
     if not settings.DEBUG:
         try:
             from ml_models.nlp.skill_extractor import warm_up_models
 
             await warm_up_models()
-            logger.info("ML models warmed up successfully")
+            logger.info("ML 模型预热成功")
         except Exception as e:
-            logger.warning("Failed to warm up ML models", error=str(e))
+            logger.warning("预热 ML 模型失败", error=str(e))
 
-    logger.info("Application startup complete")
+    logger.info("应用程序启动完成")
 
     # =========================================================================
-    # Application Running
+    # 应用程序运行中
     # =========================================================================
     yield
 
     # =========================================================================
-    # Shutdown Logic
+    # 关闭逻辑
     # =========================================================================
-    logger.info("Initiating graceful shutdown")
+    logger.info("正在启动优雅关闭")
 
-    # Close database connections
+    # 关闭数据库连接
     try:
         from server.api.services.database import close_database
 
         await close_database()
-        logger.info("Database connections closed")
+        logger.info("数据库连接已关闭")
     except Exception as e:
-        logger.error("Error closing database connections", error=str(e))
+        logger.error("关闭数据库连接时出错", error=str(e))
 
-    # Close Redis connections
+    # 关闭 Redis 连接
     try:
         from server.api.services.cache import close_redis
 
         await close_redis()
-        logger.info("Redis connections closed")
+        logger.info("Redis 连接已关闭")
     except Exception as e:
-        logger.error("Error closing Redis connections", error=str(e))
+        logger.error("关闭 Redis 连接时出错", error=str(e))
 
-    logger.info("Application shutdown complete")
+    logger.info("应用程序关闭完成")
 
 
 def create_application() -> FastAPI:
     """
-    Create and configure the FastAPI application instance.
+    创建并配置 FastAPI 应用程序实例。
 
-    This factory function creates a fully configured FastAPI application with:
-    - OpenAPI documentation (Swagger UI and ReDoc)
-    - CORS middleware for cross-origin requests
-    - GZip compression for response optimization
-    - Custom exception handlers
-    - All route registrations
+    此工厂函数创建一个完整配置的 FastAPI 应用程序，包含：
+    - OpenAPI 文档（Swagger UI 和 ReDoc）
+    - CORS 中间件用于跨域请求
+    - GZip 压缩用于响应优化
+    - 自定义异常处理器
+    - 所有路由注册
 
-    Returns:
-        FastAPI: A fully configured FastAPI application instance
+    返回：
+        FastAPI: 一个完整配置的 FastAPI 应用程序实例
 
-    Example:
+    示例：
         >>> app = create_application()
-        >>> # Use with any ASGI server
+        >>> # 使用任何 ASGI 服务器运行
         >>> uvicorn.run(app, host="0.0.0.0", port=8000)
     """
-    # Create the FastAPI application with OpenAPI configuration
+    # 创建带有 OpenAPI 配置的 FastAPI 应用程序
     application = FastAPI(
         title="IMDRS API",
         description="""
-## Industrial Mathematics Demand Radar System API
+## 工业数学需求雷达系统 API
 
-This API provides access to the IMDRS platform for analyzing the alignment between
-mathematical competencies and industrial sector demands.
+此 API 提供对 IMDRS 平台的访问，用于分析数学能力与工业部门需求之间的匹配度。
 
-### Features
+### 功能特性
 
-- **Skills Analysis**: Extract and analyze mathematical skills from various sources
-- **Demand Forecasting**: Predict future skill demand trajectories
-- **Knowledge Graph**: Query relationships between skills, industries, and companies
-- **Recommendations**: Get personalized skill and career recommendations
-- **User Management**: Authentication, profiles, and collaborative workspaces
+- **技能分析**：从各种来源提取和分析数学技能
+- **需求预测**：预测未来技能需求趋势
+- **知识图谱**：查询技能、行业和公司之间的关系
+- **推荐系统**：获取个性化的技能和职业推荐
+- **用户管理**：认证、个人资料和协作工作区
 
-### Authentication
+### 认证
 
-Most endpoints require JWT authentication. Obtain a token via `/api/v1/auth/login`
-and include it in the Authorization header: `Bearer <token>`
+大多数端点需要 JWT 认证。通过 `/api/v1/auth/login` 获取令牌，
+并在 Authorization 头中包含它：`Bearer <token>`
 
-### Rate Limiting
+### 限流
 
-API requests are rate-limited to prevent abuse:
-- Anonymous: 30 requests/minute
-- Authenticated: 60 requests/minute
-- Premium: 120 requests/minute
+API 请求被限流以防止滥用：
+- 匿名用户：30 次请求/分钟
+- 已认证用户：60 次请求/分钟
+- 高级用户：120 次请求/分钟
         """,
         version="2.0.0",
         openapi_url=f"{settings.API_PREFIX}/openapi.json",
         docs_url=f"{settings.API_PREFIX}/docs",
         redoc_url=f"{settings.API_PREFIX}/redoc",
-        default_response_class=ORJSONResponse,  # Faster JSON serialization
+        default_response_class=ORJSONResponse,  # 更快的 JSON 序列化
         lifespan=lifespan,
         license_info={
-            "name": "MIT License",
+            "name": "MIT 许可证",
             "url": "https://opensource.org/licenses/MIT",
         },
         contact={
-            "name": "IMDRS Support",
+            "name": "IMDRS 技术支持",
             "email": "support@imdrs.com",
         },
     )
 
     # =========================================================================
-    # Middleware Configuration
+    # 中间件配置
     # =========================================================================
 
-    # CORS middleware - must be added first
+    # CORS 中间件 - 必须首先添加
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.CORS_ORIGINS,
@@ -234,11 +233,11 @@ API requests are rate-limited to prevent abuse:
         expose_headers=["X-Request-ID", "X-Process-Time"],
     )
 
-    # GZip compression for responses larger than 1KB
+    # GZip 压缩用于大于 1KB 的响应
     application.add_middleware(GZipMiddleware, minimum_size=1000)
 
     # =========================================================================
-    # Custom Middleware
+    # 自定义中间件
     # =========================================================================
 
     @application.middleware("http")
@@ -246,44 +245,44 @@ API requests are rate-limited to prevent abuse:
         request: Request, call_next: Callable
     ) -> Response:
         """
-        Add request ID and processing time headers to all responses.
+        为所有响应添加请求 ID 和处理时间头。
 
-        This middleware:
-        1. Generates a unique request ID for tracing
-        2. Measures request processing time
-        3. Adds both to response headers
-        4. Logs request/response details
+        此中间件：
+        1. 生成用于追踪的唯一请求 ID
+        2. 测量请求处理时间
+        3. 将两者添加到响应头中
+        4. 记录请求/响应详情
 
-        Args:
-            request: The incoming HTTP request
-            call_next: The next middleware/handler in the chain
+        参数：
+            request: 传入的 HTTP 请求
+            call_next: 链中的下一个中间件/处理器
 
-        Returns:
-            Response with added headers
+        返回：
+            带有添加头的响应
         """
         import uuid
 
-        # Generate unique request ID
+        # 生成唯一请求 ID
         request_id = str(uuid.uuid4())
         request.state.request_id = request_id
 
-        # Measure processing time
+        # 测量处理时间
         start_time = time.perf_counter()
 
-        # Process the request
+        # 处理请求
         response = await call_next(request)
 
-        # Calculate processing time
+        # 计算处理时间
         process_time = time.perf_counter() - start_time
 
-        # Add custom headers
+        # 添加自定义头
         response.headers["X-Request-ID"] = request_id
         response.headers["X-Process-Time"] = f"{process_time:.4f}"
 
-        # Log request details (skip health checks to reduce noise)
+        # 记录请求详情（跳过健康检查以减少噪音）
         if not request.url.path.endswith("/health"):
             logger.info(
-                "Request processed",
+                "请求已处理",
                 request_id=request_id,
                 method=request.method,
                 path=request.url.path,
@@ -294,7 +293,7 @@ API requests are rate-limited to prevent abuse:
         return response
 
     # =========================================================================
-    # Exception Handlers
+    # 异常处理器
     # =========================================================================
 
     from server.api.middleware.exception_handlers import register_exception_handlers
@@ -302,10 +301,10 @@ API requests are rate-limited to prevent abuse:
     register_exception_handlers(application)
 
     # =========================================================================
-    # Route Registration
+    # 路由注册
     # =========================================================================
 
-    # Import and include all route modules
+    # 导入并包含所有路由模块
     from server.api.routes import (
         auth,
         users,
@@ -321,91 +320,91 @@ API requests are rate-limited to prevent abuse:
         health,
     )
 
-    # Health check routes (no prefix for load balancer compatibility)
-    application.include_router(health.router, tags=["Health"])
+    # 健康检查路由（无前缀以兼容负载均衡器）
+    application.include_router(health.router, tags=["健康检查"])
 
-    # API v1 routes
+    # API v1 路由
     api_prefix = settings.API_PREFIX
 
     application.include_router(
         auth.router,
         prefix=f"{api_prefix}/auth",
-        tags=["Authentication"],
+        tags=["认证"],
     )
 
     application.include_router(
         users.router,
         prefix=f"{api_prefix}/users",
-        tags=["Users"],
+        tags=["用户"],
     )
 
     application.include_router(
         skills.router,
         prefix=f"{api_prefix}/skills",
-        tags=["Skills"],
+        tags=["技能"],
     )
 
     application.include_router(
         industries.router,
         prefix=f"{api_prefix}/industries",
-        tags=["Industries"],
+        tags=["行业"],
     )
 
     application.include_router(
         companies.router,
         prefix=f"{api_prefix}/companies",
-        tags=["Companies"],
+        tags=["公司"],
     )
 
     application.include_router(
         documents.router,
         prefix=f"{api_prefix}/documents",
-        tags=["Documents"],
+        tags=["文档"],
     )
 
     application.include_router(
         analytics.router,
         prefix=f"{api_prefix}/analytics",
-        tags=["Analytics"],
+        tags=["分析"],
     )
 
     application.include_router(
         recommendations.router,
         prefix=f"{api_prefix}/recommendations",
-        tags=["Recommendations"],
+        tags=["推荐"],
     )
 
     application.include_router(
         search.router,
         prefix=f"{api_prefix}/search",
-        tags=["Search"],
+        tags=["搜索"],
     )
 
     application.include_router(
         workspaces.router,
         prefix=f"{api_prefix}/workspaces",
-        tags=["Workspaces"],
+        tags=["工作区"],
     )
 
     application.include_router(
         alerts.router,
         prefix=f"{api_prefix}/alerts",
-        tags=["Alerts"],
+        tags=["提醒"],
     )
 
     return application
 
 
-# Create the application instance
+# 创建应用程序实例
 app = create_application()
 
 
 def run() -> None:
     """
-    Run the application using uvicorn.
+    使用 uvicorn 运行应用程序。
 
-    This function is the entry point for the `imdrs` console script.
-    It starts the uvicorn server with the configured host and port.
+    此函数是 `imdrs` 控制台脚本的入口点。
+    它使用配置的主机和端口启动 uvicorn 服务器。
     """
     import uvicorn
 

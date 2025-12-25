@@ -1,18 +1,18 @@
 """
-IMDRS V2.0 Workspaces Routes
+IMDRS V2.0 工作空间路由
 
-This module provides endpoints for collaborative workspaces.
+本模块提供协作工作空间的 endpoint。
 
 Endpoints:
-- GET /workspaces: List user's workspaces
-- POST /workspaces: Create workspace
-- GET /workspaces/{id}: Get workspace details
-- PUT /workspaces/{id}: Update workspace
-- DELETE /workspaces/{id}: Delete workspace
-- POST /workspaces/{id}/members: Add member
-- DELETE /workspaces/{id}/members/{user_id}: Remove member
-- GET /workspaces/{id}/reports: Get workspace reports
-- POST /workspaces/{id}/reports: Create report
+- GET /workspaces: 列出用户的工作空间
+- POST /workspaces: 创建工作空间
+- GET /workspaces/{id}: 获取工作空间详情
+- PUT /workspaces/{id}: 更新工作空间
+- DELETE /workspaces/{id}: 删除工作空间
+- POST /workspaces/{id}/members: 添加成员
+- DELETE /workspaces/{id}/members/{user_id}: 移除成员
+- GET /workspaces/{id}/reports: 获取工作空间报告
+- POST /workspaces/{id}/reports: 创建报告
 """
 
 from typing import List, Optional
@@ -33,25 +33,25 @@ router = APIRouter()
 @router.get(
     "",
     response_model=List[dict],
-    summary="List Workspaces",
-    description="Get workspaces the user belongs to",
+    summary="列出工作空间",
+    description="获取用户所属的工作空间",
     responses={
-        200: {"description": "Workspaces retrieved"},
+        200: {"description": "工作空间已检索"},
     },
 )
 async def list_workspaces(
     current_user: UserResponse = Depends(get_current_active_user),
 ) -> List[dict]:
     """
-    List workspaces the user is a member of.
+    列出用户作为成员的工作空间。
 
-    Returns all workspaces including owned and joined workspaces.
+    返回所有工作空间，包括拥有和加入的工作空间。
 
     Args:
-        current_user: The authenticated user
+        current_user: 已认证的用户
 
     Returns:
-        List of workspaces with membership info
+        包含成员信息的工作空间列表
     """
     from server.api.services.workspace_service import WorkspaceService
 
@@ -66,29 +66,29 @@ async def list_workspaces(
     "",
     response_model=dict,
     status_code=status.HTTP_201_CREATED,
-    summary="Create Workspace",
-    description="Create a new collaborative workspace",
+    summary="创建工作空间",
+    description="创建新的协作工作空间",
     responses={
-        201: {"description": "Workspace created"},
+        201: {"description": "工作空间已创建"},
     },
 )
 async def create_workspace(
-    name: str = Query(..., min_length=2, max_length=100, description="Workspace name"),
-    description: Optional[str] = Query(None, max_length=500, description="Description"),
+    name: str = Query(..., min_length=2, max_length=100, description="工作空间名称"),
+    description: Optional[str] = Query(None, max_length=500, description="描述"),
     current_user: UserResponse = Depends(get_current_active_user),
 ) -> dict:
     """
-    Create a new collaborative workspace.
+    创建新的协作工作空间。
 
-    The creating user becomes the workspace owner.
+    创建用户成为工作空间所有者。
 
     Args:
-        name: Workspace name
-        description: Optional description
-        current_user: The authenticated user (becomes owner)
+        name: 工作空间名称
+        description: 可选描述
+        current_user: 已认证的用户（成为所有者）
 
     Returns:
-        The created workspace
+        已创建的工作空间
     """
     from server.api.services.workspace_service import WorkspaceService
 
@@ -112,12 +112,12 @@ async def create_workspace(
 @router.get(
     "/{workspace_id}",
     response_model=dict,
-    summary="Get Workspace",
-    description="Get workspace details",
+    summary="获取工作空间",
+    description="获取工作空间详情",
     responses={
-        200: {"description": "Workspace retrieved"},
-        404: {"description": "Workspace not found"},
-        403: {"description": "Not a member"},
+        200: {"description": "工作空间已检索"},
+        404: {"description": "工作空间未找到"},
+        403: {"description": "非成员"},
     },
 )
 async def get_workspace(
@@ -125,26 +125,26 @@ async def get_workspace(
     current_user: UserResponse = Depends(get_current_active_user),
 ) -> dict:
     """
-    Get workspace details.
+    获取工作空间详情。
 
-    Only accessible to workspace members.
+    仅工作空间成员可访问。
 
     Args:
-        workspace_id: The workspace ID
-        current_user: The authenticated user
+        workspace_id: 工作空间 ID
+        current_user: 已认证的用户
 
     Returns:
-        Workspace details including members
+        包括成员的工作空间详情
 
     Raises:
-        HTTPException 403: If not a member
-        HTTPException 404: If workspace not found
+        HTTPException 403: 如果非成员
+        HTTPException 404: 如果工作空间未找到
     """
     from server.api.services.workspace_service import WorkspaceService
 
     workspace_service = WorkspaceService()
 
-    # Check membership
+    # 检查成员资格
     is_member = await workspace_service.is_member(workspace_id, current_user.id)
     if not is_member:
         raise AuthorizationException(
@@ -162,12 +162,12 @@ async def get_workspace(
 @router.put(
     "/{workspace_id}",
     response_model=dict,
-    summary="Update Workspace",
-    description="Update workspace details (owner only)",
+    summary="更新工作空间",
+    description="更新工作空间详情（仅所有者）",
     responses={
-        200: {"description": "Workspace updated"},
-        403: {"description": "Not the owner"},
-        404: {"description": "Workspace not found"},
+        200: {"description": "工作空间已更新"},
+        403: {"description": "非所有者"},
+        404: {"description": "工作空间未找到"},
     },
 )
 async def update_workspace(
@@ -177,27 +177,27 @@ async def update_workspace(
     current_user: UserResponse = Depends(get_current_active_user),
 ) -> dict:
     """
-    Update workspace details.
+    更新工作空间详情。
 
-    Only the workspace owner can update.
+    仅工作空间所有者可以更新。
 
     Args:
-        workspace_id: The workspace ID
-        name: New name (optional)
-        description: New description (optional)
-        current_user: The authenticated user
+        workspace_id: 工作空间 ID
+        name: 新名称（可选）
+        description: 新描述（可选）
+        current_user: 已认证的用户
 
     Returns:
-        Updated workspace
+        更新后的工作空间
 
     Raises:
-        HTTPException 403: If not the owner
+        HTTPException 403: 如果非所有者
     """
     from server.api.services.workspace_service import WorkspaceService
 
     workspace_service = WorkspaceService()
 
-    # Check ownership
+    # 检查所有权
     is_owner = await workspace_service.is_owner(workspace_id, current_user.id)
     if not is_owner:
         raise AuthorizationException(
@@ -221,12 +221,12 @@ async def update_workspace(
 @router.delete(
     "/{workspace_id}",
     response_model=MessageResponse,
-    summary="Delete Workspace",
-    description="Delete a workspace (owner only)",
+    summary="删除工作空间",
+    description="删除工作空间（仅所有者）",
     responses={
-        200: {"description": "Workspace deleted"},
-        403: {"description": "Not the owner"},
-        404: {"description": "Workspace not found"},
+        200: {"description": "工作空间已删除"},
+        403: {"description": "非所有者"},
+        404: {"description": "工作空间未找到"},
     },
 )
 async def delete_workspace(
@@ -234,26 +234,25 @@ async def delete_workspace(
     current_user: UserResponse = Depends(get_current_active_user),
 ) -> MessageResponse:
     """
-    Delete a workspace.
+    删除工作空间。
 
-    Only the workspace owner can delete. This removes all members
-    and associated reports.
+    仅工作空间所有者可以删除。这将移除所有成员和关联报告。
 
     Args:
-        workspace_id: The workspace ID
-        current_user: The authenticated user
+        workspace_id: 工作空间 ID
+        current_user: 已认证的用户
 
     Returns:
-        Confirmation message
+        确认消息
 
     Raises:
-        HTTPException 403: If not the owner
+        HTTPException 403: 如果非所有者
     """
     from server.api.services.workspace_service import WorkspaceService
 
     workspace_service = WorkspaceService()
 
-    # Check ownership
+    # 检查所有权
     is_owner = await workspace_service.is_owner(workspace_id, current_user.id)
     if not is_owner:
         raise AuthorizationException(
@@ -276,43 +275,43 @@ async def delete_workspace(
 @router.post(
     "/{workspace_id}/members",
     response_model=dict,
-    summary="Add Member",
-    description="Add a user to the workspace",
+    summary="添加成员",
+    description="向工作空间添加用户",
     responses={
-        200: {"description": "Member added"},
-        403: {"description": "Not the owner"},
-        404: {"description": "Workspace or user not found"},
+        200: {"description": "成员已添加"},
+        403: {"description": "非所有者"},
+        404: {"description": "工作空间或用户未找到"},
     },
 )
 async def add_member(
     workspace_id: int,
-    user_email: str = Query(..., description="Email of user to add"),
-    role: str = Query("member", description="Member role (member/admin)"),
+    user_email: str = Query(..., description="要添加的用户邮箱"),
+    role: str = Query("member", description="成员角色（member/admin）"),
     current_user: UserResponse = Depends(get_current_active_user),
 ) -> dict:
     """
-    Add a member to the workspace.
+    向工作空间添加成员。
 
-    Only the owner or admins can add members.
+    仅所有者或管理员可以添加成员。
 
     Args:
-        workspace_id: The workspace ID
-        user_email: Email of the user to add
-        role: Role to assign (member or admin)
-        current_user: The authenticated user
+        workspace_id: 工作空间 ID
+        user_email: 要添加的用户邮箱
+        role: 要分配的角色（member 或 admin）
+        current_user: 已认证的用户
 
     Returns:
-        Updated member list
+        更新后的成员列表
 
     Raises:
-        HTTPException 403: If not authorized
-        HTTPException 404: If user not found
+        HTTPException 403: 如果无权限
+        HTTPException 404: 如果用户未找到
     """
     from server.api.services.workspace_service import WorkspaceService
 
     workspace_service = WorkspaceService()
 
-    # Check if user can add members
+    # 检查是否可以添加成员
     can_manage = await workspace_service.can_manage_members(workspace_id, current_user.id)
     if not can_manage:
         raise AuthorizationException(
@@ -338,12 +337,12 @@ async def add_member(
 @router.delete(
     "/{workspace_id}/members/{user_id}",
     response_model=MessageResponse,
-    summary="Remove Member",
-    description="Remove a member from the workspace",
+    summary="移除成员",
+    description="从工作空间移除成员",
     responses={
-        200: {"description": "Member removed"},
-        403: {"description": "Not authorized"},
-        404: {"description": "Member not found"},
+        200: {"description": "成员已移除"},
+        403: {"description": "无权限"},
+        404: {"description": "成员未找到"},
     },
 )
 async def remove_member(
@@ -352,23 +351,23 @@ async def remove_member(
     current_user: UserResponse = Depends(get_current_active_user),
 ) -> MessageResponse:
     """
-    Remove a member from the workspace.
+    从工作空间移除成员。
 
-    Owners and admins can remove members. Members can remove themselves.
+    所有者和管理员可以移除成员。成员可以移除自己。
 
     Args:
-        workspace_id: The workspace ID
-        user_id: ID of the user to remove
-        current_user: The authenticated user
+        workspace_id: 工作空间 ID
+        user_id: 要移除的用户 ID
+        current_user: 已认证的用户
 
     Returns:
-        Confirmation message
+        确认消息
     """
     from server.api.services.workspace_service import WorkspaceService
 
     workspace_service = WorkspaceService()
 
-    # Check authorization (can manage or is removing self)
+    # 检查授权（可以管理或移除自己）
     can_manage = await workspace_service.can_manage_members(workspace_id, current_user.id)
     is_self = user_id == current_user.id
 
@@ -398,11 +397,11 @@ async def remove_member(
 @router.get(
     "/{workspace_id}/reports",
     response_model=List[dict],
-    summary="Get Workspace Reports",
-    description="Get saved reports in the workspace",
+    summary="获取工作空间报告",
+    description="获取工作空间中保存的报告",
     responses={
-        200: {"description": "Reports retrieved"},
-        403: {"description": "Not a member"},
+        200: {"description": "报告已检索"},
+        403: {"description": "非成员"},
     },
 )
 async def get_workspace_reports(
@@ -410,20 +409,20 @@ async def get_workspace_reports(
     current_user: UserResponse = Depends(get_current_active_user),
 ) -> List[dict]:
     """
-    Get saved reports in the workspace.
+    获取工作空间中保存的报告。
 
     Args:
-        workspace_id: The workspace ID
-        current_user: The authenticated user
+        workspace_id: 工作空间 ID
+        current_user: 已认证的用户
 
     Returns:
-        List of workspace reports
+        工作空间报告列表
     """
     from server.api.services.workspace_service import WorkspaceService
 
     workspace_service = WorkspaceService()
 
-    # Check membership
+    # 检查成员资格
     is_member = await workspace_service.is_member(workspace_id, current_user.id)
     if not is_member:
         raise AuthorizationException(
@@ -439,38 +438,38 @@ async def get_workspace_reports(
     "/{workspace_id}/reports",
     response_model=dict,
     status_code=status.HTTP_201_CREATED,
-    summary="Create Report",
-    description="Save a report to the workspace",
+    summary="创建报告",
+    description="向工作空间保存报告",
     responses={
-        201: {"description": "Report created"},
-        403: {"description": "Not a member"},
+        201: {"description": "报告已创建"},
+        403: {"description": "非成员"},
     },
 )
 async def create_report(
     workspace_id: int,
-    name: str = Query(..., min_length=2, max_length=100, description="Report name"),
-    report_type: str = Query(..., description="Type: analysis/comparison/forecast"),
+    name: str = Query(..., min_length=2, max_length=100, description="报告名称"),
+    report_type: str = Query(..., description="类型：analysis/comparison/forecast"),
     configuration: dict = None,
     current_user: UserResponse = Depends(get_current_active_user),
 ) -> dict:
     """
-    Save a report to the workspace.
+    向工作空间保存报告。
 
     Args:
-        workspace_id: The workspace ID
-        name: Report name
-        report_type: Type of report
-        configuration: Report configuration/parameters
-        current_user: The authenticated user
+        workspace_id: 工作空间 ID
+        name: 报告名称
+        report_type: 报告类型
+        configuration: 报告配置/参数
+        current_user: 已认证的用户
 
     Returns:
-        The created report
+        已创建的报告
     """
     from server.api.services.workspace_service import WorkspaceService
 
     workspace_service = WorkspaceService()
 
-    # Check membership
+    # 检查成员资格
     is_member = await workspace_service.is_member(workspace_id, current_user.id)
     if not is_member:
         raise AuthorizationException(

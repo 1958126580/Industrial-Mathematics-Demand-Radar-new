@@ -1,15 +1,15 @@
 """
-IMDRS V2.0 Documents Routes
+IMDRS V2.0 文档路由
 
-This module provides endpoints for document management and ingestion.
+本模块提供文档管理和摄取的 endpoint。
 
 Endpoints:
-- GET /documents: List documents with filtering
-- POST /documents: Ingest new document
-- POST /documents/bulk: Bulk document ingestion
-- GET /documents/{id}: Get document details
-- POST /documents/{id}/process: Process/reprocess document
-- DELETE /documents/{id}: Delete document
+- GET /documents: 列出文档并支持筛选
+- POST /documents: 摄取新文档
+- POST /documents/bulk: 批量文档摄取
+- GET /documents/{id}: 获取文档详情
+- POST /documents/{id}/process: 处理/重新处理文档
+- DELETE /documents/{id}: 删除文档
 """
 
 from typing import List, Optional
@@ -41,37 +41,37 @@ router = APIRouter()
 @router.get(
     "",
     response_model=PaginatedResponse[DocumentResponse],
-    summary="List Documents",
-    description="Get a paginated list of documents with optional filtering",
+    summary="列出文档",
+    description="获取可选筛选的文档分页列表",
     responses={
-        200: {"description": "Documents retrieved"},
+        200: {"description": "文档已检索"},
     },
 )
 async def list_documents(
-    page: int = Query(1, ge=1, description="Page number"),
-    page_size: int = Query(20, ge=1, le=100, description="Items per page"),
-    document_type: Optional[DocumentType] = Query(None, description="Filter by type"),
-    source: Optional[DocumentSource] = Query(None, description="Filter by source"),
-    status: Optional[DocumentStatus] = Query(None, description="Filter by status"),
-    industry_id: Optional[int] = Query(None, description="Filter by industry"),
-    skill_id: Optional[int] = Query(None, description="Filter by skill"),
-    search: Optional[str] = Query(None, description="Search in title and content"),
+    page: int = Query(1, ge=1, description="页码"),
+    page_size: int = Query(20, ge=1, le=100, description="每页项数"),
+    document_type: Optional[DocumentType] = Query(None, description="按类型筛选"),
+    source: Optional[DocumentSource] = Query(None, description="按来源筛选"),
+    status: Optional[DocumentStatus] = Query(None, description="按状态筛选"),
+    industry_id: Optional[int] = Query(None, description="按行业筛选"),
+    skill_id: Optional[int] = Query(None, description="按技能筛选"),
+    search: Optional[str] = Query(None, description="在标题和内容中搜索"),
 ) -> PaginatedResponse[DocumentResponse]:
     """
-    List documents with filtering and pagination.
+    列出文档并支持筛选和分页。
 
     Args:
-        page: Page number
-        page_size: Items per page
-        document_type: Filter by document type
-        source: Filter by data source
-        status: Filter by processing status
-        industry_id: Filter by classified industry
-        skill_id: Filter by extracted skill
-        search: Full-text search query
+        page: 页码
+        page_size: 每页项数
+        document_type: 按文档类型筛选
+        source: 按数据源筛选
+        status: 按处理状态筛选
+        industry_id: 按分类行业筛选
+        skill_id: 按提取技能筛选
+        search: 全文搜索查询
 
     Returns:
-        Paginated list of documents
+        文档的分页列表
     """
     from server.api.services.document_service import DocumentService
 
@@ -104,12 +104,12 @@ async def list_documents(
     "",
     response_model=DocumentResponse,
     status_code=status.HTTP_201_CREATED,
-    summary="Ingest Document",
-    description="Add a new document to the system",
+    summary="摄取文档",
+    description="向系统添加新文档",
     dependencies=[Depends(require_admin)],
     responses={
-        201: {"description": "Document created"},
-        409: {"description": "Document already exists"},
+        201: {"description": "文档已创建"},
+        409: {"description": "文档已存在"},
     },
 )
 async def create_document(
@@ -118,18 +118,17 @@ async def create_document(
     current_user: UserResponse = Depends(get_current_active_user),
 ) -> DocumentResponse:
     """
-    Ingest a new document into the system.
+    向系统摄取新文档。
 
-    The document will be queued for processing (skill extraction,
-    industry classification) in the background.
+    文档将被加入队列，在后台进行处理（技能提取、行业分类）。
 
     Args:
-        document_data: Document data
-        background_tasks: Background task handler
-        current_user: The authenticated user
+        document_data: 文档数据
+        background_tasks: 后台任务处理器
+        current_user: 已认证的用户
 
     Returns:
-        The created document
+        已创建的文档
     """
     from server.api.services.document_service import DocumentService
 
@@ -137,7 +136,7 @@ async def create_document(
 
     document = await document_service.create_document(document_data)
 
-    # Queue for background processing
+    # 加入队列进行后台处理
     background_tasks.add_task(
         process_document_task,
         document_id=document.id,
@@ -156,11 +155,11 @@ async def create_document(
 @router.post(
     "/bulk",
     response_model=BulkOperationResponse,
-    summary="Bulk Ingest Documents",
-    description="Add multiple documents at once",
+    summary="批量摄取文档",
+    description="一次添加多个文档",
     dependencies=[Depends(require_admin)],
     responses={
-        200: {"description": "Bulk operation completed"},
+        200: {"description": "批量操作已完成"},
     },
 )
 async def bulk_create_documents(
@@ -169,17 +168,17 @@ async def bulk_create_documents(
     current_user: UserResponse = Depends(get_current_active_user),
 ) -> BulkOperationResponse:
     """
-    Bulk ingest multiple documents.
+    批量摄取多个文档。
 
-    All documents are queued for background processing.
+    所有文档都将加入队列进行后台处理。
 
     Args:
-        bulk_data: List of documents to create
-        background_tasks: Background task handler
-        current_user: The authenticated user
+        bulk_data: 要创建的文档列表
+        background_tasks: 后台任务处理器
+        current_user: 已认证的用户
 
     Returns:
-        Bulk operation result summary
+        批量操作结果摘要
     """
     from server.api.services.document_service import DocumentService
 
@@ -219,27 +218,27 @@ async def bulk_create_documents(
 @router.get(
     "/{document_id}",
     response_model=DocumentDetailResponse,
-    summary="Get Document Details",
-    description="Get full details of a document including content",
+    summary="获取文档详情",
+    description="获取文档的完整详情，包括内容",
     responses={
-        200: {"description": "Document retrieved"},
-        404: {"description": "Document not found"},
+        200: {"description": "文档已检索"},
+        404: {"description": "文档未找到"},
     },
 )
 async def get_document(
     document_id: int,
 ) -> DocumentDetailResponse:
     """
-    Get full document details including content.
+    获取文档的完整详情，包括内容。
 
     Args:
-        document_id: The document's ID
+        document_id: 文档的 ID
 
     Returns:
-        Full document details
+        完整的文档详情
 
     Raises:
-        HTTPException 404: If document not found
+        HTTPException 404: 如果文档未找到
     """
     from server.api.services.document_service import DocumentService
 
@@ -255,36 +254,36 @@ async def get_document(
 @router.post(
     "/{document_id}/process",
     response_model=DocumentProcessingResult,
-    summary="Process Document",
-    description="Process or reprocess a document for skill extraction",
+    summary="处理文档",
+    description="处理或重新处理文档以提取技能",
     dependencies=[Depends(require_admin)],
     responses={
-        200: {"description": "Processing completed"},
-        404: {"description": "Document not found"},
+        200: {"description": "处理已完成"},
+        404: {"description": "文档未找到"},
     },
 )
 async def process_document(
     document_id: int,
-    force: bool = Query(False, description="Force reprocessing even if already processed"),
+    force: bool = Query(False, description="即使已处理也强制重新处理"),
 ) -> DocumentProcessingResult:
     """
-    Process a document for skill extraction and industry classification.
+    处理文档以进行技能提取和行业分类。
 
     Args:
-        document_id: The document's ID
-        force: Force reprocessing if already done
+        document_id: 文档的 ID
+        force: 如果已完成也强制重新处理
 
     Returns:
-        Processing result with extracted counts
+        包含提取计数的处理结果
 
     Raises:
-        HTTPException 404: If document not found
+        HTTPException 404: 如果文档未找到
     """
     from server.api.services.document_service import DocumentService
 
     document_service = DocumentService()
 
-    # Verify document exists
+    # 验证文档是否存在
     document = await document_service.get_document_by_id(document_id)
     if not document:
         raise NotFoundException(resource="Document", identifier=document_id)
@@ -303,12 +302,12 @@ async def process_document(
 @router.delete(
     "/{document_id}",
     response_model=MessageResponse,
-    summary="Delete Document",
-    description="Delete a document from the system",
+    summary="删除文档",
+    description="从系统中删除文档",
     dependencies=[Depends(require_admin)],
     responses={
-        200: {"description": "Document deleted"},
-        404: {"description": "Document not found"},
+        200: {"description": "文档已删除"},
+        404: {"description": "文档未找到"},
     },
 )
 async def delete_document(
@@ -316,17 +315,17 @@ async def delete_document(
     current_user: UserResponse = Depends(get_current_active_user),
 ) -> MessageResponse:
     """
-    Delete a document from the system.
+    从系统中删除文档。
 
     Args:
-        document_id: The document's ID
-        current_user: The authenticated user
+        document_id: 文档的 ID
+        current_user: 已认证的用户
 
     Returns:
-        Confirmation message
+        确认消息
 
     Raises:
-        HTTPException 404: If document not found
+        HTTPException 404: 如果文档未找到
     """
     from server.api.services.document_service import DocumentService
 
@@ -351,20 +350,20 @@ async def delete_document(
 @router.get(
     "/stats/summary",
     response_model=dict,
-    summary="Get Document Statistics",
-    description="Get summary statistics about ingested documents",
+    summary="获取文档统计",
+    description="获取已摄取文档的摘要统计",
     responses={
-        200: {"description": "Statistics retrieved"},
+        200: {"description": "统计已检索"},
     },
 )
 async def get_document_stats() -> dict:
     """
-    Get summary statistics about documents.
+    获取文档的摘要统计。
 
-    Returns counts by type, source, and processing status.
+    返回按类型、来源和处理状态的计数。
 
     Returns:
-        Statistics summary
+        统计摘要
     """
     from server.api.services.document_service import DocumentService
 
@@ -374,13 +373,13 @@ async def get_document_stats() -> dict:
     return stats
 
 
-# Background task function
+# 后台任务函数
 async def process_document_task(document_id: int) -> None:
     """
-    Background task to process a document.
+    处理文档的后台任务。
 
     Args:
-        document_id: Document to process
+        document_id: 要处理的文档
     """
     from server.api.services.document_service import DocumentService
 

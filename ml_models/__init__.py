@@ -1,10 +1,10 @@
 """
-IMDRS V2.0 Machine Learning Models Package
+IMDRS V2.0 机器学习模型包
 
-This package contains all ML/AI models for the system:
-- NLP: Skill extraction, industry classification
-- Forecasting: Skill demand forecasting
-- Knowledge Graph: Relationship extraction, trend analysis
+本包包含系统所有的 ML/AI 模型：
+- NLP：技能提取、行业分类
+- Forecasting：技能需求预测
+- Knowledge Graph：关系提取、趋势分析
 """
 
 from ml_models.nlp import SkillEntityExtractor, IndustryClassifier

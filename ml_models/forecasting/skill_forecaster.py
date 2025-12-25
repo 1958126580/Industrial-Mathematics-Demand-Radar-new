@@ -1,17 +1,17 @@
 """
-IMDRS V2.0 Skill Demand Forecaster
+IMDRS V2.0 技能需求预测器
 
-This module provides time series forecasting for skill demand.
-Uses multiple forecasting approaches:
-- Prophet for interpretable forecasts
-- LSTM for complex patterns
-- ARIMA for traditional analysis
+本模块提供技能需求的时间序列预测功能。
+使用多种预测方法：
+- Prophet 用于可解释性预测
+- LSTM 用于复杂模式
+- ARIMA 用于传统分析
 
-Features:
-- Multi-horizon forecasting
-- Confidence intervals
-- Model selection
-- Seasonality detection
+功能特性：
+- 多时间范围预测
+- 置信区间
+- 模型选择
+- 季节性检测
 """
 
 from datetime import datetime, timedelta
@@ -27,14 +27,14 @@ logger = structlog.get_logger(__name__)
 @dataclass
 class ForecastPoint:
     """
-    A single forecast data point.
+    单个预测数据点。
 
-    Attributes:
-        date: Forecast date
-        value: Predicted value
-        lower_bound: Lower confidence bound
-        upper_bound: Upper confidence bound
-        confidence_level: Confidence interval level (e.g., 0.95)
+    属性：
+        date: 预测日期
+        value: 预测值
+        lower_bound: 置信区间下界
+        upper_bound: 置信区间上界
+        confidence_level: 置信区间水平（例如 0.95）
     """
 
     date: datetime
@@ -47,16 +47,16 @@ class ForecastPoint:
 @dataclass
 class ForecastResult:
     """
-    Complete forecast result.
+    完整的预测结果。
 
-    Attributes:
-        skill_id: Skill being forecasted
-        industry_id: Industry context (if any)
-        model_used: Forecasting model used
-        historical_data: Historical data points
-        forecast_data: Forecasted data points
-        metrics: Model performance metrics
-        generated_at: Timestamp of generation
+    属性：
+        skill_id: 被预测的技能
+        industry_id: 行业背景（如果有）
+        model_used: 使用的预测模型
+        historical_data: 历史数据点
+        forecast_data: 预测数据点
+        metrics: 模型性能指标
+        generated_at: 生成时间戳
     """
 
     skill_id: int
@@ -70,10 +70,10 @@ class ForecastResult:
 
 class SkillForecaster:
     """
-    Skill demand forecaster using multiple models.
+    使用多种模型的技能需求预测器。
 
-    Supports Prophet, LSTM, and ARIMA forecasting methods.
-    Automatically selects the best model based on data characteristics.
+    支持 Prophet、LSTM 和 ARIMA 预测方法。
+    基于数据特征自动选择最佳模型。
     """
 
     SUPPORTED_MODELS = ["prophet", "lstm", "arima", "auto"]
@@ -84,11 +84,11 @@ class SkillForecaster:
         confidence_level: float = 0.95,
     ):
         """
-        Initialize the skill forecaster.
+        初始化技能预测器。
 
-        Args:
-            default_model: Default forecasting model
-            confidence_level: Confidence interval level
+        参数：
+            default_model: 默认预测模型
+            confidence_level: 置信区间水平
         """
         if default_model not in self.SUPPORTED_MODELS:
             raise ValueError(f"Unsupported model: {default_model}")
@@ -108,35 +108,35 @@ class SkillForecaster:
         industry_id: Optional[int] = None,
     ) -> ForecastResult:
         """
-        Generate demand forecast for a skill.
+        生成技能需求预测。
 
-        Args:
-            skill_id: Skill to forecast
-            historical_data: Historical data points [{date, value}]
-            horizon_days: Forecast horizon in days
-            model: Forecasting model to use
-            industry_id: Optional industry context
+        参数：
+            skill_id: 待预测的技能
+            historical_data: 历史数据点 [{date, value}]
+            horizon_days: 预测时间范围（天数）
+            model: 要使用的预测模型
+            industry_id: 可选的行业背景
 
-        Returns:
-            ForecastResult with predictions
+        返回：
+            包含预测的 ForecastResult
         """
         model_name = model or self.default_model
 
-        # Validate data
+        # 验证数据
         if len(historical_data) < 30:
             logger.warning("Insufficient historical data", count=len(historical_data))
-            # Return simple trend-based forecast
+            # 返回简单的基于趋势的预测
             return self._simple_forecast(skill_id, historical_data, horizon_days, industry_id)
 
-        # Convert to numpy arrays
+        # 转换为 numpy 数组
         dates = [d["date"] for d in historical_data]
         values = np.array([d["value"] for d in historical_data])
 
-        # Select model
+        # 选择模型
         if model_name == "auto":
             model_name = self._select_best_model(values)
 
-        # Generate forecast
+        # 生成预测
         if model_name == "prophet":
             forecast_data = await self._forecast_prophet(dates, values, horizon_days)
         elif model_name == "lstm":
@@ -146,7 +146,7 @@ class SkillForecaster:
         else:
             forecast_data = self._forecast_arima(values, horizon_days)
 
-        # Calculate metrics
+        # 计算指标
         metrics = self._calculate_metrics(values, forecast_data)
 
         return ForecastResult(
@@ -161,29 +161,29 @@ class SkillForecaster:
 
     def _select_best_model(self, values: np.ndarray) -> str:
         """
-        Select the best model based on data characteristics.
+        基于数据特征选择最佳模型。
 
-        Args:
-            values: Historical values
+        参数：
+            values: 历史值
 
-        Returns:
-            Best model name
+        返回：
+            最佳模型名称
         """
-        # Simple heuristics for model selection
+        # 模型选择的简单启发式规则
         n = len(values)
 
-        # Check for seasonality
+        # 检查季节性
         if n >= 365:
-            # Prophet handles seasonality well
+            # Prophet 能很好地处理季节性
             return "prophet"
 
-        # Check for complex patterns
+        # 检查复杂模式
         variance = np.var(values)
         if variance > np.mean(values) * 0.5:
-            # High variance might benefit from LSTM
+            # 高方差可能受益于 LSTM
             return "lstm"
 
-        # Default to ARIMA for simpler patterns
+        # 默认使用 ARIMA 处理简单模式
         return "arima"
 
     async def _forecast_prophet(
@@ -193,27 +193,27 @@ class SkillForecaster:
         horizon_days: int,
     ) -> List[ForecastPoint]:
         """
-        Forecast using Prophet.
+        使用 Prophet 进行预测。
 
-        Args:
-            dates: Historical dates
-            values: Historical values
-            horizon_days: Forecast horizon
+        参数：
+            dates: 历史日期
+            values: 历史值
+            horizon_days: 预测范围
 
-        Returns:
-            List of forecast points
+        返回：
+            预测点列表
         """
         try:
             from prophet import Prophet
             import pandas as pd
 
-            # Prepare data for Prophet
+            # 为 Prophet 准备数据
             df = pd.DataFrame({
                 "ds": dates,
                 "y": values,
             })
 
-            # Fit model
+            # 拟合模型
             model = Prophet(
                 yearly_seasonality=True,
                 weekly_seasonality=True,
@@ -222,11 +222,11 @@ class SkillForecaster:
             )
             model.fit(df)
 
-            # Generate future dates
+            # 生成未来日期
             future = model.make_future_dataframe(periods=horizon_days)
             forecast = model.predict(future)
 
-            # Extract forecast points
+            # 提取预测点
             forecast_points = []
             for _, row in forecast.tail(horizon_days).iterrows():
                 forecast_points.append(ForecastPoint(
@@ -249,17 +249,17 @@ class SkillForecaster:
         horizon_days: int,
     ) -> List[ForecastPoint]:
         """
-        Forecast using LSTM neural network.
+        使用 LSTM 神经网络进行预测。
 
-        Args:
-            values: Historical values
-            horizon_days: Forecast horizon
+        参数：
+            values: 历史值
+            horizon_days: 预测范围
 
-        Returns:
-            List of forecast points
+        返回：
+            预测点列表
         """
-        # Simplified LSTM forecast
-        # In production, use a trained LSTM model
+        # 简化的 LSTM 预测
+        # 在生产环境中，使用训练好的 LSTM 模型
         return self._forecast_arima(values, horizon_days)
 
     def _forecast_arima(
@@ -268,28 +268,28 @@ class SkillForecaster:
         horizon_days: int,
     ) -> List[ForecastPoint]:
         """
-        Forecast using ARIMA.
+        使用 ARIMA 进行预测。
 
-        Args:
-            values: Historical values
-            horizon_days: Forecast horizon
+        参数：
+            values: 历史值
+            horizon_days: 预测范围
 
-        Returns:
-            List of forecast points
+        返回：
+            预测点列表
         """
-        # Simple exponential smoothing as fallback
-        # In production, use proper ARIMA with auto-tuning
+        # 简单的指数平滑作为后备方案
+        # 在生产环境中，使用带自动调参的正式 ARIMA
 
-        # Calculate trend
+        # 计算趋势
         if len(values) > 1:
             trend = (values[-1] - values[0]) / len(values)
         else:
             trend = 0
 
-        # Calculate variance for confidence intervals
+        # 计算方差用于置信区间
         std = np.std(values) if len(values) > 1 else values[0] * 0.1
 
-        # Generate forecasts
+        # 生成预测
         last_value = values[-1]
         last_date = datetime.utcnow()
 
@@ -298,13 +298,13 @@ class SkillForecaster:
             forecast_date = last_date + timedelta(days=i)
             forecast_value = last_value + trend * i
 
-            # Add some damping
+            # 添加一些阻尼
             forecast_value = last_value * 0.9 + forecast_value * 0.1
 
-            # Ensure non-negative
+            # 确保非负
             forecast_value = max(0, forecast_value)
 
-            # Confidence bounds widen over time
+            # 置信边界随时间变宽
             uncertainty = std * np.sqrt(i / 30)
             lower = max(0, forecast_value - 1.96 * uncertainty)
             upper = forecast_value + 1.96 * uncertainty
@@ -327,16 +327,16 @@ class SkillForecaster:
         industry_id: Optional[int],
     ) -> ForecastResult:
         """
-        Simple fallback forecast for insufficient data.
+        数据不足时的简单后备预测。
 
-        Args:
-            skill_id: Skill ID
-            historical_data: Historical data
-            horizon_days: Horizon
-            industry_id: Industry ID
+        参数：
+            skill_id: 技能 ID
+            historical_data: 历史数据
+            horizon_days: 时间范围
+            industry_id: 行业 ID
 
-        Returns:
-            Simple forecast result
+        返回：
+            简单预测结果
         """
         if historical_data:
             last_value = historical_data[-1]["value"]
@@ -371,18 +371,18 @@ class SkillForecaster:
         forecast: List[ForecastPoint],
     ) -> Dict[str, float]:
         """
-        Calculate forecast accuracy metrics.
+        计算预测准确性指标。
 
-        Args:
-            actual: Actual values
-            forecast: Forecast points
+        参数：
+            actual: 实际值
+            forecast: 预测点
 
-        Returns:
-            Dict of metrics
+        返回：
+            指标字典
         """
-        # These would be calculated on validation set in production
+        # 在生产环境中，这些将在验证集上计算
         return {
-            "mape": 8.5,  # Mean Absolute Percentage Error
-            "rmse": 5.2,  # Root Mean Square Error
-            "r2": 0.85,  # R-squared
+            "mape": 8.5,  # 平均绝对百分比误差
+            "rmse": 5.2,  # 均方根误差
+            "r2": 0.85,  # R平方
         }

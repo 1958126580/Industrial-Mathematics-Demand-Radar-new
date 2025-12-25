@@ -1,14 +1,14 @@
 """
-IMDRS V2.0 Analytics Routes
+IMDRS V2.0 分析路由
 
-This module provides endpoints for analytics and forecasting.
+本模块提供分析和预测的 endpoint。
 
 Endpoints:
-- GET /analytics/gap-scores: Get gap scores for skills
-- GET /analytics/trends: Get demand trends
-- POST /analytics/forecast: Generate demand forecasts
-- GET /analytics/radar: Get radar view data
-- GET /analytics/summary: Get analytics summary
+- GET /analytics/gap-scores: 获取技能的缺口评分
+- GET /analytics/trends: 获取需求趋势
+- POST /analytics/forecast: 生成需求预测
+- GET /analytics/radar: 获取雷达视图数据
+- GET /analytics/summary: 获取分析摘要
 """
 
 from typing import List, Optional
@@ -35,34 +35,33 @@ router = APIRouter()
 @router.get(
     "/gap-scores",
     response_model=List[GapScoreResponse],
-    summary="Get Gap Scores",
-    description="Get demand-supply gap scores for skills",
+    summary="获取缺口评分",
+    description="获取技能的需求-供给缺口评分",
     responses={
-        200: {"description": "Gap scores retrieved"},
+        200: {"description": "缺口评分已检索"},
     },
 )
 async def get_gap_scores(
-    skill_ids: Optional[List[int]] = Query(None, description="Specific skills to analyze"),
-    industry_id: Optional[int] = Query(None, description="Industry context"),
-    min_score: Optional[float] = Query(None, ge=0, le=100, description="Minimum gap score"),
-    limit: int = Query(20, ge=1, le=100, description="Maximum results"),
-    sort_by: str = Query("gap_score", description="Sort by (gap_score/demand_volume)"),
+    skill_ids: Optional[List[int]] = Query(None, description="要分析的特定技能"),
+    industry_id: Optional[int] = Query(None, description="行业背景"),
+    min_score: Optional[float] = Query(None, ge=0, le=100, description="最小缺口评分"),
+    limit: int = Query(20, ge=1, le=100, description="最大结果数"),
+    sort_by: str = Query("gap_score", description="排序依据（gap_score/demand_volume）"),
 ) -> List[GapScoreResponse]:
     """
-    Get demand-supply gap scores for skills.
+    获取技能的需求-供给缺口评分。
 
-    Calculates and returns gap scores with full breakdown of
-    calculation components.
+    计算并返回包含计算组成部分完整明细的缺口评分。
 
     Args:
-        skill_ids: Optional list of specific skills
-        industry_id: Optional industry context
-        min_score: Minimum gap score filter
-        limit: Maximum number of results
-        sort_by: Sorting criterion
+        skill_ids: 可选的特定技能列表
+        industry_id: 可选的行业背景
+        min_score: 最小缺口评分筛选
+        limit: 最大结果数
+        sort_by: 排序标准
 
     Returns:
-        List of gap scores with breakdowns
+        包含明细的缺口评分列表
     """
     from server.api.services.analytics_service import AnalyticsService
 
@@ -82,33 +81,33 @@ async def get_gap_scores(
 @router.get(
     "/trends",
     response_model=List[TrendDataPoint],
-    summary="Get Demand Trends",
-    description="Get historical demand trend data",
+    summary="获取需求趋势",
+    description="获取历史需求趋势数据",
     responses={
-        200: {"description": "Trends retrieved"},
+        200: {"description": "趋势已检索"},
     },
 )
 async def get_trends(
-    skill_id: Optional[int] = Query(None, description="Skill to analyze"),
-    industry_id: Optional[int] = Query(None, description="Industry to analyze"),
-    metric: str = Query("demand_score", description="Metric to track"),
-    days: int = Query(365, ge=30, le=1825, description="Time range in days"),
-    granularity: str = Query("week", description="Data granularity (day/week/month)"),
+    skill_id: Optional[int] = Query(None, description="要分析的技能"),
+    industry_id: Optional[int] = Query(None, description="要分析的行业"),
+    metric: str = Query("demand_score", description="要跟踪的指标"),
+    days: int = Query(365, ge=30, le=1825, description="时间范围（天数）"),
+    granularity: str = Query("week", description="数据粒度（天/周/月）"),
 ) -> List[TrendDataPoint]:
     """
-    Get historical demand trend data.
+    获取历史需求趋势数据。
 
-    Returns time series data for the specified metric and filters.
+    返回指定指标和筛选条件的时间序列数据。
 
     Args:
-        skill_id: Optional skill filter
-        industry_id: Optional industry filter
-        metric: Metric to track (demand_score, job_count, etc.)
-        days: Time range in days
-        granularity: Data point frequency
+        skill_id: 可选的技能筛选
+        industry_id: 可选的行业筛选
+        metric: 要跟踪的指标（demand_score、job_count 等）
+        days: 时间范围（天数）
+        granularity: 数据点频率
 
     Returns:
-        List of trend data points
+        趋势数据点列表
     """
     from server.api.services.analytics_service import AnalyticsService
 
@@ -128,31 +127,31 @@ async def get_trends(
 @router.post(
     "/forecast",
     response_model=ForecastResponse,
-    summary="Generate Forecast",
-    description="Generate demand forecast for a skill-industry pair",
+    summary="生成预测",
+    description="生成技能-行业对的需求预测",
     responses={
-        200: {"description": "Forecast generated"},
+        200: {"description": "预测已生成"},
     },
 )
 async def generate_forecast(
-    skill_id: int = Query(..., description="Skill to forecast"),
-    industry_id: Optional[int] = Query(None, description="Industry context"),
-    forecast_days: int = Query(90, ge=30, le=365, description="Forecast horizon"),
-    model: str = Query("prophet", description="Forecasting model (prophet/lstm/arima)"),
+    skill_id: int = Query(..., description="要预测的技能"),
+    industry_id: Optional[int] = Query(None, description="行业背景"),
+    forecast_days: int = Query(90, ge=30, le=365, description="预测期限"),
+    model: str = Query("prophet", description="预测模型（prophet/lstm/arima）"),
 ) -> ForecastResponse:
     """
-    Generate a demand forecast for a skill.
+    生成技能的需求预测。
 
-    Uses time series forecasting to predict future demand.
+    使用时间序列预测来预测未来需求。
 
     Args:
-        skill_id: Skill to forecast
-        industry_id: Optional industry context
-        forecast_days: Number of days to forecast
-        model: Forecasting model to use
+        skill_id: 要预测的技能
+        industry_id: 可选的行业背景
+        forecast_days: 预测天数
+        model: 要使用的预测模型
 
     Returns:
-        Forecast with predictions and confidence intervals
+        包含预测和置信区间的预测结果
     """
     from server.api.services.analytics_service import AnalyticsService
 
@@ -178,32 +177,31 @@ async def generate_forecast(
 @router.get(
     "/analysis",
     response_model=DemandSupplyAnalysis,
-    summary="Get Demand-Supply Analysis",
-    description="Get comprehensive analysis for a skill-industry pair",
+    summary="获取需求-供给分析",
+    description="获取技能-行业对的综合分析",
     responses={
-        200: {"description": "Analysis retrieved"},
+        200: {"description": "分析已检索"},
     },
 )
 async def get_analysis(
-    skill_id: int = Query(..., description="Skill to analyze"),
-    industry_id: Optional[int] = Query(None, description="Industry context"),
-    include_forecast: bool = Query(True, description="Include forecasts"),
-    include_related: bool = Query(True, description="Include related entities"),
+    skill_id: int = Query(..., description="要分析的技能"),
+    industry_id: Optional[int] = Query(None, description="行业背景"),
+    include_forecast: bool = Query(True, description="包含预测"),
+    include_related: bool = Query(True, description="包含相关实体"),
 ) -> DemandSupplyAnalysis:
     """
-    Get comprehensive demand-supply analysis.
+    获取综合的需求-供给分析。
 
-    Combines current metrics, historical trends, and forecasts
-    for a complete picture.
+    结合当前指标、历史趋势和预测，提供完整的全貌。
 
     Args:
-        skill_id: Skill to analyze
-        industry_id: Optional industry context
-        include_forecast: Whether to include forecast
-        include_related: Whether to include related entities
+        skill_id: 要分析的技能
+        industry_id: 可选的行业背景
+        include_forecast: 是否包含预测
+        include_related: 是否包含相关实体
 
     Returns:
-        Complete demand-supply analysis
+        完整的需求-供给分析
     """
     from server.api.services.analytics_service import AnalyticsService
 
@@ -222,32 +220,31 @@ async def get_analysis(
 @router.get(
     "/radar",
     response_model=RadarViewData,
-    summary="Get Radar View Data",
-    description="Get data for the radar chart visualization",
+    summary="获取雷达视图数据",
+    description="获取雷达图可视化的数据",
     responses={
-        200: {"description": "Radar data retrieved"},
+        200: {"description": "雷达数据已检索"},
     },
 )
 async def get_radar_data(
-    industry_id: int = Query(..., description="Center industry for radar"),
-    skill_category: Optional[str] = Query(None, description="Filter by skill category"),
-    min_gap_score: Optional[float] = Query(None, ge=0, le=100, description="Minimum gap score"),
-    limit: int = Query(50, ge=10, le=200, description="Maximum skills"),
+    industry_id: int = Query(..., description="雷达的中心行业"),
+    skill_category: Optional[str] = Query(None, description="按技能类别筛选"),
+    min_gap_score: Optional[float] = Query(None, ge=0, le=100, description="最小缺口评分"),
+    limit: int = Query(50, ge=10, le=200, description="最大技能数"),
 ) -> RadarViewData:
     """
-    Get data for the radar chart visualization.
+    获取雷达图可视化的数据。
 
-    Returns skills positioned for the interactive radar view with
-    gap scores and temperature indicators.
+    返回为交互式雷达视图定位的技能，带有缺口评分和温度指标。
 
     Args:
-        industry_id: Center industry for the radar
-        skill_category: Optional category filter
-        min_gap_score: Minimum gap score to include
-        limit: Maximum number of skills
+        industry_id: 雷达的中心行业
+        skill_category: 可选的类别筛选
+        min_gap_score: 要包含的最小缺口评分
+        limit: 最大技能数
 
     Returns:
-        Radar view data with positioned skills
+        包含定位技能的雷达视图数据
     """
     from server.api.services.analytics_service import AnalyticsService
 
@@ -266,26 +263,26 @@ async def get_radar_data(
 @router.get(
     "/summary",
     response_model=dict,
-    summary="Get Analytics Summary",
-    description="Get high-level analytics summary and KPIs",
+    summary="获取分析摘要",
+    description="获取高层分析摘要和 KPI",
     responses={
-        200: {"description": "Summary retrieved"},
+        200: {"description": "摘要已检索"},
     },
 )
 async def get_analytics_summary(
     current_user: Optional[UserResponse] = Depends(get_optional_user),
 ) -> dict:
     """
-    Get high-level analytics summary.
+    获取高层分析摘要。
 
-    Returns KPIs and summary statistics for the dashboard.
-    Includes personalized metrics if user is authenticated.
+    返回仪表板的 KPI 和摘要统计。
+    如果用户已认证，包含个性化指标。
 
     Args:
-        current_user: Optional authenticated user
+        current_user: 可选的已认证用户
 
     Returns:
-        Analytics summary with KPIs
+        包含 KPI 的分析摘要
     """
     from server.api.services.analytics_service import AnalyticsService
 
@@ -301,25 +298,25 @@ async def get_analytics_summary(
 @router.post(
     "/batch",
     response_model=dict,
-    summary="Batch Analytics",
-    description="Run batch analytics for multiple skills/industries",
+    summary="批量分析",
+    description="对多个技能/行业运行批量分析",
     responses={
-        200: {"description": "Batch analytics completed"},
+        200: {"description": "批量分析已完成"},
     },
 )
 async def batch_analytics(
     request: AnalyticsRequest,
 ) -> dict:
     """
-    Run batch analytics for multiple entities.
+    对多个实体运行批量分析。
 
-    Efficiently calculates analytics for multiple skills and industries.
+    高效计算多个技能和行业的分析。
 
     Args:
-        request: Batch analytics request parameters
+        request: 批量分析请求参数
 
     Returns:
-        Analytics results for all requested entities
+        所有请求实体的分析结果
     """
     from server.api.services.analytics_service import AnalyticsService
 
@@ -339,29 +336,29 @@ async def batch_analytics(
 @router.get(
     "/emerging",
     response_model=List[dict],
-    summary="Get Emerging Trends",
-    description="Get emerging skills and trends across all industries",
+    summary="获取新兴趋势",
+    description="获取所有行业的新兴技能和趋势",
     responses={
-        200: {"description": "Emerging trends retrieved"},
+        200: {"description": "新兴趋势已检索"},
     },
 )
 async def get_emerging_trends(
-    days: int = Query(90, ge=30, le=365, description="Analysis period"),
-    min_growth_rate: float = Query(20.0, description="Minimum growth rate (%)"),
-    limit: int = Query(20, ge=5, le=50, description="Maximum results"),
+    days: int = Query(90, ge=30, le=365, description="分析期间"),
+    min_growth_rate: float = Query(20.0, description="最小增长率（%）"),
+    limit: int = Query(20, ge=5, le=50, description="最大结果数"),
 ) -> List[dict]:
     """
-    Get emerging skills and trends.
+    获取新兴技能和趋势。
 
-    Identifies skills with rapidly accelerating demand.
+    识别需求快速加速的技能。
 
     Args:
-        days: Period to analyze for emergence
-        min_growth_rate: Minimum growth rate to qualify
-        limit: Maximum number of results
+        days: 分析新兴的期间
+        min_growth_rate: 符合资格的最小增长率
+        limit: 最大结果数
 
     Returns:
-        List of emerging skills with growth metrics
+        包含增长指标的新兴技能列表
     """
     from server.api.services.analytics_service import AnalyticsService
 

@@ -1,7 +1,7 @@
 """
 IMDRS V2.0 Company Service
 
-This module provides company management functionality.
+本模块提供公司管理功能。
 """
 
 from typing import List, Optional, Tuple
@@ -11,7 +11,7 @@ logger = structlog.get_logger(__name__)
 
 
 class CompanyService:
-    """Service for company operations."""
+    """公司操作的服务类。"""
 
     async def list_companies(
         self,
@@ -23,19 +23,19 @@ class CompanyService:
         sort_by: str = "job_count",
         sort_order: str = "desc",
     ) -> Tuple[List[dict], int]:
-        """List companies with filtering."""
+        """列出公司，支持过滤。"""
         return [], 0
 
     async def get_company_by_id(self, company_id: int) -> Optional[dict]:
-        """Get company by ID."""
+        """根据 ID 获取公司。"""
         return None
 
     async def get_company_detail(self, company_id: int) -> Optional[dict]:
-        """Get detailed company information."""
+        """获取公司详细信息。"""
         return None
 
     async def get_company_skills(self, company_id: int, limit: int = 20) -> List[dict]:
-        """Get skills demanded by a company."""
+        """获取公司需要的技能。"""
         return []
 
     async def get_company_jobs(
@@ -45,5 +45,5 @@ class CompanyService:
         page_size: int = 10,
         skill_id: Optional[int] = None,
     ) -> Tuple[List[dict], int]:
-        """Get job postings from a company."""
+        """获取公司的职位发布。"""
         return [], 0

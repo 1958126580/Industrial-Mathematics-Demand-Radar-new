@@ -1,13 +1,13 @@
 """
-IMDRS V2.0 Search Routes
+IMDRS V2.0 搜索路由
 
-This module provides full-text search endpoints using Elasticsearch.
+本模块使用 Elasticsearch 提供全文搜索 endpoint。
 
 Endpoints:
-- GET /search: Global search across all entities
-- GET /search/skills: Search skills
-- GET /search/documents: Search documents
-- GET /search/suggestions: Get search suggestions
+- GET /search: 跨所有实体的全局搜索
+- GET /search/skills: 搜索技能
+- GET /search/documents: 搜索文档
+- GET /search/suggestions: 获取搜索建议
 """
 
 from typing import List, Optional
@@ -25,32 +25,32 @@ router = APIRouter()
 @router.get(
     "",
     response_model=dict,
-    summary="Global Search",
-    description="Search across all entity types",
+    summary="全局搜索",
+    description="跨所有实体类型搜索",
     responses={
-        200: {"description": "Search results retrieved"},
+        200: {"description": "搜索结果已检索"},
     },
 )
 async def global_search(
-    q: str = Query(..., min_length=2, max_length=200, description="Search query"),
+    q: str = Query(..., min_length=2, max_length=200, description="搜索查询"),
     types: Optional[List[str]] = Query(
         None,
-        description="Entity types to search (skills, industries, companies, documents)",
+        description="要搜索的实体类型（skills、industries、companies、documents）",
     ),
-    limit: int = Query(20, ge=1, le=100, description="Results per type"),
+    limit: int = Query(20, ge=1, le=100, description="每种类型的结果数"),
 ) -> dict:
     """
-    Search across all entity types.
+    跨所有实体类型搜索。
 
-    Returns results grouped by entity type with relevance scores.
+    返回按实体类型分组并带有相关性评分的结果。
 
     Args:
-        q: Search query string
-        types: Optional list of entity types to search
-        limit: Maximum results per type
+        q: 搜索查询字符串
+        types: 可选的要搜索的实体类型列表
+        limit: 每种类型的最大结果数
 
     Returns:
-        Search results grouped by entity type
+        按实体类型分组的搜索结果
     """
     from server.api.services.search_service import SearchService
 
@@ -70,33 +70,33 @@ async def global_search(
 @router.get(
     "/skills",
     response_model=PaginatedResponse[dict],
-    summary="Search Skills",
-    description="Full-text search in skills",
+    summary="搜索技能",
+    description="在技能中进行全文搜索",
     responses={
-        200: {"description": "Skills retrieved"},
+        200: {"description": "技能已检索"},
     },
 )
 async def search_skills(
-    q: str = Query(..., min_length=2, max_length=200, description="Search query"),
-    category: Optional[str] = Query(None, description="Filter by category"),
-    page: int = Query(1, ge=1, description="Page number"),
-    page_size: int = Query(20, ge=1, le=100, description="Items per page"),
-    highlight: bool = Query(True, description="Include highlighted snippets"),
+    q: str = Query(..., min_length=2, max_length=200, description="搜索查询"),
+    category: Optional[str] = Query(None, description="按类别筛选"),
+    page: int = Query(1, ge=1, description="页码"),
+    page_size: int = Query(20, ge=1, le=100, description="每页项数"),
+    highlight: bool = Query(True, description="包含高亮片段"),
 ) -> PaginatedResponse[dict]:
     """
-    Search skills with full-text search.
+    使用全文搜索搜索技能。
 
-    Searches in skill names, descriptions, keywords, and aliases.
+    在技能名称、描述、关键词和别名中搜索。
 
     Args:
-        q: Search query
-        category: Optional category filter
-        page: Page number
-        page_size: Items per page
-        highlight: Include highlighted matches
+        q: 搜索查询
+        category: 可选的类别筛选
+        page: 页码
+        page_size: 每页项数
+        highlight: 包含高亮匹配
 
     Returns:
-        Paginated search results
+        分页的搜索结果
     """
     from server.api.services.search_service import SearchService
 
@@ -121,39 +121,39 @@ async def search_skills(
 @router.get(
     "/documents",
     response_model=PaginatedResponse[dict],
-    summary="Search Documents",
-    description="Full-text search in documents",
+    summary="搜索文档",
+    description="在文档中进行全文搜索",
     responses={
-        200: {"description": "Documents retrieved"},
+        200: {"description": "文档已检索"},
     },
 )
 async def search_documents(
-    q: str = Query(..., min_length=2, max_length=500, description="Search query"),
-    document_type: Optional[str] = Query(None, description="Filter by document type"),
-    source: Optional[str] = Query(None, description="Filter by source"),
-    industry_id: Optional[int] = Query(None, description="Filter by industry"),
-    skill_id: Optional[int] = Query(None, description="Filter by skill"),
-    page: int = Query(1, ge=1, description="Page number"),
-    page_size: int = Query(20, ge=1, le=100, description="Items per page"),
-    highlight: bool = Query(True, description="Include highlighted snippets"),
+    q: str = Query(..., min_length=2, max_length=500, description="搜索查询"),
+    document_type: Optional[str] = Query(None, description="按文档类型筛选"),
+    source: Optional[str] = Query(None, description="按来源筛选"),
+    industry_id: Optional[int] = Query(None, description="按行业筛选"),
+    skill_id: Optional[int] = Query(None, description="按技能筛选"),
+    page: int = Query(1, ge=1, description="页码"),
+    page_size: int = Query(20, ge=1, le=100, description="每页项数"),
+    highlight: bool = Query(True, description="包含高亮片段"),
 ) -> PaginatedResponse[dict]:
     """
-    Search documents with full-text search.
+    使用全文搜索搜索文档。
 
-    Searches in titles, content, and metadata with optional filtering.
+    在标题、内容和元数据中搜索，并支持可选筛选。
 
     Args:
-        q: Search query
-        document_type: Filter by type (job_posting, paper, patent)
-        source: Filter by data source
-        industry_id: Filter by industry
-        skill_id: Filter by extracted skill
-        page: Page number
-        page_size: Items per page
-        highlight: Include highlighted matches
+        q: 搜索查询
+        document_type: 按类型筛选（job_posting、paper、patent）
+        source: 按数据源筛选
+        industry_id: 按行业筛选
+        skill_id: 按提取技能筛选
+        page: 页码
+        page_size: 每页项数
+        highlight: 包含高亮匹配
 
     Returns:
-        Paginated search results
+        分页的搜索结果
     """
     from server.api.services.search_service import SearchService
 
@@ -181,29 +181,29 @@ async def search_documents(
 @router.get(
     "/suggestions",
     response_model=List[dict],
-    summary="Get Search Suggestions",
-    description="Get autocomplete suggestions for search",
+    summary="获取搜索建议",
+    description="获取搜索的自动完成建议",
     responses={
-        200: {"description": "Suggestions retrieved"},
+        200: {"description": "建议已检索"},
     },
 )
 async def get_suggestions(
-    q: str = Query(..., min_length=1, max_length=100, description="Partial query"),
-    types: Optional[List[str]] = Query(None, description="Entity types to suggest"),
-    limit: int = Query(10, ge=1, le=20, description="Maximum suggestions"),
+    q: str = Query(..., min_length=1, max_length=100, description="部分查询"),
+    types: Optional[List[str]] = Query(None, description="要建议的实体类型"),
+    limit: int = Query(10, ge=1, le=20, description="最大建议数"),
 ) -> List[dict]:
     """
-    Get autocomplete suggestions for search.
+    获取搜索的自动完成建议。
 
-    Provides suggestions as the user types, grouped by entity type.
+    在用户输入时提供建议，按实体类型分组。
 
     Args:
-        q: Partial query string
-        types: Entity types to include
-        limit: Maximum suggestions
+        q: 部分查询字符串
+        types: 要包含的实体类型
+        limit: 最大建议数
 
     Returns:
-        List of suggestions with type and relevance
+        包含类型和相关性的建议列表
     """
     from server.api.services.search_service import SearchService
 
@@ -221,30 +221,30 @@ async def get_suggestions(
 @router.get(
     "/advanced",
     response_model=dict,
-    summary="Advanced Search",
-    description="Advanced search with complex query syntax",
+    summary="高级搜索",
+    description="使用复杂查询语法的高级搜索",
     responses={
-        200: {"description": "Search results retrieved"},
+        200: {"description": "搜索结果已检索"},
     },
 )
 async def advanced_search(
-    q: str = Query(..., description="Advanced query with operators"),
-    page: int = Query(1, ge=1, description="Page number"),
-    page_size: int = Query(20, ge=1, le=100, description="Items per page"),
+    q: str = Query(..., description="带有运算符的高级查询"),
+    page: int = Query(1, ge=1, description="页码"),
+    page_size: int = Query(20, ge=1, le=100, description="每页项数"),
 ) -> dict:
     """
-    Advanced search with complex query syntax.
+    使用复杂查询语法的高级搜索。
 
-    Supports operators like AND, OR, NOT, quotes for exact match,
-    and field-specific queries (skill:machine learning).
+    支持运算符如 AND、OR、NOT、引号进行精确匹配，
+    以及字段特定查询（skill:machine learning）。
 
     Args:
-        q: Advanced query string
-        page: Page number
-        page_size: Items per page
+        q: 高级查询字符串
+        page: 页码
+        page_size: 每页项数
 
     Returns:
-        Search results with query interpretation
+        包含查询解释的搜索结果
     """
     from server.api.services.search_service import SearchService
 

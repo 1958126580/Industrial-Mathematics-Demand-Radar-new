@@ -1,13 +1,13 @@
 """
-IMDRS V2.0 Common Schemas
+IMDRS V2.0 通用 Schemas
 
-This module defines common Pydantic models used across multiple API endpoints:
-- Pagination parameters and responses
-- Sorting parameters
-- Health check responses
-- Generic wrapper models
+本模块定义了在多个 API 端点中使用的通用 Pydantic 模型:
+- 分页参数和响应
+- 排序参数
+- 健康检查响应
+- 通用包装器模型
 
-These schemas ensure consistent behavior for common patterns throughout the API.
+这些 schemas 确保了整个 API 中通用模式的一致行为。
 """
 
 from datetime import datetime
@@ -16,125 +16,125 @@ from typing import Any, Generic, List, Optional, TypeVar
 from pydantic import BaseModel, Field, field_validator
 
 
-# Generic type variable for paginated responses
+# 用于分页响应的泛型类型变量
 T = TypeVar("T")
 
 
 class PaginationParams(BaseModel):
     """
-    Pagination query parameters.
+    分页查询参数。
 
-    Used to control pagination in list endpoints via query parameters.
+    用于通过查询参数控制列表端点中的分页。
 
     Attributes:
-        page: Current page number (1-indexed)
-        page_size: Number of items per page
-        offset: Calculated offset for database queries (read-only)
+        page: 当前页码(从1开始)
+        page_size: 每页项目数
+        offset: 为数据库查询计算的偏移量(只读)
     """
 
     page: int = Field(
         default=1,
         ge=1,
-        description="Page number (1-indexed)",
+        description="页码(从1开始)",
         examples=[1],
     )
     page_size: int = Field(
         default=20,
         ge=1,
         le=100,
-        description="Number of items per page (max 100)",
+        description="每页项目数(最多100个)",
         examples=[20],
     )
 
     @property
     def offset(self) -> int:
-        """Calculate the offset for database queries."""
+        """计算数据库查询的偏移量。"""
         return (self.page - 1) * self.page_size
 
     @property
     def limit(self) -> int:
-        """Alias for page_size for database queries."""
+        """数据库查询中 page_size 的别名。"""
         return self.page_size
 
 
 class SortParams(BaseModel):
     """
-    Sorting query parameters.
+    排序查询参数。
 
-    Used to control sorting in list endpoints via query parameters.
+    用于通过查询参数控制列表端点中的排序。
 
     Attributes:
-        sort_by: Field name to sort by
-        sort_order: Sort direction (asc or desc)
+        sort_by: 要排序的字段名
+        sort_order: 排序方向(asc 或 desc)
     """
 
     sort_by: Optional[str] = Field(
         default=None,
-        description="Field to sort by",
+        description="要排序的字段",
         examples=["created_at", "name"],
     )
     sort_order: str = Field(
         default="desc",
         pattern="^(asc|desc)$",
-        description="Sort order (asc or desc)",
+        description="排序顺序(asc 或 desc)",
         examples=["desc"],
     )
 
     @field_validator("sort_order")
     @classmethod
     def validate_sort_order(cls, v: str) -> str:
-        """Ensure sort order is lowercase."""
+        """确保排序顺序为小写。"""
         return v.lower()
 
 
 class PaginatedResponse(BaseModel, Generic[T]):
     """
-    Generic paginated response wrapper.
+    通用分页响应包装器。
 
-    Wraps a list of items with pagination metadata for list endpoints.
+    使用分页元数据包装项目列表,用于列表端点。
 
     Type Parameters:
-        T: The type of items in the response
+        T: 响应中项目的类型
 
     Attributes:
-        items: List of response items
-        total: Total number of items (across all pages)
-        page: Current page number
-        page_size: Number of items per page
-        total_pages: Total number of pages
-        has_next: Whether there are more pages after this one
-        has_prev: Whether there are pages before this one
+        items: 响应项目列表
+        total: 项目总数(跨所有页面)
+        page: 当前页码
+        page_size: 每页项目数
+        total_pages: 总页数
+        has_next: 是否还有更多页面
+        has_prev: 是否有之前的页面
     """
 
     items: List[T] = Field(
-        description="List of items for the current page",
+        description="当前页面的项目列表",
     )
     total: int = Field(
         ge=0,
-        description="Total number of items across all pages",
+        description="所有页面的项目总数",
         examples=[100],
     )
     page: int = Field(
         ge=1,
-        description="Current page number",
+        description="当前页码",
         examples=[1],
     )
     page_size: int = Field(
         ge=1,
-        description="Number of items per page",
+        description="每页项目数",
         examples=[20],
     )
     total_pages: int = Field(
         ge=0,
-        description="Total number of pages",
+        description="总页数",
         examples=[5],
     )
     has_next: bool = Field(
-        description="Whether there are more pages",
+        description="是否有更多页面",
         examples=[True],
     )
     has_prev: bool = Field(
-        description="Whether there are previous pages",
+        description="是否有之前的页面",
         examples=[False],
     )
 
@@ -147,18 +147,18 @@ class PaginatedResponse(BaseModel, Generic[T]):
         page_size: int,
     ) -> "PaginatedResponse[T]":
         """
-        Factory method to create a paginated response.
+        创建分页响应的工厂方法。
 
-        Automatically calculates pagination metadata from the provided values.
+        从提供的值自动计算分页元数据。
 
         Args:
-            items: List of items for the current page
-            total: Total number of items
-            page: Current page number
-            page_size: Items per page
+            items: 当前页面的项目列表
+            total: 项目总数
+            page: 当前页码
+            page_size: 每页项目数
 
         Returns:
-            PaginatedResponse with calculated metadata
+            带有计算元数据的 PaginatedResponse
         """
         total_pages = (total + page_size - 1) // page_size if total > 0 else 0
 
@@ -188,30 +188,30 @@ class PaginatedResponse(BaseModel, Generic[T]):
 
 class HealthResponse(BaseModel):
     """
-    Health check endpoint response.
+    健康检查端点响应。
 
-    Provides information about the service health and its dependencies.
+    提供有关服务健康状况及其依赖项的信息。
 
     Attributes:
-        status: Overall health status
-        timestamp: Time of the health check
-        version: Application version
-        services: Health status of individual services
+        status: 总体健康状态
+        timestamp: 健康检查的时间
+        version: 应用程序版本
+        services: 各个服务的健康状态
     """
 
     status: str = Field(
-        description="Overall health status",
+        description="总体健康状态",
         examples=["healthy", "degraded", "unhealthy"],
     )
     timestamp: datetime = Field(
-        description="Time of the health check",
+        description="健康检查的时间",
     )
     version: str = Field(
-        description="Application version",
+        description="应用程序版本",
         examples=["2.0.0"],
     )
     services: dict[str, dict[str, Any]] = Field(
-        description="Health status of individual services",
+        description="各个服务的健康状态",
         examples=[
             {
                 "database": {"status": "healthy", "latency_ms": 5},
@@ -238,22 +238,22 @@ class HealthResponse(BaseModel):
 
 class MessageResponse(BaseModel):
     """
-    Simple message response for operations that don't return data.
+    不返回数据的操作的简单消息响应。
 
-    Used for delete operations, status updates, etc.
+    用于删除操作、状态更新等。
 
     Attributes:
-        message: Human-readable status message
-        success: Whether the operation was successful
+        message: 人类可读的状态消息
+        success: 操作是否成功
     """
 
     message: str = Field(
-        description="Status message",
+        description="状态消息",
         examples=["Resource deleted successfully"],
     )
     success: bool = Field(
         default=True,
-        description="Whether the operation was successful",
+        description="操作是否成功",
     )
 
     class Config:
@@ -267,32 +267,32 @@ class MessageResponse(BaseModel):
 
 class BulkOperationResponse(BaseModel):
     """
-    Response for bulk operations (create, update, delete many).
+    批量操作(批量创建、更新、删除)的响应。
 
-    Provides summary of successful and failed operations.
+    提供成功和失败操作的摘要。
 
     Attributes:
-        total_requested: Total number of items requested
-        successful: Number of successful operations
-        failed: Number of failed operations
-        errors: List of error details for failed items
+        total_requested: 请求的项目总数
+        successful: 成功操作的数量
+        failed: 失败操作的数量
+        errors: 失败项目的错误详情列表
     """
 
     total_requested: int = Field(
-        description="Total number of items in the request",
+        description="请求中的项目总数",
         examples=[10],
     )
     successful: int = Field(
-        description="Number of successful operations",
+        description="成功操作的数量",
         examples=[8],
     )
     failed: int = Field(
-        description="Number of failed operations",
+        description="失败操作的数量",
         examples=[2],
     )
     errors: Optional[List[dict[str, Any]]] = Field(
         default=None,
-        description="Error details for failed items",
+        description="失败项目的错误详情",
         examples=[[{"index": 3, "error": "Duplicate entry"}]],
     )
 
@@ -312,28 +312,28 @@ class BulkOperationResponse(BaseModel):
 
 class DateRangeFilter(BaseModel):
     """
-    Date range filter for temporal queries.
+    时间查询的日期范围过滤器。
 
-    Used to filter results within a specific time period.
+    用于在特定时间段内过滤结果。
 
     Attributes:
-        start_date: Start of the date range (inclusive)
-        end_date: End of the date range (inclusive)
+        start_date: 日期范围的开始(包含)
+        end_date: 日期范围的结束(包含)
     """
 
     start_date: Optional[datetime] = Field(
         default=None,
-        description="Start date for filtering (inclusive)",
+        description="用于过滤的开始日期(包含)",
     )
     end_date: Optional[datetime] = Field(
         default=None,
-        description="End date for filtering (inclusive)",
+        description="用于过滤的结束日期(包含)",
     )
 
     @field_validator("end_date")
     @classmethod
     def validate_date_range(cls, v: Optional[datetime], info) -> Optional[datetime]:
-        """Ensure end_date is after start_date."""
+        """确保 end_date 在 start_date 之后。"""
         if v is not None and info.data.get("start_date") is not None:
             if v < info.data["start_date"]:
                 raise ValueError("end_date must be after start_date")
@@ -342,51 +342,51 @@ class DateRangeFilter(BaseModel):
 
 class SearchQuery(BaseModel):
     """
-    Full-text search query parameters.
+    全文搜索查询参数。
 
-    Used for search endpoints with advanced filtering options.
+    用于具有高级过滤选项的搜索端点。
 
     Attributes:
-        query: The search query string
-        fields: Specific fields to search in
-        fuzzy: Enable fuzzy matching for typo tolerance
-        highlight: Include highlighted snippets in results
+        query: 搜索查询字符串
+        fields: 要搜索的特定字段
+        fuzzy: 启用模糊匹配以容忍拼写错误
+        highlight: 在结果中包含高亮片段
     """
 
     query: str = Field(
         min_length=1,
         max_length=500,
-        description="Search query string",
+        description="搜索查询字符串",
         examples=["machine learning optimization"],
     )
     fields: Optional[List[str]] = Field(
         default=None,
-        description="Specific fields to search in",
+        description="要搜索的特定字段",
         examples=[["title", "description"]],
     )
     fuzzy: bool = Field(
         default=True,
-        description="Enable fuzzy matching for typo tolerance",
+        description="启用模糊匹配以容忍拼写错误",
     )
     highlight: bool = Field(
         default=True,
-        description="Include highlighted snippets in results",
+        description="在结果中包含高亮片段",
     )
 
 
 class IDList(BaseModel):
     """
-    List of IDs for bulk operations.
+    用于批量操作的 ID 列表。
 
-    Used for batch delete, batch update, etc.
+    用于批量删除、批量更新等。
 
     Attributes:
-        ids: List of resource IDs
+        ids: 资源 ID 列表
     """
 
     ids: List[int] = Field(
         min_length=1,
         max_length=100,
-        description="List of resource IDs (max 100)",
+        description="资源 ID 列表(最多100个)",
         examples=[[1, 2, 3, 4, 5]],
     )

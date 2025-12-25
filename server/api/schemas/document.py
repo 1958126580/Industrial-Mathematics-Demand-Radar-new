@@ -1,14 +1,13 @@
 """
-IMDRS V2.0 Document Schemas
+IMDRS V2.0 文档 Schemas
 
-This module defines Pydantic models for document entities:
-- Job postings
-- Research papers
-- Patents
-- News articles
+本模块定义了文档实体的 Pydantic 模型:
+- 职位发布
+- 研究论文
+- 专利
+- 新闻文章
 
-Documents are the raw data sources from which skills, industries,
-and trends are extracted and analyzed.
+文档是原始数据源,从中提取和分析技能、行业和趋势。
 """
 
 from datetime import datetime
@@ -20,7 +19,7 @@ from pydantic import BaseModel, Field, HttpUrl
 
 class DocumentType(str, Enum):
     """
-    Types of documents in the system.
+    系统中的文档类型。
     """
 
     JOB_POSTING = "job_posting"
@@ -33,7 +32,7 @@ class DocumentType(str, Enum):
 
 class DocumentSource(str, Enum):
     """
-    Data sources for documents.
+    文档的数据来源。
     """
 
     LINKEDIN = "linkedin"
@@ -50,158 +49,158 @@ class DocumentSource(str, Enum):
 
 class DocumentStatus(str, Enum):
     """
-    Processing status of documents.
+    文档的处理状态。
     """
 
-    RAW = "raw"  # Just ingested, not processed
-    PROCESSING = "processing"  # Currently being analyzed
-    PROCESSED = "processed"  # Analysis complete
-    FAILED = "failed"  # Processing failed
-    ARCHIVED = "archived"  # Old, no longer active
+    RAW = "raw"  # 刚摄入,未处理
+    PROCESSING = "processing"  # 正在分析中
+    PROCESSED = "processed"  # 分析完成
+    FAILED = "failed"  # 处理失败
+    ARCHIVED = "archived"  # 旧的,不再活跃
 
 
 class ExtractedSkill(BaseModel):
     """
-    A skill extracted from a document.
+    从文档中提取的技能。
 
-    Represents the result of NLP skill extraction.
+    表示 NLP 技能提取的结果。
     """
 
     skill_id: Optional[int] = Field(
         default=None,
-        description="ID of matched skill entity (if matched)",
+        description="匹配的技能实体 ID(如果匹配)",
     )
     skill_name: str = Field(
-        description="Extracted skill name/phrase",
+        description="提取的技能名称/短语",
         examples=["machine learning"],
     )
     confidence: float = Field(
         ge=0,
         le=1,
-        description="Extraction confidence score",
+        description="提取的置信度分数",
         examples=[0.95],
     )
     context: Optional[str] = Field(
         default=None,
         max_length=500,
-        description="Surrounding text context",
+        description="周围的文本上下文",
     )
     start_position: Optional[int] = Field(
         default=None,
-        description="Start position in text",
+        description="文本中的起始位置",
     )
     end_position: Optional[int] = Field(
         default=None,
-        description="End position in text",
+        description="文本中的结束位置",
     )
 
 
 class DocumentBase(BaseModel):
     """
-    Base document schema with common fields.
+    具有公共字段的基础文档 schema。
     """
 
     title: str = Field(
         min_length=1,
         max_length=500,
-        description="Document title",
+        description="文档标题",
         examples=["Senior Data Scientist - Machine Learning"],
     )
     document_type: DocumentType = Field(
-        description="Type of document",
+        description="文档类型",
         examples=[DocumentType.JOB_POSTING],
     )
     source: DocumentSource = Field(
-        description="Source of the document",
+        description="文档来源",
         examples=[DocumentSource.LINKEDIN],
     )
     content: str = Field(
         min_length=1,
         max_length=100000,
-        description="Full document content/text",
+        description="完整的文档内容/文本",
     )
     url: Optional[HttpUrl] = Field(
         default=None,
-        description="Source URL of the document",
+        description="文档的源 URL",
     )
     external_id: Optional[str] = Field(
         default=None,
         max_length=200,
-        description="External ID from source system",
+        description="来自源系统的外部 ID",
     )
 
 
 class DocumentCreate(DocumentBase):
     """
-    Document creation schema.
+    文档创建 schema。
 
-    Used when ingesting new documents into the system.
+    用于将新文档摄入系统。
     """
 
-    # Job posting specific fields
+    # 职位发布特定字段
     company_name: Optional[str] = Field(
         default=None,
         max_length=200,
-        description="Company name (for job postings)",
+        description="公司名称(用于职位发布)",
     )
     location: Optional[str] = Field(
         default=None,
         max_length=200,
-        description="Location (for job postings)",
+        description="位置(用于职位发布)",
     )
     salary_range: Optional[str] = Field(
         default=None,
         max_length=100,
-        description="Salary range (for job postings)",
+        description="薪资范围(用于职位发布)",
     )
 
-    # Research paper specific fields
+    # 研究论文特定字段
     authors: Optional[List[str]] = Field(
         default=None,
         max_length=50,
-        description="Authors (for papers)",
+        description="作者(用于论文)",
     )
     abstract: Optional[str] = Field(
         default=None,
         max_length=5000,
-        description="Abstract (for papers)",
+        description="摘要(用于论文)",
     )
     doi: Optional[str] = Field(
         default=None,
         max_length=100,
-        description="DOI (for papers)",
+        description="DOI(用于论文)",
     )
     publication_venue: Optional[str] = Field(
         default=None,
         max_length=300,
-        description="Journal/conference name",
+        description="期刊/会议名称",
     )
 
-    # Patent specific fields
+    # 专利特定字段
     patent_number: Optional[str] = Field(
         default=None,
         max_length=50,
-        description="Patent number",
+        description="专利号",
     )
     inventors: Optional[List[str]] = Field(
         default=None,
         max_length=50,
-        description="Patent inventors",
+        description="专利发明人",
     )
     assignee: Optional[str] = Field(
         default=None,
         max_length=200,
-        description="Patent assignee/owner",
+        description="专利受让人/所有者",
     )
 
-    # Common metadata
+    # 通用元数据
     published_date: Optional[datetime] = Field(
         default=None,
-        description="Publication/posting date",
+        description="发布/发表日期",
     )
     metadata: Optional[Dict[str, Any]] = Field(
         default=None,
-        description="Additional source-specific metadata",
+        description="额外的源特定元数据",
     )
 
     class Config:
@@ -220,75 +219,75 @@ class DocumentCreate(DocumentBase):
 
 class DocumentResponse(BaseModel):
     """
-    Document response schema.
+    文档响应 schema。
 
-    Returned when fetching document information.
+    获取文档信息时返回。
     """
 
     id: int = Field(
-        description="Unique document identifier",
+        description="唯一文档标识符",
         examples=[1],
     )
     title: str = Field(
-        description="Document title",
+        description="文档标题",
     )
     document_type: DocumentType = Field(
-        description="Type of document",
+        description="文档类型",
     )
     source: DocumentSource = Field(
-        description="Document source",
+        description="文档来源",
     )
     status: DocumentStatus = Field(
-        description="Processing status",
+        description="处理状态",
     )
     url: Optional[HttpUrl] = Field(
         default=None,
-        description="Source URL",
+        description="源 URL",
     )
     external_id: Optional[str] = Field(
         default=None,
-        description="External ID",
+        description="外部 ID",
     )
 
-    # Extracted information
+    # 提取的信息
     extracted_skills: Optional[List[ExtractedSkill]] = Field(
         default=None,
-        description="Skills extracted from document",
+        description="从文档中提取的技能",
     )
     industry_ids: Optional[List[int]] = Field(
         default=None,
-        description="Classified industry IDs",
+        description="分类的行业 ID",
     )
     company_id: Optional[int] = Field(
         default=None,
-        description="Associated company ID",
+        description="关联的公司 ID",
     )
 
-    # Type-specific fields (summarized)
+    # 类型特定字段(摘要)
     company_name: Optional[str] = Field(
         default=None,
-        description="Company name (job postings)",
+        description="公司名称(职位发布)",
     )
     location: Optional[str] = Field(
         default=None,
-        description="Location",
+        description="位置",
     )
     authors: Optional[List[str]] = Field(
         default=None,
-        description="Authors (papers)",
+        description="作者(论文)",
     )
 
-    # Timestamps
+    # 时间戳
     published_date: Optional[datetime] = Field(
         default=None,
-        description="Publication date",
+        description="发布日期",
     )
     ingested_at: datetime = Field(
-        description="When document was ingested",
+        description="文档摄入时间",
     )
     processed_at: Optional[datetime] = Field(
         default=None,
-        description="When processing completed",
+        description="处理完成时间",
     )
 
     class Config:
@@ -311,33 +310,33 @@ class DocumentResponse(BaseModel):
 
 class DocumentDetailResponse(DocumentResponse):
     """
-    Detailed document response with full content.
+    带完整内容的详细文档响应。
 
-    Extended schema for document detail views.
+    用于文档详情视图的扩展 schema。
     """
 
     content: str = Field(
-        description="Full document content",
+        description="完整的文档内容",
     )
     abstract: Optional[str] = Field(
         default=None,
-        description="Abstract (papers)",
+        description="摘要(论文)",
     )
     salary_range: Optional[str] = Field(
         default=None,
-        description="Salary range (jobs)",
+        description="薪资范围(职位)",
     )
     doi: Optional[str] = Field(
         default=None,
-        description="DOI (papers)",
+        description="DOI(论文)",
     )
     patent_number: Optional[str] = Field(
         default=None,
-        description="Patent number",
+        description="专利号",
     )
     metadata: Optional[Dict[str, Any]] = Field(
         default=None,
-        description="Full metadata",
+        description="完整的元数据",
     )
 
     class Config:
@@ -346,57 +345,57 @@ class DocumentDetailResponse(DocumentResponse):
 
 class DocumentFilter(BaseModel):
     """
-    Document filtering parameters.
+    文档过滤参数。
     """
 
     document_type: Optional[DocumentType] = Field(
         default=None,
-        description="Filter by document type",
+        description="按文档类型过滤",
     )
     source: Optional[DocumentSource] = Field(
         default=None,
-        description="Filter by source",
+        description="按来源过滤",
     )
     status: Optional[DocumentStatus] = Field(
         default=None,
-        description="Filter by processing status",
+        description="按处理状态过滤",
     )
     industry_id: Optional[int] = Field(
         default=None,
-        description="Filter by industry",
+        description="按行业过滤",
     )
     skill_id: Optional[int] = Field(
         default=None,
-        description="Filter by skill",
+        description="按技能过滤",
     )
     company_id: Optional[int] = Field(
         default=None,
-        description="Filter by company",
+        description="按公司过滤",
     )
     start_date: Optional[datetime] = Field(
         default=None,
-        description="Filter by publication date (from)",
+        description="按发布日期过滤(从)",
     )
     end_date: Optional[datetime] = Field(
         default=None,
-        description="Filter by publication date (to)",
+        description="按发布日期过滤(到)",
     )
     search_query: Optional[str] = Field(
         default=None,
         max_length=500,
-        description="Full-text search query",
+        description="全文搜索查询",
     )
 
 
 class DocumentBulkCreate(BaseModel):
     """
-    Schema for bulk document creation.
+    批量文档创建的 schema。
     """
 
     documents: List[DocumentCreate] = Field(
         min_length=1,
         max_length=100,
-        description="List of documents to create (max 100)",
+        description="要创建的文档列表(最多100个)",
     )
 
     class Config:
@@ -416,28 +415,28 @@ class DocumentBulkCreate(BaseModel):
 
 class DocumentProcessingResult(BaseModel):
     """
-    Result of document processing.
+    文档处理的结果。
     """
 
     document_id: int = Field(
-        description="Processed document ID",
+        description="已处理的文档 ID",
     )
     success: bool = Field(
-        description="Whether processing succeeded",
+        description="处理是否成功",
     )
     skills_extracted: int = Field(
         ge=0,
-        description="Number of skills extracted",
+        description="提取的技能数量",
     )
     industries_classified: int = Field(
         ge=0,
-        description="Number of industries classified",
+        description="分类的行业数量",
     )
     processing_time_ms: float = Field(
         ge=0,
-        description="Processing time in milliseconds",
+        description="处理时间(毫秒)",
     )
     error: Optional[str] = Field(
         default=None,
-        description="Error message if failed",
+        description="如果失败则显示错误消息",
     )

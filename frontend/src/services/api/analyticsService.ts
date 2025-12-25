@@ -1,22 +1,22 @@
 /**
- * IMDRS V2.0 Analytics Service
+ * IMDRS V2.0 分析服务
  *
- * Handles all analytics-related API calls:
- * - Gap score calculations
- * - Forecasting
- * - Radar chart data
- * - Trend analysis
+ * 处理所有与分析相关的 API 调用:
+ * - 缺口分数计算
+ * - 预测
+ * - 雷达图数据
+ * - 趋势分析
  */
 
 import apiClient from './client';
 import type { GapScore, Forecast, RadarData, TrendData } from '@/types';
 
 /**
- * Analytics service for gap scores, forecasts, and trends.
+ * 分析服务，用于缺口分数、预测和趋势。
  */
 export const analyticsService = {
   /**
-   * Get gap scores for skills in an industry.
+   * 获取行业中技能的缺口分数。
    */
   async getGapScores(params: {
     industryId?: number;
@@ -36,7 +36,7 @@ export const analyticsService = {
   },
 
   /**
-   * Get detailed gap score for skill-industry pair.
+   * 获取技能-行业对的详细缺口分数。
    */
   async getGapScoreDetail(params: {
     skillId: number;
@@ -49,7 +49,7 @@ export const analyticsService = {
   },
 
   /**
-   * Get skill demand forecast.
+   * 获取技能需求预测。
    */
   async getForecast(params: {
     skillId: number;
@@ -71,7 +71,7 @@ export const analyticsService = {
   },
 
   /**
-   * Get radar chart data.
+   * 获取雷达图数据。
    */
   async getRadarData(params: {
     industryId?: number;
@@ -91,7 +91,7 @@ export const analyticsService = {
   },
 
   /**
-   * Get trend data for skills.
+   * 获取技能的趋势数据。
    */
   async getTrends(params: {
     skillIds: number[];
@@ -109,7 +109,7 @@ export const analyticsService = {
   },
 
   /**
-   * Get comparison data for multiple entities.
+   * 获取多个实体的比较数据。
    */
   async getComparisonData(params: {
     type: 'skills' | 'industries';
@@ -120,7 +120,7 @@ export const analyticsService = {
   },
 
   /**
-   * Get global radar view data.
+   * 获取全局雷达视图数据。
    */
   async getGlobalRadarView(params?: {
     industryId?: number;
@@ -139,7 +139,7 @@ export const analyticsService = {
   },
 
   /**
-   * Get dashboard statistics.
+   * 获取仪表板统计数据。
    */
   async getDashboardStats(): Promise<{
     totalSkills: number;

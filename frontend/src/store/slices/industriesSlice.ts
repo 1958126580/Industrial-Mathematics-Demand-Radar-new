@@ -1,17 +1,17 @@
 /**
- * IMDRS V2.0 Industries Redux Slice
+ * IMDRS V2.0 行业 Redux Slice
  *
- * Manages industry data state including:
- * - Industry list and details
- * - Industry sectors
- * - Industry-skill relationships
+ * 管理行业数据状态，包括：
+ * - 行业列表和详情
+ * - 行业部门
+ * - 行业-技能关系
  */
 
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { industriesService } from '@/services/api/industriesService';
 import type { Industry, IndustryWithStats, IndustryFilters } from '@/types';
 
-// Industries state interface
+// Industries state 接口
 interface IndustriesState {
   items: Industry[];
   selectedIndustry: IndustryWithStats | null;
@@ -27,7 +27,7 @@ interface IndustriesState {
   error: string | null;
 }
 
-// Initial state
+// 初始状态
 const initialState: IndustriesState = {
   items: [],
   selectedIndustry: null,
@@ -43,10 +43,10 @@ const initialState: IndustriesState = {
   error: null,
 };
 
-// Async thunks
+// Async thunk
 
 /**
- * Fetch paginated industries list.
+ * 获取分页的行业列表。
  */
 export const fetchIndustries = createAsyncThunk(
   'industries/fetchIndustries',
@@ -66,7 +66,7 @@ export const fetchIndustries = createAsyncThunk(
 );
 
 /**
- * Fetch single industry by ID with statistics.
+ * 根据 ID 获取单个行业及其统计数据。
  */
 export const fetchIndustryById = createAsyncThunk(
   'industries/fetchIndustryById',
@@ -83,7 +83,7 @@ export const fetchIndustryById = createAsyncThunk(
 );
 
 /**
- * Fetch top industries by demand.
+ * 根据需求获取热门行业。
  */
 export const fetchTopIndustries = createAsyncThunk(
   'industries/fetchTopIndustries',
@@ -100,7 +100,7 @@ export const fetchTopIndustries = createAsyncThunk(
 );
 
 /**
- * Fetch industries for a specific skill.
+ * 获取某个特定技能的相关行业。
  */
 export const fetchIndustriesForSkill = createAsyncThunk(
   'industries/fetchIndustriesForSkill',
@@ -121,28 +121,28 @@ const industriesSlice = createSlice({
   name: 'industries',
   initialState,
   reducers: {
-    // Set filters
+    // 设置筛选器
     setFilters: (state, action: PayloadAction<IndustryFilters>) => {
       state.filters = action.payload;
     },
-    // Clear filters
+    // 清除筛选器
     clearFilters: (state) => {
       state.filters = {};
     },
-    // Set selected industry
+    // 设置选中的行业
     setSelectedIndustry: (
       state,
       action: PayloadAction<IndustryWithStats | null>
     ) => {
       state.selectedIndustry = action.payload;
     },
-    // Clear error
+    // 清除错误
     clearError: (state) => {
       state.error = null;
     },
   },
   extraReducers: (builder) => {
-    // Fetch industries
+    // 获取行业列表
     builder
       .addCase(fetchIndustries.pending, (state) => {
         state.isLoading = true;
@@ -163,7 +163,7 @@ const industriesSlice = createSlice({
         state.error = action.payload as string;
       });
 
-    // Fetch industry by ID
+    // 根据 ID 获取行业
     builder
       .addCase(fetchIndustryById.pending, (state) => {
         state.isLoading = true;
@@ -178,7 +178,7 @@ const industriesSlice = createSlice({
         state.error = action.payload as string;
       });
 
-    // Fetch top industries
+    // 获取热门行业
     builder
       .addCase(fetchTopIndustries.pending, (state) => {
         state.isLoading = true;
@@ -192,7 +192,7 @@ const industriesSlice = createSlice({
         state.error = action.payload as string;
       });
 
-    // Fetch industries for skill
+    // 获取技能的相关行业
     builder
       .addCase(fetchIndustriesForSkill.pending, (state) => {
         state.isLoading = true;

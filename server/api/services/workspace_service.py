@@ -1,7 +1,7 @@
 """
 IMDRS V2.0 Workspace Service
 
-This module provides collaborative workspace functionality.
+本模块提供协作工作空间功能。
 """
 
 from typing import List, Optional
@@ -11,10 +11,10 @@ logger = structlog.get_logger(__name__)
 
 
 class WorkspaceService:
-    """Service for workspace operations."""
+    """工作空间操作的服务类。"""
 
     async def get_user_workspaces(self, user_id: int) -> List[dict]:
-        """Get workspaces a user belongs to."""
+        """获取用户所属的工作空间。"""
         return []
 
     async def create_workspace(
@@ -23,11 +23,11 @@ class WorkspaceService:
         description: Optional[str],
         owner_id: int,
     ) -> dict:
-        """Create a new workspace."""
+        """创建新工作空间。"""
         return {"id": 1, "name": name, "description": description, "owner_id": owner_id}
 
     async def get_workspace(self, workspace_id: int) -> Optional[dict]:
-        """Get workspace details."""
+        """获取工作空间详情。"""
         return None
 
     async def update_workspace(
@@ -36,23 +36,23 @@ class WorkspaceService:
         name: Optional[str] = None,
         description: Optional[str] = None,
     ) -> Optional[dict]:
-        """Update workspace."""
+        """更新工作空间。"""
         return None
 
     async def delete_workspace(self, workspace_id: int) -> bool:
-        """Delete workspace."""
+        """删除工作空间。"""
         return True
 
     async def is_member(self, workspace_id: int, user_id: int) -> bool:
-        """Check if user is a workspace member."""
+        """检查用户是否为工作空间成员。"""
         return False
 
     async def is_owner(self, workspace_id: int, user_id: int) -> bool:
-        """Check if user is the workspace owner."""
+        """检查用户是否为工作空间所有者。"""
         return False
 
     async def can_manage_members(self, workspace_id: int, user_id: int) -> bool:
-        """Check if user can manage members."""
+        """检查用户是否可以管理成员。"""
         return False
 
     async def add_member(
@@ -61,15 +61,15 @@ class WorkspaceService:
         user_email: str,
         role: str = "member",
     ) -> dict:
-        """Add a member to workspace."""
+        """向工作空间添加成员。"""
         return {"members": []}
 
     async def remove_member(self, workspace_id: int, user_id: int) -> bool:
-        """Remove a member from workspace."""
+        """从工作空间移除成员。"""
         return True
 
     async def get_workspace_reports(self, workspace_id: int) -> List[dict]:
-        """Get workspace reports."""
+        """获取工作空间报告。"""
         return []
 
     async def create_report(
@@ -80,5 +80,5 @@ class WorkspaceService:
         configuration: dict,
         created_by: int,
     ) -> dict:
-        """Create a workspace report."""
+        """创建工作空间报告。"""
         return {"id": 1, "name": name, "type": report_type}

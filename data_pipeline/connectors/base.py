@@ -1,8 +1,8 @@
 """
-IMDRS V2.0 Base Connector
+IMDRS V2.0 基础连接器
 
-This module provides the abstract base class for all data source connectors.
-All connectors inherit from this class and implement the required methods.
+该模块为所有数据源连接器提供抽象基类。
+所有连接器都继承自该类并实现必需的方法。
 """
 
 from abc import ABC, abstractmethod
@@ -21,10 +21,10 @@ logger = structlog.get_logger(__name__)
 
 class RawDocument:
     """
-    Unified document schema for ingested data.
+    摄取数据的统一文档架构。
 
-    All connectors normalize their output to this format before
-    passing to the processing pipeline.
+    所有连接器在传递给处理管道之前，
+    都将其输出标准化为此格式。
     """
 
     def __init__(
@@ -39,17 +39,17 @@ class RawDocument:
         metadata: Optional[Dict[str, Any]] = None,
     ):
         """
-        Initialize a raw document.
+        初始化原始文档。
 
         Args:
-            source: Data source identifier (e.g., "linkedin", "arxiv")
-            source_id: Unique ID from the source system
-            document_type: Type of document (job_posting, paper, patent, news)
-            title: Document title
-            content: Full document content/text
-            url: Source URL
-            published_date: Publication/posting date
-            metadata: Additional source-specific metadata
+            source: 数据源标识符（例如："linkedin"、"arxiv"）
+            source_id: 源系统的唯一 ID
+            document_type: 文档类型（job_posting、paper、patent、news）
+            title: 文档标题
+            content: 完整文档内容/文本
+            url: 源 URL
+            published_date: 发布/发帖日期
+            metadata: 额外的源特定元数据
         """
         self.source = source
         self.source_id = source_id
@@ -62,7 +62,7 @@ class RawDocument:
         self.ingested_at = datetime.utcnow()
 
     def to_dict(self) -> Dict[str, Any]:
-        """Convert to dictionary for storage."""
+        """转换为字典以便存储。"""
         return {
             "source": self.source,
             "source_id": self.source_id,
@@ -78,18 +78,18 @@ class RawDocument:
 
 class BaseConnector(ABC):
     """
-    Abstract base class for all data source connectors.
+    所有数据源连接器的抽象基类。
 
-    Provides common functionality for:
-    - Rate limiting
-    - Retry logic
-    - Robots.txt compliance
-    - Error handling
-    - Logging
+    提供以下通用功能：
+    - 速率限制
+    - 重试逻辑
+    - robots.txt 合规性
+    - 错误处理
+    - 日志记录
 
-    Subclasses must implement:
-    - fetch(): Main data fetching method
-    - normalize(): Convert source data to RawDocument
+    子类必须实现：
+    - fetch(): 主要数据获取方法
+    - normalize(): 将源数据转换为 RawDocument
     """
 
     def __init__(
@@ -99,12 +99,12 @@ class BaseConnector(ABC):
         respect_robots: bool = None,
     ):
         """
-        Initialize the connector.
+        初始化连接器。
 
         Args:
-            rate_limit: Seconds between requests (default from settings)
-            max_concurrent: Maximum concurrent requests
-            respect_robots: Whether to respect robots.txt
+            rate_limit: 请求之间的秒数（默认来自设置）
+            max_concurrent: 最大并发请求数
+            respect_robots: 是否遵守 robots.txt
         """
         self.rate_limit = rate_limit or settings.SCRAPER_RATE_LIMIT
         self.max_concurrent = max_concurrent or settings.SCRAPER_MAX_CONCURRENT
@@ -116,7 +116,7 @@ class BaseConnector(ABC):
         self._robots_cache: Dict[str, Any] = {}
 
     async def _get_session(self) -> aiohttp.ClientSession:
-        """Get or create HTTP session."""
+        """获取或创建 HTTP 会话。"""
         if self._session is None or self._session.closed:
             timeout = aiohttp.ClientTimeout(total=settings.SCRAPER_TIMEOUT)
             self._session = aiohttp.ClientSession(
@@ -126,12 +126,12 @@ class BaseConnector(ABC):
         return self._session
 
     async def close(self) -> None:
-        """Close the HTTP session."""
+        """关闭 HTTP 会话。"""
         if self._session and not self._session.closed:
             await self._session.close()
 
     async def _rate_limit_wait(self) -> None:
-        """Wait to respect rate limit."""
+        """等待以遵守速率限制。"""
         import time
 
         elapsed = time.time() - self._last_request_time
@@ -150,18 +150,18 @@ class BaseConnector(ABC):
         **kwargs,
     ) -> aiohttp.ClientResponse:
         """
-        Make an HTTP request with rate limiting and retries.
+        使用速率限制和重试机制发出 HTTP 请求。
 
         Args:
-            url: Request URL
-            method: HTTP method
-            **kwargs: Additional request arguments
+            url: 请求 URL
+            method: HTTP 方法
+            **kwargs: 额外的请求参数
 
         Returns:
-            Response object
+            响应对象
 
         Raises:
-            aiohttp.ClientError: On request failure after retries
+            aiohttp.ClientError: 重试后请求失败
         """
         async with self._semaphore:
             await self._rate_limit_wait()
@@ -175,7 +175,7 @@ class BaseConnector(ABC):
                 return response
 
     async def _fetch_text(self, url: str, **kwargs) -> str:
-        """Fetch URL and return text content."""
+        """获取 URL 并返回文本内容。"""
         async with self._semaphore:
             await self._rate_limit_wait()
 
@@ -186,7 +186,7 @@ class BaseConnector(ABC):
                 return await response.text()
 
     async def _fetch_json(self, url: str, **kwargs) -> Any:
-        """Fetch URL and return JSON content."""
+        """获取 URL 并返回 JSON 内容。"""
         async with self._semaphore:
             await self._rate_limit_wait()
 
@@ -203,27 +203,27 @@ class BaseConnector(ABC):
         **kwargs,
     ) -> AsyncIterator[RawDocument]:
         """
-        Fetch documents from the data source.
+        从数据源获取文档。
 
         Args:
-            query: Search query or filter
-            **kwargs: Source-specific parameters
+            query: 搜索查询或过滤器
+            **kwargs: 源特定参数
 
         Yields:
-            RawDocument instances
+            RawDocument 实例
         """
         pass
 
     @abstractmethod
     def normalize(self, raw_data: Any) -> RawDocument:
         """
-        Normalize source data to RawDocument format.
+        将源数据标准化为 RawDocument 格式。
 
         Args:
-            raw_data: Raw data from the source
+            raw_data: 来自源的原始数据
 
         Returns:
-            Normalized RawDocument
+            标准化的 RawDocument
         """
         pass
 
@@ -234,15 +234,15 @@ class BaseConnector(ABC):
         **kwargs,
     ) -> List[RawDocument]:
         """
-        Run the connector and collect documents.
+        运行连接器并收集文档。
 
         Args:
-            query: Search query
-            max_documents: Maximum documents to fetch
-            **kwargs: Additional parameters
+            query: 搜索查询
+            max_documents: 要获取的最大文档数
+            **kwargs: 额外参数
 
         Returns:
-            List of fetched documents
+            获取的文档列表
         """
         documents = []
         count = 0

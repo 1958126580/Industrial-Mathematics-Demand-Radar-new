@@ -1,7 +1,7 @@
 """
 IMDRS V2.0 Resume Parser Service
 
-This module provides resume/CV parsing for skill extraction.
+本模块提供简历/CV 解析以提取技能。
 """
 
 from typing import List, Optional
@@ -11,7 +11,7 @@ logger = structlog.get_logger(__name__)
 
 
 class ResumeParser:
-    """Service for parsing resumes and extracting skills."""
+    """解析简历并提取技能的服务类。"""
 
     async def parse_and_extract_skills(
         self,
@@ -19,21 +19,21 @@ class ResumeParser:
         filename: Optional[str] = None,
     ) -> List[dict]:
         """
-        Parse a resume and extract skills.
+        解析简历并提取技能。
 
-        Args:
-            content: File content as bytes
-            filename: Original filename for type detection
+        参数：
+            content: 文件内容字节
+            filename: 原始文件名，用于类型检测
 
-        Returns:
-            List of extracted skills with confidence scores
+        返回：
+            提取的技能列表，包含置信度分数
         """
-        # Determine file type
+        # 确定文件类型
         extension = ""
         if filename:
             extension = filename.rsplit(".", 1)[-1].lower()
 
-        # Extract text based on file type
+        # 根据文件类型提取文本
         if extension == "pdf":
             text = await self._extract_from_pdf(content)
         elif extension in ["docx", "doc"]:
@@ -41,7 +41,7 @@ class ResumeParser:
         else:
             text = content.decode("utf-8", errors="ignore")
 
-        # Extract skills from text
+        # 从文本中提取技能
         skills = await self._extract_skills_from_text(text)
 
         logger.info("Resume parsed", filename=filename, skills_found=len(skills))
@@ -49,7 +49,7 @@ class ResumeParser:
         return skills
 
     async def _extract_from_pdf(self, content: bytes) -> str:
-        """Extract text from PDF content."""
+        """从 PDF 内容中提取文本。"""
         try:
             from pypdf import PdfReader
             import io
@@ -64,7 +64,7 @@ class ResumeParser:
             return ""
 
     async def _extract_from_docx(self, content: bytes) -> str:
-        """Extract text from DOCX content."""
+        """从 DOCX 内容中提取文本。"""
         try:
             from docx import Document
             import io
@@ -80,20 +80,20 @@ class ResumeParser:
 
     async def _extract_skills_from_text(self, text: str) -> List[dict]:
         """
-        Extract mathematical skills from text.
+        从文本中提取数学技能。
 
-        Uses NLP to identify skill mentions.
+        使用 NLP 识别技能提及。
 
-        Args:
-            text: Resume text
+        参数：
+            text: 简历文本
 
-        Returns:
-            List of {skill_name, confidence, skill_id} dicts
+        返回：
+            {skill_name, confidence, skill_id} 字典列表
         """
-        # Placeholder: In production, use the NLP skill extractor
-        # This would use the SkillEntityExtractor from ml_models
+        # 占位符：在生产环境中，使用 NLP 技能提取器
+        # 这将使用 ml_models 中的 SkillEntityExtractor
 
-        # Simple keyword matching for demonstration
+        # 用于演示的简单关键词匹配
         skill_keywords = [
             "machine learning",
             "deep learning",
@@ -120,7 +120,7 @@ class ResumeParser:
                 extracted.append({
                     "skill_name": skill.title(),
                     "confidence": 0.85,
-                    "skill_id": None,  # Would be matched to DB
+                    "skill_id": None,  # 将匹配到数据库
                 })
 
         return extracted

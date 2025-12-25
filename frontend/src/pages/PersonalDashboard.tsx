@@ -1,7 +1,7 @@
 /**
- * IMDRS V2.0 PersonalDashboard Page
- * 
- * Placeholder page component.
+ * IMDRS V2.0 个人仪表盘页面
+ *
+ * 占位符页面组件。
  */
 
 import React from 'react';

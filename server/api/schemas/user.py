@@ -1,14 +1,13 @@
 """
-IMDRS V2.0 User Schemas
+IMDRS V2.0 用户 Schemas
 
-This module defines Pydantic models for user-related API operations:
-- User registration (create)
-- User profile updates
-- User responses
-- User preferences and skills
+本模块定义了与用户相关的 API 操作的 Pydantic 模型:
+- 用户注册(创建)
+- 用户资料更新
+- 用户响应
+- 用户偏好和技能
 
-Users are central entities that can have skills, belong to workspaces,
-and receive personalized recommendations.
+用户是可以拥有技能、属于工作空间并接收个性化推荐的核心实体。
 """
 
 from datetime import datetime
@@ -19,76 +18,76 @@ from pydantic import BaseModel, EmailStr, Field, field_validator
 
 class UserBase(BaseModel):
     """
-    Base user schema with common fields.
+    具有公共字段的基础用户 schema。
 
-    This is the parent schema for user create and update operations.
+    这是用户创建和更新操作的父 schema。
     """
 
     email: EmailStr = Field(
-        description="User's email address (used for login)",
+        description="用户的邮箱地址(用于登录)",
         examples=["john.doe@example.com"],
     )
     full_name: str = Field(
         min_length=2,
         max_length=100,
-        description="User's full name",
+        description="用户的全名",
         examples=["John Doe"],
     )
     organization: Optional[str] = Field(
         default=None,
         max_length=200,
-        description="User's organization or company",
+        description="用户的组织或公司",
         examples=["Acme Corporation"],
     )
     job_title: Optional[str] = Field(
         default=None,
         max_length=100,
-        description="User's job title or position",
+        description="用户的职位或职称",
         examples=["Data Scientist"],
     )
     bio: Optional[str] = Field(
         default=None,
         max_length=1000,
-        description="Short biography or description",
+        description="简短的个人简介或描述",
         examples=["Passionate about applied mathematics and data science"],
     )
 
 
 class UserCreate(UserBase):
     """
-    User registration schema.
+    用户注册 schema。
 
-    Contains all fields needed to create a new user account.
+    包含创建新用户账户所需的所有字段。
 
     Attributes:
-        email: User's email address
-        full_name: User's full name
-        password: Account password (min 8 characters)
-        confirm_password: Password confirmation
-        interests: List of mathematical interest areas
+        email: 用户的邮箱地址
+        full_name: 用户的全名
+        password: 账户密码(最少8个字符)
+        confirm_password: 密码确认
+        interests: 数学兴趣领域列表
     """
 
     password: str = Field(
         min_length=8,
         max_length=128,
-        description="Account password (min 8 characters)",
+        description="账户密码(最少8个字符)",
     )
     confirm_password: str = Field(
         min_length=8,
         max_length=128,
-        description="Password confirmation",
+        description="密码确认",
     )
     interests: Optional[List[str]] = Field(
         default=None,
         max_length=20,
-        description="List of mathematical interest areas",
+        description="数学兴趣领域列表",
         examples=[["machine learning", "optimization", "statistics"]],
     )
 
     @field_validator("confirm_password")
     @classmethod
     def passwords_match(cls, v: str, info) -> str:
-        """Validate that password and confirmation match."""
+        """验证密码和确认密码是否匹配。"""
         if "password" in info.data and v != info.data["password"]:
             raise ValueError("Passwords do not match")
         return v
@@ -97,13 +96,13 @@ class UserCreate(UserBase):
     @classmethod
     def validate_password_strength(cls, v: str) -> str:
         """
-        Validate password meets security requirements.
+        验证密码是否符合安全要求。
 
-        Requirements:
-        - At least one uppercase letter
-        - At least one lowercase letter
-        - At least one digit
-        - At least one special character
+        要求:
+        - 至少一个大写字母
+        - 至少一个小写字母
+        - 至少一个数字
+        - 至少一个特殊字符
         """
         if not any(c.isupper() for c in v):
             raise ValueError("Password must contain at least one uppercase letter")
@@ -131,48 +130,48 @@ class UserCreate(UserBase):
 
 class UserUpdate(BaseModel):
     """
-    User profile update schema.
+    用户资料更新 schema。
 
-    All fields are optional - only provided fields will be updated.
+    所有字段都是可选的 - 只会更新提供的字段。
 
     Attributes:
-        full_name: Updated full name
-        organization: Updated organization
-        job_title: Updated job title
-        bio: Updated biography
-        interests: Updated list of interests
-        notification_preferences: Email notification settings
+        full_name: 更新的全名
+        organization: 更新的组织
+        job_title: 更新的职位
+        bio: 更新的个人简介
+        interests: 更新的兴趣列表
+        notification_preferences: 邮件通知设置
     """
 
     full_name: Optional[str] = Field(
         default=None,
         min_length=2,
         max_length=100,
-        description="Updated full name",
+        description="更新的全名",
     )
     organization: Optional[str] = Field(
         default=None,
         max_length=200,
-        description="Updated organization",
+        description="更新的组织",
     )
     job_title: Optional[str] = Field(
         default=None,
         max_length=100,
-        description="Updated job title",
+        description="更新的职位",
     )
     bio: Optional[str] = Field(
         default=None,
         max_length=1000,
-        description="Updated biography",
+        description="更新的个人简介",
     )
     interests: Optional[List[str]] = Field(
         default=None,
         max_length=20,
-        description="Updated list of interests",
+        description="更新的兴趣列表",
     )
     notification_preferences: Optional[dict] = Field(
         default=None,
-        description="Email notification preferences",
+        description="邮件通知偏好设置",
         examples=[{"weekly_digest": True, "alert_notifications": True}],
     )
 
@@ -188,114 +187,114 @@ class UserUpdate(BaseModel):
 
 class UserSkill(BaseModel):
     """
-    User skill entry schema.
+    用户技能条目 schema。
 
-    Represents a skill that a user has, with proficiency level.
+    表示用户拥有的技能及其熟练程度。
 
     Attributes:
-        skill_id: Reference to the skill entity
-        skill_name: Display name of the skill
-        proficiency_level: Self-assessed proficiency (1-5)
-        years_experience: Years of experience with this skill
-        last_used: When the skill was last used professionally
+        skill_id: 技能实体的引用
+        skill_name: 技能的显示名称
+        proficiency_level: 自评熟练程度(1-5)
+        years_experience: 该技能的工作年限
+        last_used: 该技能最后一次在专业领域使用的时间
     """
 
     skill_id: int = Field(
-        description="Skill entity ID",
+        description="技能实体 ID",
     )
     skill_name: str = Field(
-        description="Display name of the skill",
+        description="技能的显示名称",
         examples=["Linear Algebra"],
     )
     proficiency_level: int = Field(
         ge=1,
         le=5,
-        description="Self-assessed proficiency level (1-5)",
+        description="自评熟练程度(1-5)",
         examples=[4],
     )
     years_experience: Optional[float] = Field(
         default=None,
         ge=0,
         le=50,
-        description="Years of experience with this skill",
+        description="该技能的工作年限",
         examples=[3.5],
     )
     last_used: Optional[datetime] = Field(
         default=None,
-        description="When the skill was last used",
+        description="技能最后使用时间",
     )
 
 
 class UserResponse(BaseModel):
     """
-    User response schema.
+    用户响应 schema。
 
-    Returned when fetching user information. Excludes sensitive data like passwords.
+    获取用户信息时返回。不包括敏感数据如密码。
 
     Attributes:
-        id: Unique user identifier
-        email: User's email address
-        full_name: User's full name
-        organization: User's organization
-        job_title: User's job title
-        bio: User biography
-        role: User's role (basic, premium, admin)
-        is_active: Whether the account is active
-        skills: List of user's skills with proficiency
-        interests: List of mathematical interests
-        created_at: Account creation timestamp
-        updated_at: Last update timestamp
+        id: 唯一用户标识符
+        email: 用户的邮箱地址
+        full_name: 用户的全名
+        organization: 用户的组织
+        job_title: 用户的职位
+        bio: 用户个人简介
+        role: 用户的角色(basic, premium, admin)
+        is_active: 账户是否活跃
+        skills: 用户的技能及熟练程度列表
+        interests: 数学兴趣列表
+        created_at: 账户创建时间戳
+        updated_at: 最后更新时间戳
     """
 
     id: int = Field(
-        description="Unique user identifier",
+        description="唯一用户标识符",
         examples=[1],
     )
     email: EmailStr = Field(
-        description="User's email address",
+        description="用户的邮箱地址",
         examples=["john.doe@example.com"],
     )
     full_name: str = Field(
-        description="User's full name",
+        description="用户的全名",
         examples=["John Doe"],
     )
     organization: Optional[str] = Field(
         default=None,
-        description="User's organization",
+        description="用户的组织",
         examples=["Acme Corporation"],
     )
     job_title: Optional[str] = Field(
         default=None,
-        description="User's job title",
+        description="用户的职位",
         examples=["Data Scientist"],
     )
     bio: Optional[str] = Field(
         default=None,
-        description="User biography",
+        description="用户个人简介",
     )
     role: str = Field(
         default="basic",
-        description="User's role (basic, premium, admin)",
+        description="用户的角色(basic, premium, admin)",
         examples=["basic"],
     )
     is_active: bool = Field(
         default=True,
-        description="Whether the account is active",
+        description="账户是否活跃",
     )
     skills: Optional[List[UserSkill]] = Field(
         default=None,
-        description="List of user's skills",
+        description="用户的技能列表",
     )
     interests: Optional[List[str]] = Field(
         default=None,
-        description="List of mathematical interests",
+        description="数学兴趣列表",
     )
     created_at: datetime = Field(
-        description="Account creation timestamp",
+        description="账户创建时间戳",
     )
     updated_at: Optional[datetime] = Field(
         default=None,
-        description="Last update timestamp",
+        description="最后更新时间戳",
     )
 
     class Config:
@@ -317,34 +316,34 @@ class UserResponse(BaseModel):
 
 class UserProfile(UserResponse):
     """
-    Extended user profile schema.
+    扩展的用户资料 schema。
 
-    Includes additional computed fields for the user's dashboard.
+    包括用于用户仪表板的额外计算字段。
 
     Attributes:
-        skill_count: Total number of skills in profile
-        workspace_count: Number of workspaces user belongs to
-        alert_count: Number of active alerts
-        recommendation_score: Overall profile match score
+        skill_count: 资料中的技能总数
+        workspace_count: 用户所属的工作空间数量
+        alert_count: 活跃警报的数量
+        recommendation_score: 整体资料匹配分数
     """
 
     skill_count: int = Field(
         default=0,
-        description="Total number of skills in profile",
+        description="资料中的技能总数",
     )
     workspace_count: int = Field(
         default=0,
-        description="Number of workspaces user belongs to",
+        description="用户所属的工作空间数量",
     )
     alert_count: int = Field(
         default=0,
-        description="Number of active alerts",
+        description="活跃警报的数量",
     )
     recommendation_score: Optional[float] = Field(
         default=None,
         ge=0,
         le=100,
-        description="Overall profile-to-market match score",
+        description="资料与市场的整体匹配分数",
     )
 
     class Config:
@@ -353,24 +352,24 @@ class UserProfile(UserResponse):
 
 class UserSkillUpdate(BaseModel):
     """
-    Schema for updating a user's skill.
+    更新用户技能的 schema。
 
-    Used when users add or modify skills in their profile.
+    用于用户在其资料中添加或修改技能。
     """
 
     skill_id: int = Field(
-        description="ID of the skill to add/update",
+        description="要添加/更新的技能 ID",
     )
     proficiency_level: int = Field(
         ge=1,
         le=5,
-        description="Self-assessed proficiency level (1-5)",
+        description="自评熟练程度(1-5)",
     )
     years_experience: Optional[float] = Field(
         default=None,
         ge=0,
         le=50,
-        description="Years of experience with this skill",
+        description="该技能的工作年限",
     )
 
     class Config:
@@ -385,15 +384,15 @@ class UserSkillUpdate(BaseModel):
 
 class UserSkillBulkUpdate(BaseModel):
     """
-    Schema for bulk updating user skills.
+    批量更新用户技能的 schema。
 
-    Allows adding multiple skills at once, e.g., from resume parsing.
+    允许一次性添加多个技能,例如从简历解析。
     """
 
     skills: List[UserSkillUpdate] = Field(
         min_length=1,
         max_length=50,
-        description="List of skills to add/update (max 50)",
+        description="要添加/更新的技能列表(最多50个)",
     )
 
     class Config:

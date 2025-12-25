@@ -1,56 +1,56 @@
-# IMDRS V2.0 Backend Dockerfile
-# Multi-stage build for optimized Python backend
+# IMDRS V2.0 后端 Dockerfile
+# 用于优化 Python 后端的多阶段构建
 
-# Build stage
+# 构建阶段
 FROM python:3.11-slim as builder
 
 WORKDIR /app
 
-# Install build dependencies
+# 安装构建依赖
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     libpq-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Python dependencies
+# 安装 Python 依赖
 COPY server/requirements.txt .
 RUN pip install --no-cache-dir --user -r requirements.txt
 
-# Runtime stage
+# 运行时阶段
 FROM python:3.11-slim
 
 WORKDIR /app
 
-# Install runtime dependencies
+# 安装运行时依赖
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq5 \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy Python packages from builder
+# 从构建器复制 Python 包
 COPY --from=builder /root/.local /root/.local
 ENV PATH=/root/.local/bin:$PATH
 
-# Copy application code
+# 复制应用程序代码
 COPY server/ ./server/
 COPY ml_models/ ./ml_models/
 COPY data_pipeline/ ./data_pipeline/
 COPY pyproject.toml ./
 
-# Set Python path
+# 设置 Python 路径
 ENV PYTHONPATH=/app
 ENV PYTHONUNBUFFERED=1
 
-# Create non-root user
+# 创建非 root 用户
 RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app
 USER appuser
 
-# Expose port
+# 暴露端口
 EXPOSE 8000
 
-# Health check
+# 健康检查
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
     CMD curl -f http://localhost:8000/api/v1/health || exit 1
 
-# Start the application
+# 启动应用程序
 CMD ["uvicorn", "server.api.main:app", "--host", "0.0.0.0", "--port", "8000"]

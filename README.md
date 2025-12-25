@@ -1,230 +1,229 @@
-# Industrial Mathematics Demand Radar System (IMDRS) V2.0
+# 工业数学需求雷达系统 (IMDRS) V2.0
 
-[![Build Status](https://github.com/your-org/imdrs/workflows/CI/badge.svg)](https://github.com/your-org/imdrs/actions)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![构建状态](https://github.com/your-org/imdrs/workflows/CI/badge.svg)](https://github.com/your-org/imdrs/actions)
+[![许可证: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-blue.svg)](https://www.typescriptlang.org/)
 
-## Overview
+## 概述
 
-IMDRS V2.0 is an AI-enhanced software system for mapping, analyzing, and forecasting the alignment between advanced mathematical competencies and industrial sector demands. The system provides:
+IMDRS V2.0 是一个人工智能增强的软件系统，用于映射、分析和预测高级数学能力与工业部门需求之间的匹配度。该系统提供：
 
-- **Real-time demand analysis** from job markets, academic publications, and patents
-- **Knowledge graph construction** linking skills, industries, companies, and research
-- **Predictive forecasting** of skill demand trajectories
-- **Interactive visualizations** with radar charts and trend analysis
-- **Personalized recommendations** for career development
+- **实时需求分析** - 从就业市场、学术出版物和专利中获取数据
+- **知识图谱构建** - 链接技能、行业、公司和研究成果
+- **预测性预报** - 技能需求趋势预测
+- **交互式可视化** - 雷达图和趋势分析
+- **个性化推荐** - 职业发展建议
 
-## Architecture
+## 系统架构
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                           IMDRS V2.0 Architecture                            │
+│                         IMDRS V2.0 系统架构                                   │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                              │
 │  ┌──────────────┐   ┌──────────────┐   ┌──────────────┐   ┌──────────────┐ │
-│  │   Job Sites  │   │   Academic   │   │   Patents    │   │    News &    │ │
-│  │  (LinkedIn,  │   │   Repos      │   │  (USPTO,     │   │   Industry   │ │
-│  │   Indeed)    │   │  (arXiv)     │   │  Espacenet)  │   │    Trends    │ │
+│  │   招聘网站   │   │   学术仓库   │   │   专利数据   │   │   新闻和     │ │
+│  │  (LinkedIn,  │   │   (arXiv)    │   │  (USPTO,     │   │   行业趋势   │ │
+│  │   Indeed)    │   │              │   │  Espacenet)  │   │              │ │
 │  └──────┬───────┘   └──────┬───────┘   └──────┬───────┘   └──────┬───────┘ │
 │         │                  │                  │                  │          │
 │         └────────────┬─────┴─────────┬────────┴─────────┬────────┘          │
 │                      │               │                  │                   │
 │                      ▼               ▼                  ▼                   │
 │  ┌─────────────────────────────────────────────────────────────────────┐   │
-│  │                   DATA ACQUISITION MODULE (DIM)                      │   │
-│  │  • JobMarketScraper  • AcademicFetcher  • PatentsIngester           │   │
-│  │  • NewsAggregator    • DataNormalizer                               │   │
+│  │                   数据采集模块 (DIM)                                  │   │
+│  │  • 招聘信息爬虫  • 学术论文获取器  • 专利数据导入器                    │   │
+│  │  • 新闻聚合器    • 数据标准化处理                                     │   │
 │  └─────────────────────────────────────────────────────────────────────┘   │
 │                                    │                                        │
 │                                    ▼                                        │
 │  ┌─────────────────────────────────────────────────────────────────────┐   │
-│  │                 KNOWLEDGE GRAPH & NLP ENGINE (KGE)                   │   │
-│  │  • SkillEntityExtractor  • IndustryClassifier  • RelationshipMapper │   │
-│  │  • TrendAnalyzer         • GraphDatabase (Neo4j-style)              │   │
+│  │                 知识图谱与自然语言处理引擎 (KGE)                       │   │
+│  │  • 技能实体提取器  • 行业分类器  • 关系映射器                          │   │
+│  │  • 趋势分析器      • 图数据库 (类Neo4j风格)                           │   │
 │  └─────────────────────────────────────────────────────────────────────┘   │
 │                                    │                                        │
 │                                    ▼                                        │
 │  ┌─────────────────────────────────────────────────────────────────────┐   │
-│  │              ANALYTICS & FORECASTING CORE (AC)                       │   │
-│  │  • GapScoreCalculator  • SkillForecaster  • RecommendationEngine    │   │
+│  │                    分析与预测核心 (AC)                                │   │
+│  │  • 缺口分数计算器  • 技能预测器  • 推荐引擎                            │   │
 │  └─────────────────────────────────────────────────────────────────────┘   │
 │                                    │                                        │
 │         ┌──────────────────────────┼──────────────────────────┐            │
 │         ▼                          ▼                          ▼            │
 │  ┌──────────────┐   ┌─────────────────────────┐   ┌──────────────────┐    │
-│  │  PostgreSQL  │   │      FastAPI Backend    │   │   Elasticsearch  │    │
-│  │    + Redis   │   │      (REST API)         │   │   (Full-Text)    │    │
+│  │  PostgreSQL  │   │     FastAPI 后端服务     │   │   Elasticsearch  │    │
+│  │    + Redis   │   │      (REST API)         │   │   (全文搜索)      │    │
 │  └──────────────┘   └───────────┬─────────────┘   └──────────────────┘    │
 │                                 │                                          │
 │                                 ▼                                          │
 │  ┌─────────────────────────────────────────────────────────────────────┐   │
-│  │                   REACT FRONTEND (DASHBOARD)                         │   │
-│  │  • RadarView  • DetailView  • ComparisonTool  • PersonalizedDash    │   │
+│  │                   React 前端 (仪表盘)                                 │   │
+│  │  • 雷达视图  • 详情视图  • 对比工具  • 个性化仪表盘                    │   │
 │  └─────────────────────────────────────────────────────────────────────┘   │
 │                                                                             │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-## Quick Start
+## 快速开始
 
-### Prerequisites
+### 前置条件
 
-- Docker & Docker Compose
-- Node.js 18+ (for local development)
-- Python 3.11+ (for local development)
+- Docker 和 Docker Compose
+- Node.js 18+ (本地开发)
+- Python 3.11+ (本地开发)
 - PostgreSQL 15+
 - Redis 7+
 - Elasticsearch 8+
 
-### Using Docker (Recommended)
+### 使用 Docker (推荐)
 
 ```bash
-# Clone the repository
+# 克隆仓库
 git clone https://github.com/your-org/imdrs.git
 cd imdrs
 
-# Copy environment configuration
+# 复制环境配置文件
 cp .env.example .env
 
-# Start all services
+# 启动所有服务
 docker-compose up -d
 
-# Access the application
-# Frontend: http://localhost:3000
+# 访问应用
+# 前端: http://localhost:3000
 # API: http://localhost:8000
-# API Docs: http://localhost:8000/docs
+# API 文档: http://localhost:8000/docs
 ```
 
-### Local Development
+### 本地开发
 
 ```bash
-# Backend setup
+# 后端设置
 cd server
 python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+source venv/bin/activate  # Windows系统: venv\Scripts\activate
 pip install -r requirements.txt
 uvicorn api.main:app --reload
 
-# Frontend setup (new terminal)
+# 前端设置 (新终端)
 cd client
 npm install
 npm run dev
 ```
 
-## Project Structure
+## 项目结构
 
 ```
 imdrs/
-├── server/                    # Python FastAPI backend
-│   ├── api/                   # API layer
-│   │   ├── routes/            # API endpoints
-│   │   ├── middleware/        # Auth, CORS, rate limiting
-│   │   ├── schemas/           # Pydantic models
-│   │   └── services/          # Business logic
-│   ├── config/                # Configuration management
-│   └── tests/                 # Backend tests
-├── client/                    # React TypeScript frontend
+├── server/                    # Python FastAPI 后端
+│   ├── api/                   # API 层
+│   │   ├── routes/            # API 端点
+│   │   ├── middleware/        # 认证、跨域、限流
+│   │   ├── schemas/           # Pydantic 模型
+│   │   └── services/          # 业务逻辑
+│   ├── config/                # 配置管理
+│   └── tests/                 # 后端测试
+├── frontend/                  # React TypeScript 前端
 │   ├── src/
-│   │   ├── components/        # React components
-│   │   ├── pages/             # Page components
-│   │   ├── hooks/             # Custom React hooks
-│   │   ├── services/          # API clients
-│   │   ├── store/             # Redux Toolkit store
-│   │   └── types/             # TypeScript types
-│   └── tests/                 # Frontend tests
-├── data_pipeline/             # Data ingestion & processing
-│   ├── connectors/            # Data source adapters
-│   ├── processors/            # Data transformation
-│   └── models/                # Data models
-├── ml_models/                 # Machine learning components
-│   ├── nlp/                   # NLP models & extractors
-│   ├── forecasting/           # Time series forecasting
-│   └── recommendation/        # Recommendation engine
-├── shared/                    # Shared utilities & types
-├── docs/                      # Documentation
-├── infrastructure/            # Docker, K8s, Terraform
-└── scripts/                   # Utility scripts
+│   │   ├── components/        # React 组件
+│   │   ├── pages/             # 页面组件
+│   │   ├── hooks/             # 自定义 React Hooks
+│   │   ├── services/          # API 客户端
+│   │   ├── store/             # Redux Toolkit 状态管理
+│   │   └── types/             # TypeScript 类型定义
+│   └── tests/                 # 前端测试
+├── data_pipeline/             # 数据采集与处理
+│   ├── connectors/            # 数据源适配器
+│   ├── processors/            # 数据转换
+│   └── models/                # 数据模型
+├── ml_models/                 # 机器学习组件
+│   ├── nlp/                   # NLP 模型与提取器
+│   ├── forecasting/           # 时间序列预测
+│   └── knowledge_graph/       # 知识图谱
+├── tests/                     # 测试套件
+├── docker/                    # Docker 配置
+└── .github/                   # GitHub Actions CI/CD
 ```
 
-## Features
+## 功能特性
 
-### Data Acquisition Module
-- Job market scraping from LinkedIn, Indeed, and specialist sites
-- Academic paper fetching from arXiv, CrossRef
-- Patent data ingestion from USPTO, Espacenet
-- News and industry trend aggregation
-- Unified data normalization pipeline
+### 数据采集模块
+- 从 LinkedIn、Indeed 和专业网站爬取招聘市场数据
+- 从 arXiv、CrossRef 获取学术论文
+- 从 USPTO、Espacenet 导入专利数据
+- 新闻和行业趋势聚合
+- 统一的数据标准化管道
 
-### Knowledge Graph & NLP Engine
-- Mathematical skill entity extraction (custom NER)
-- Multi-label industry classification
-- Relationship mapping and inference
-- Temporal trend analysis
+### 知识图谱与自然语言处理引擎
+- 数学技能实体提取 (自定义命名实体识别)
+- 多标签行业分类
+- 关系映射和推理
+- 时序趋势分析
 
-### Analytics & Forecasting
-- Demand-Supply Gap Score calculation
-- Time-series skill demand forecasting (Prophet, LSTM)
-- Personalized recommendation engine
+### 分析与预测
+- 需求-供给缺口分数计算
+- 时间序列技能需求预测 (Prophet, LSTM)
+- 个性化推荐引擎
 
-### Interactive Dashboard
-- Global Radar View with D3.js visualization
-- Skill/Industry detail views with trend charts
-- Multi-entity comparison tools
-- Personalized dashboards with alerts
+### 交互式仪表盘
+- 基于 D3.js 的全局雷达视图
+- 技能/行业详情视图与趋势图表
+- 多实体对比工具
+- 带有提醒功能的个性化仪表盘
 
-### User Management
-- JWT-based authentication
-- Resume/CV parsing for skill extraction
-- Collaborative workspaces
-- Custom alert system
+### 用户管理
+- 基于 JWT 的身份认证
+- 简历/CV 解析技能提取
+- 协作工作区
+- 自定义提醒系统
 
-## API Documentation
+## API 文档
 
-Interactive API documentation is available at:
+交互式 API 文档可在以下地址访问：
 - **Swagger UI**: http://localhost:8000/docs
 - **ReDoc**: http://localhost:8000/redoc
 
-## Testing
+## 测试
 
 ```bash
-# Run all backend tests
+# 运行所有后端测试
 cd server
 pytest --cov=. --cov-report=html
 
-# Run frontend tests
-cd client
+# 运行前端测试
+cd frontend
 npm run test
 npm run test:e2e
 
-# Run data pipeline tests
+# 运行数据管道测试
 cd data_pipeline
 pytest --cov=. --cov-report=html
 ```
 
-## Deployment
+## 部署
 
-See [Deployment Guide](docs/admin/deployment.md) for detailed instructions on:
-- AWS/GCP/Azure deployment
-- Kubernetes configuration
-- Environment variable management
-- SSL/TLS setup
-- Monitoring and logging
+详细的部署说明请参阅 [部署指南](docs/admin/deployment.md)：
+- AWS/GCP/Azure 部署
+- Kubernetes 配置
+- 环境变量管理
+- SSL/TLS 设置
+- 监控和日志
 
-## Contributing
+## 贡献指南
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+1. Fork 本仓库
+2. 创建功能分支 (`git checkout -b feature/amazing-feature`)
+3. 提交更改 (`git commit -m '添加精彩功能'`)
+4. 推送到分支 (`git push origin feature/amazing-feature`)
+5. 提交 Pull Request
 
-## License
+## 许可证
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+本项目采用 MIT 许可证 - 详见 [LICENSE](LICENSE) 文件。
 
-## Acknowledgments
+## 致谢
 
-- Mathematical skill taxonomy based on AMS classification
-- Industry classification aligned with NAICS codes
-- Built with modern open-source technologies
+- 数学技能分类基于 AMS 分类体系
+- 行业分类与 NAICS 代码对齐
+- 使用现代开源技术构建

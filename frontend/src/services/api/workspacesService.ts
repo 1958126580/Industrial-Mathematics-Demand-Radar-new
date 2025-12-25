@@ -1,21 +1,21 @@
 /**
- * IMDRS V2.0 Workspaces Service
+ * IMDRS V2.0 工作空间服务
  *
- * Handles all workspace-related API calls:
- * - Workspace CRUD operations
- * - Member management
- * - Shared analyses
+ * 处理所有与工作空间相关的 API 调用:
+ * - 工作空间 CRUD 操作
+ * - 成员管理
+ * - 共享分析
  */
 
 import apiClient from './client';
 import type { Workspace, WorkspaceMember, SharedAnalysis } from '@/types';
 
 /**
- * Workspaces service for collaborative workspace management.
+ * 工作空间服务，用于协作工作空间管理。
  */
 export const workspacesService = {
   /**
-   * Get user's workspaces.
+   * 获取用户的工作空间。
    */
   async getWorkspaces(): Promise<Workspace[]> {
     const response = await apiClient.get('/workspaces');
@@ -23,7 +23,7 @@ export const workspacesService = {
   },
 
   /**
-   * Get workspace by ID.
+   * 根据 ID 获取工作空间。
    */
   async getWorkspaceById(id: string): Promise<Workspace> {
     const response = await apiClient.get(`/workspaces/${id}`);
@@ -31,7 +31,7 @@ export const workspacesService = {
   },
 
   /**
-   * Create new workspace.
+   * 创建新工作空间。
    */
   async createWorkspace(data: {
     name: string;
@@ -42,7 +42,7 @@ export const workspacesService = {
   },
 
   /**
-   * Update workspace.
+   * 更新工作空间。
    */
   async updateWorkspace(data: {
     id: string;
@@ -55,14 +55,14 @@ export const workspacesService = {
   },
 
   /**
-   * Delete workspace.
+   * 删除工作空间。
    */
   async deleteWorkspace(id: string): Promise<void> {
     await apiClient.delete(`/workspaces/${id}`);
   },
 
   /**
-   * Get workspace members.
+   * 获取工作空间成员。
    */
   async getWorkspaceMembers(workspaceId: string): Promise<WorkspaceMember[]> {
     const response = await apiClient.get(`/workspaces/${workspaceId}/members`);
@@ -70,7 +70,7 @@ export const workspacesService = {
   },
 
   /**
-   * Add member to workspace.
+   * 将成员添加到工作空间。
    */
   async addMember(data: {
     workspaceId: string;
@@ -85,7 +85,7 @@ export const workspacesService = {
   },
 
   /**
-   * Update member role.
+   * 更新成员角色。
    */
   async updateMemberRole(data: {
     workspaceId: string;
@@ -100,7 +100,7 @@ export const workspacesService = {
   },
 
   /**
-   * Remove member from workspace.
+   * 从工作空间中移除成员。
    */
   async removeMember(data: {
     workspaceId: string;
@@ -112,7 +112,7 @@ export const workspacesService = {
   },
 
   /**
-   * Share analysis in workspace.
+   * 在工作空间中共享分析。
    */
   async shareAnalysis(data: {
     workspaceId: string;
@@ -128,7 +128,7 @@ export const workspacesService = {
   },
 
   /**
-   * Get shared analyses in workspace.
+   * 获取工作空间中的共享分析。
    */
   async getSharedAnalyses(workspaceId: string): Promise<SharedAnalysis[]> {
     const response = await apiClient.get(`/workspaces/${workspaceId}/analyses`);
@@ -136,7 +136,7 @@ export const workspacesService = {
   },
 
   /**
-   * Delete shared analysis.
+   * 删除共享分析。
    */
   async deleteSharedAnalysis(
     workspaceId: string,

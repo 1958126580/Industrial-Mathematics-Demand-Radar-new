@@ -1,11 +1,11 @@
 /**
- * IMDRS V2.0 Authentication Service
+ * IMDRS V2.0 认证服务
  *
- * Handles all authentication-related API calls:
- * - Login/Logout
- * - Registration
- * - Profile management
- * - Password reset
+ * 处理所有与认证相关的 API 调用:
+ * - 登录/登出
+ * - 注册
+ * - 个人资料管理
+ * - 密码重置
  */
 
 import apiClient from './client';
@@ -17,14 +17,14 @@ import type {
 } from '@/types';
 
 /**
- * Authentication service for user login, registration, and profile management.
+ * 认证服务，用于用户登录、注册和个人资料管理。
  */
 export const authService = {
   /**
-   * Login user with email and password.
+   * 使用邮箱和密码登录用户。
    */
   async login(credentials: LoginCredentials): Promise<AuthResponse> {
-    // OAuth2 expects form-urlencoded data
+    // OAuth2 期望 form-urlencoded 格式的数据
     const formData = new URLSearchParams();
     formData.append('username', credentials.email);
     formData.append('password', credentials.password);
@@ -38,7 +38,7 @@ export const authService = {
   },
 
   /**
-   * Register a new user.
+   * 注册新用户。
    */
   async register(data: RegisterData): Promise<AuthResponse> {
     const response = await apiClient.post('/auth/register', data);
@@ -46,7 +46,7 @@ export const authService = {
   },
 
   /**
-   * Get current authenticated user.
+   * 获取当前已认证用户。
    */
   async getCurrentUser(): Promise<User> {
     const response = await apiClient.get('/users/me');
@@ -54,7 +54,7 @@ export const authService = {
   },
 
   /**
-   * Update user profile.
+   * 更新用户个人资料。
    */
   async updateProfile(data: Partial<User>): Promise<User> {
     const response = await apiClient.put('/users/me', data);
@@ -62,7 +62,7 @@ export const authService = {
   },
 
   /**
-   * Change user password.
+   * 修改用户密码。
    */
   async changePassword(data: {
     currentPassword: string;
@@ -72,14 +72,14 @@ export const authService = {
   },
 
   /**
-   * Request password reset email.
+   * 请求密码重置邮件。
    */
   async requestPasswordReset(email: string): Promise<void> {
     await apiClient.post('/auth/forgot-password', { email });
   },
 
   /**
-   * Reset password with token.
+   * 使用 token 重置密码。
    */
   async resetPassword(data: {
     token: string;
@@ -89,7 +89,7 @@ export const authService = {
   },
 
   /**
-   * Refresh access token.
+   * 刷新访问 token。
    */
   async refreshToken(refreshToken: string): Promise<AuthResponse> {
     const response = await apiClient.post('/auth/refresh', {
@@ -99,7 +99,7 @@ export const authService = {
   },
 
   /**
-   * Upload user resume for skill extraction.
+   * 上传用户简历以提取技能。
    */
   async uploadResume(file: File): Promise<User> {
     const formData = new FormData();

@@ -1,11 +1,11 @@
 """
 IMDRS V2.0 User Service
 
-This module provides user management functionality:
-- User CRUD operations
-- Profile management
-- Skill management for users
-- User listing and search
+本模块提供用户管理功能：
+- 用户 CRUD 操作
+- 个人资料管理
+- 用户技能管理
+- 用户列表和搜索
 """
 
 from datetime import datetime, timezone
@@ -28,32 +28,32 @@ logger = structlog.get_logger(__name__)
 
 class UserService:
     """
-    Service for user management operations.
+    用户管理操作的服务类。
 
-    Handles all user-related business logic including account creation,
-    profile updates, and skill management.
+    处理所有与用户相关的业务逻辑，包括账户创建、
+    个人资料更新和技能管理。
     """
 
     async def create_user(self, user_data: UserCreate) -> UserResponse:
         """
-        Create a new user account.
+        创建新用户账户。
 
-        Args:
-            user_data: User registration data
+        参数：
+            user_data: 用户注册数据
 
-        Returns:
-            Created user response
+        返回：
+            创建的用户响应
 
-        Raises:
-            DuplicateResourceException: If email already exists
+        抛出异常：
+            DuplicateResourceException: 如果邮箱已存在
         """
-        # Hash the password
+        # 哈希密码
         hashed = await hash_password(user_data.password)
 
-        # Create user in database
-        # NOTE: In production, this would use the database session
+        # 在数据库中创建用户
+        # 注意：在生产环境中，这将使用数据库会话
         user = UserResponse(
-            id=1,  # Would be auto-generated
+            id=1,  # 将自动生成
             email=user_data.email,
             full_name=user_data.full_name,
             organization=user_data.organization,
@@ -70,30 +70,30 @@ class UserService:
 
     async def get_user_by_id(self, user_id: int) -> Optional[UserResponse]:
         """
-        Get a user by their ID.
+        根据 ID 获取用户。
 
-        Args:
-            user_id: User ID to look up
+        参数：
+            user_id: 要查找的用户 ID
 
-        Returns:
-            UserResponse if found, None otherwise
+        返回：
+            如果找到返回 UserResponse，否则返回 None
         """
-        # NOTE: In production, query database
-        # Placeholder implementation
+        # 注意：在生产环境中，查询数据库
+        # 占位符实现
         return None
 
     async def get_user_by_email(self, email: str) -> Optional[UserResponse]:
         """
-        Get a user by their email address.
+        根据邮箱地址获取用户。
 
-        Args:
-            email: Email to look up
+        参数：
+            email: 要查找的邮箱
 
-        Returns:
-            UserResponse if found, None otherwise
+        返回：
+            如果找到返回 UserResponse，否则返回 None
         """
-        # NOTE: In production, query database
-        # Placeholder implementation
+        # 注意：在生产环境中，查询数据库
+        # 占位符实现
         return None
 
     async def update_user(
@@ -102,45 +102,45 @@ class UserService:
         update_data: UserUpdate,
     ) -> Optional[UserResponse]:
         """
-        Update a user's profile.
+        更新用户个人资料。
 
-        Args:
-            user_id: User ID to update
-            update_data: Fields to update
+        参数：
+            user_id: 要更新的用户 ID
+            update_data: 要更新的字段
 
-        Returns:
-            Updated UserResponse if found
+        返回：
+            如果找到则返回更新后的 UserResponse
         """
-        # NOTE: In production, update database
-        # Placeholder implementation
+        # 注意：在生产环境中，更新数据库
+        # 占位符实现
         logger.info("User updated", user_id=user_id)
         return None
 
     async def get_user_profile(self, user_id: int) -> Optional[UserProfile]:
         """
-        Get a user's full profile with computed fields.
+        获取用户的完整个人资料，包含计算字段。
 
-        Args:
-            user_id: User ID
+        参数：
+            user_id: 用户 ID
 
-        Returns:
-            UserProfile with skills, counts, and scores
+        返回：
+            包含技能、计数和分数的 UserProfile
         """
-        # NOTE: In production, query and compute
-        # Placeholder implementation
+        # 注意：在生产环境中，查询并计算
+        # 占位符实现
         return None
 
     async def get_user_skills(self, user_id: int) -> List[UserSkill]:
         """
-        Get all skills associated with a user.
+        获取与用户关联的所有技能。
 
-        Args:
-            user_id: User ID
+        参数：
+            user_id: 用户 ID
 
-        Returns:
-            List of user skills
+        返回：
+            用户技能列表
         """
-        # NOTE: In production, query database
+        # 注意：在生产环境中，查询数据库
         return []
 
     async def update_user_skills(
@@ -149,28 +149,28 @@ class UserService:
         skills: List[UserSkillUpdate],
     ) -> List[UserSkill]:
         """
-        Update user's skills.
+        更新用户的技能。
 
-        Args:
-            user_id: User ID
-            skills: Skills to add/update
+        参数：
+            user_id: 用户 ID
+            skills: 要添加/更新的技能
 
-        Returns:
-            Updated list of user skills
+        返回：
+            更新后的用户技能列表
         """
         logger.info("User skills updated", user_id=user_id, skill_count=len(skills))
         return []
 
     async def remove_user_skill(self, user_id: int, skill_id: int) -> bool:
         """
-        Remove a skill from user's profile.
+        从用户个人资料中移除技能。
 
-        Args:
-            user_id: User ID
-            skill_id: Skill to remove
+        参数：
+            user_id: 用户 ID
+            skill_id: 要移除的技能
 
-        Returns:
-            True if removed, False if not found
+        返回：
+            如果已移除返回 True，如果未找到返回 False
         """
         logger.info("User skill removed", user_id=user_id, skill_id=skill_id)
         return True
@@ -181,14 +181,14 @@ class UserService:
         extracted_skills: List[dict],
     ) -> List[UserSkill]:
         """
-        Add skills extracted from a resume.
+        添加从简历中提取的技能。
 
-        Args:
-            user_id: User ID
-            extracted_skills: Skills extracted by resume parser
+        参数：
+            user_id: 用户 ID
+            extracted_skills: 简历解析器提取的技能
 
-        Returns:
-            Added skills
+        返回：
+            添加的技能
         """
         logger.info(
             "Skills added from resume",
@@ -205,16 +205,16 @@ class UserService:
         is_active: Optional[bool] = None,
     ) -> Tuple[List[UserResponse], int]:
         """
-        List users with filtering and pagination.
+        列出用户，支持过滤和分页。
 
-        Args:
-            page: Page number
-            page_size: Items per page
-            search: Search query
-            is_active: Filter by active status
+        参数：
+            page: 页码
+            page_size: 每页项数
+            search: 搜索查询
+            is_active: 按活跃状态过滤
 
-        Returns:
-            Tuple of (users, total_count)
+        返回：
+            元组 (用户列表, 总数)
         """
         return [], 0
 
@@ -224,36 +224,36 @@ class UserService:
         is_active: bool,
     ) -> Optional[UserResponse]:
         """
-        Update user's active status.
+        更新用户的活跃状态。
 
-        Args:
-            user_id: User ID
-            is_active: New active status
+        参数：
+            user_id: 用户 ID
+            is_active: 新的活跃状态
 
-        Returns:
-            Updated user
+        返回：
+            更新后的用户
         """
         logger.info("User status updated", user_id=user_id, is_active=is_active)
         return None
 
     async def update_last_login(self, user_id: int) -> None:
         """
-        Update user's last login timestamp.
+        更新用户的最后登录时间戳。
 
-        Args:
-            user_id: User ID
+        参数：
+            user_id: 用户 ID
         """
-        # NOTE: Update database
+        # 注意：更新数据库
         pass
 
     async def change_password(self, user_id: int, new_password: str) -> None:
         """
-        Change user's password.
+        更改用户密码。
 
-        Args:
-            user_id: User ID
-            new_password: New password (will be hashed)
+        参数：
+            user_id: 用户 ID
+            new_password: 新密码（将被哈希）
         """
         hashed = await hash_password(new_password)
-        # NOTE: Update database
+        # 注意：更新数据库
         logger.info("Password changed", user_id=user_id)

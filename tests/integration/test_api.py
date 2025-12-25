@@ -1,7 +1,7 @@
 """
-IMDRS V2.0 API Integration Tests
+IMDRS V2.0 API 集成测试
 
-Integration tests for API endpoints.
+API 端点的集成测试。
 """
 
 import pytest
@@ -10,10 +10,10 @@ from httpx import AsyncClient
 
 @pytest.mark.asyncio
 class TestHealthEndpoint:
-    """Test health check endpoint."""
+    """测试健康检查端点。"""
 
     async def test_health_check(self, async_client: AsyncClient):
-        """Test the health check endpoint returns OK."""
+        """测试健康检查端点返回正常状态。"""
         response = await async_client.get("/api/v1/health")
 
         assert response.status_code == 200
@@ -21,7 +21,7 @@ class TestHealthEndpoint:
         assert data["status"] == "healthy"
 
     async def test_health_check_contains_version(self, async_client: AsyncClient):
-        """Test health check includes version info."""
+        """测试健康检查包含版本信息。"""
         response = await async_client.get("/api/v1/health")
 
         data = response.json()
@@ -30,24 +30,24 @@ class TestHealthEndpoint:
 
 @pytest.mark.asyncio
 class TestAuthEndpoints:
-    """Test authentication endpoints."""
+    """测试认证端点。"""
 
     async def test_register_user(self, async_client: AsyncClient, sample_user: dict):
-        """Test user registration."""
+        """测试用户注册。"""
         response = await async_client.post(
             "/api/v1/auth/register",
             json=sample_user,
         )
 
-        # Should succeed or return conflict if user exists
+        # 应该成功或在用户已存在时返回冲突状态
         assert response.status_code in [201, 409]
 
     async def test_login_user(self, async_client: AsyncClient, sample_user: dict):
-        """Test user login."""
-        # First register
+        """测试用户登录。"""
+        # 首先注册
         await async_client.post("/api/v1/auth/register", json=sample_user)
 
-        # Then login
+        # 然后登录
         response = await async_client.post(
             "/api/v1/auth/login",
             data={
@@ -61,7 +61,7 @@ class TestAuthEndpoints:
         assert "access_token" in data
 
     async def test_login_invalid_credentials(self, async_client: AsyncClient):
-        """Test login with invalid credentials."""
+        """测试使用无效凭据登录。"""
         response = await async_client.post(
             "/api/v1/auth/login",
             data={
@@ -75,10 +75,10 @@ class TestAuthEndpoints:
 
 @pytest.mark.asyncio
 class TestSkillsEndpoints:
-    """Test skills API endpoints."""
+    """测试技能 API 端点。"""
 
     async def test_get_skills(self, async_client: AsyncClient, auth_headers: dict):
-        """Test getting list of skills."""
+        """测试获取技能列表。"""
         response = await async_client.get(
             "/api/v1/skills",
             headers=auth_headers,
@@ -91,7 +91,7 @@ class TestSkillsEndpoints:
     async def test_get_skills_with_pagination(
         self, async_client: AsyncClient, auth_headers: dict
     ):
-        """Test skills pagination."""
+        """测试技能分页功能。"""
         response = await async_client.get(
             "/api/v1/skills?page=1&limit=10",
             headers=auth_headers,
@@ -103,7 +103,7 @@ class TestSkillsEndpoints:
         assert "total" in data
 
     async def test_search_skills(self, async_client: AsyncClient, auth_headers: dict):
-        """Test skill search."""
+        """测试技能搜索功能。"""
         response = await async_client.get(
             "/api/v1/skills?search=machine",
             headers=auth_headers,
@@ -114,10 +114,10 @@ class TestSkillsEndpoints:
 
 @pytest.mark.asyncio
 class TestIndustriesEndpoints:
-    """Test industries API endpoints."""
+    """测试行业 API 端点。"""
 
     async def test_get_industries(self, async_client: AsyncClient, auth_headers: dict):
-        """Test getting list of industries."""
+        """测试获取行业列表。"""
         response = await async_client.get(
             "/api/v1/industries",
             headers=auth_headers,
@@ -130,10 +130,10 @@ class TestIndustriesEndpoints:
 
 @pytest.mark.asyncio
 class TestAnalyticsEndpoints:
-    """Test analytics API endpoints."""
+    """测试分析 API 端点。"""
 
     async def test_get_gap_scores(self, async_client: AsyncClient, auth_headers: dict):
-        """Test getting gap scores."""
+        """测试获取差距分数。"""
         response = await async_client.get(
             "/api/v1/analytics/gap-scores",
             headers=auth_headers,
@@ -142,7 +142,7 @@ class TestAnalyticsEndpoints:
         assert response.status_code == 200
 
     async def test_get_radar_data(self, async_client: AsyncClient, auth_headers: dict):
-        """Test getting radar chart data."""
+        """测试获取雷达图数据。"""
         response = await async_client.get(
             "/api/v1/analytics/radar",
             headers=auth_headers,

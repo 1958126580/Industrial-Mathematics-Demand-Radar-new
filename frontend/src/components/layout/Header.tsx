@@ -1,12 +1,12 @@
 /**
- * IMDRS V2.0 Header Component
+ * IMDRS V2.0 标题栏组件
  *
- * Top navigation bar with:
- * - Mobile menu toggle
- * - Search bar
- * - Theme toggle
- * - Notifications
- * - User menu
+ * 顶部导航栏，包含：
+ * - 移动端菜单切换
+ * - 搜索栏
+ * - 主题切换
+ * - 通知
+ * - 用户菜单
  */
 
 import React, { useState } from 'react';
@@ -33,7 +33,7 @@ interface HeaderProps {
 }
 
 /**
- * Application header with navigation controls.
+ * 带有导航控件的应用标题栏。
  */
 const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
   const navigate = useNavigate();
@@ -45,7 +45,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
 
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
-  // Handle logout
+  // 处理登出
   const handleLogout = async () => {
     await dispatch(logout());
     navigate('/login');
@@ -54,9 +54,9 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
   return (
     <header className="sticky top-0 z-20 h-16 bg-white dark:bg-secondary-800 border-b border-secondary-200 dark:border-secondary-700">
       <div className="flex items-center justify-between h-full px-4 lg:px-6">
-        {/* Left section */}
+        {/* 左侧区域 */}
         <div className="flex items-center gap-4">
-          {/* Mobile menu button */}
+          {/* 移动端菜单按钮 */}
           <button
             onClick={onMenuClick}
             className="lg:hidden p-2 rounded-md hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors"
@@ -65,7 +65,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
             <FiMenu className="w-5 h-5 text-secondary-600 dark:text-secondary-400" />
           </button>
 
-          {/* Search button */}
+          {/* 搜索按钮 */}
           <button
             onClick={() => dispatch(setSearchOpen(true))}
             className="flex items-center gap-2 px-3 py-2 rounded-md bg-secondary-100 dark:bg-secondary-700 text-secondary-500 dark:text-secondary-400 hover:bg-secondary-200 dark:hover:bg-secondary-600 transition-colors"
@@ -78,9 +78,9 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
           </button>
         </div>
 
-        {/* Right section */}
+        {/* 右侧区域 */}
         <div className="flex items-center gap-2">
-          {/* Theme toggle */}
+          {/* 主题切换 */}
           <button
             onClick={() => dispatch(toggleTheme())}
             className="p-2 rounded-md hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors"
@@ -93,7 +93,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
             )}
           </button>
 
-          {/* Notifications */}
+          {/* 通知 */}
           <button
             onClick={() => navigate('/alerts')}
             className="relative p-2 rounded-md hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors"
@@ -107,7 +107,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
             )}
           </button>
 
-          {/* User menu */}
+          {/* 用户菜单 */}
           <div className="relative">
             <button
               onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
@@ -130,17 +130,17 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
               </span>
             </button>
 
-            {/* Dropdown menu */}
+            {/* 下拉菜单 */}
             <AnimatePresence>
               {isUserMenuOpen && (
                 <>
-                  {/* Backdrop */}
+                  {/* 背景遮罩 */}
                   <div
                     className="fixed inset-0 z-10"
                     onClick={() => setIsUserMenuOpen(false)}
                   />
 
-                  {/* Menu */}
+                  {/* 菜单 */}
                   <motion.div
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -148,7 +148,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
                     transition={{ duration: 0.15 }}
                     className="absolute right-0 mt-2 w-56 py-2 bg-white dark:bg-secondary-800 rounded-lg shadow-lg border border-secondary-200 dark:border-secondary-700 z-20"
                   >
-                    {/* User info */}
+                    {/* 用户信息 */}
                     <div className="px-4 py-2 border-b border-secondary-200 dark:border-secondary-700">
                       <p className="text-sm font-medium text-secondary-900 dark:text-secondary-100">
                         {user?.fullName}
@@ -158,7 +158,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
                       </p>
                     </div>
 
-                    {/* Menu items */}
+                    {/* 菜单项 */}
                     <div className="py-1">
                       <button
                         onClick={() => {
@@ -182,7 +182,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
                       </button>
                     </div>
 
-                    {/* Logout */}
+                    {/* 登出 */}
                     <div className="border-t border-secondary-200 dark:border-secondary-700 py-1">
                       <button
                         onClick={() => {

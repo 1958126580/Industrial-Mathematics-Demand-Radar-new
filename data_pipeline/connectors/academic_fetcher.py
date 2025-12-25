@@ -1,13 +1,13 @@
 """
-IMDRS V2.0 Academic Repository Fetcher
+IMDRS V2.0 学术库数据获取器
 
-This module provides API integration for academic repositories.
-Targets: arXiv, CrossRef, Semantic Scholar, institutional repositories.
+该模块提供学术库的 API 集成。
+目标源：arXiv、CrossRef、Semantic Scholar、机构库。
 
-Features:
-- API-based fetching (no scraping)
-- Metadata extraction (authors, abstracts, keywords)
-- Math/applied math subject filtering
+功能：
+- 基于 API 的获取（无爬取）
+- 元数据提取（作者、摘要、关键词）
+- 数学/应用数学主题过滤
 """
 
 from datetime import datetime
@@ -24,13 +24,13 @@ logger = structlog.get_logger(__name__)
 
 class AcademicRepositoryFetcher(BaseConnector):
     """
-    Academic repository fetcher for research papers.
+    用于获取研究论文的学术库数据获取器。
 
-    Uses APIs to fetch paper metadata including titles, abstracts,
-    authors, and keywords from academic sources.
+    使用 API 从学术来源获取论文元数据，包括标题、摘要、
+    作者和关键词。
     """
 
-    # arXiv category codes for mathematics and related fields
+    # arXiv 数学及相关领域的分类代码
     ARXIV_CATEGORIES = [
         "math.NA",  # Numerical Analysis
         "math.OC",  # Optimization and Control
@@ -50,13 +50,13 @@ class AcademicRepositoryFetcher(BaseConnector):
         **kwargs,
     ):
         """
-        Initialize the academic fetcher.
+        初始化学术数据获取器。
 
         Args:
-            sources: List of sources to use (default: ["arxiv", "crossref"])
-            **kwargs: Base connector arguments
+            sources: 要使用的源列表（默认：["arxiv", "crossref"]）
+            **kwargs: 基础连接器参数
         """
-        # Academic APIs are more lenient, but still be respectful
+        # 学术 API 更加宽容，但仍要保持友好
         kwargs.setdefault("rate_limit", settings.ARXIV_API_RATE_LIMIT)
         super().__init__(**kwargs)
 
@@ -71,15 +71,15 @@ class AcademicRepositoryFetcher(BaseConnector):
         **kwargs,
     ) -> AsyncIterator[RawDocument]:
         """
-        Fetch papers from academic repositories.
+        从学术库获取论文。
 
         Args:
-            query: Search query
-            categories: arXiv categories to fetch
-            max_results: Maximum results per source
+            query: 搜索查询
+            categories: 要获取的 arXiv 分类
+            max_results: 每个源的最大结果数
 
         Yields:
-            RawDocument for each paper
+            每篇论文的 RawDocument
         """
         for source in self.sources:
             try:
@@ -103,22 +103,22 @@ class AcademicRepositoryFetcher(BaseConnector):
         max_results: int,
     ) -> AsyncIterator[RawDocument]:
         """
-        Fetch papers from arXiv API.
+        从 arXiv API 获取论文。
 
         Args:
-            query: Search query
-            categories: arXiv categories
-            max_results: Maximum results
+            query: 搜索查询
+            categories: arXiv 分类
+            max_results: 最大结果数
 
         Yields:
-            RawDocument for each paper
+            每篇论文的 RawDocument
         """
         base_url = "http://export.arxiv.org/api/query"
 
-        # Build category query
+        # 构建分类查询
         cat_query = " OR ".join(f"cat:{cat}" for cat in categories)
 
-        # Add search terms if provided
+        # 如果提供了搜索词，则添加
         if query:
             search_query = f"({cat_query}) AND all:{query}"
         else:
@@ -137,10 +137,10 @@ class AcademicRepositoryFetcher(BaseConnector):
         try:
             xml_content = await self._fetch_text(base_url, params=params)
 
-            # Parse XML response
+            # 解析 XML 响应
             root = ET.fromstring(xml_content)
 
-            # arXiv uses Atom namespace
+            # arXiv 使用 Atom 命名空间
             ns = {"atom": "http://www.w3.org/2005/Atom", "arxiv": "http://arxiv.org/schemas/atom"}
 
             for entry in root.findall("atom:entry", ns):
@@ -156,38 +156,38 @@ class AcademicRepositoryFetcher(BaseConnector):
 
     def _parse_arxiv_entry(self, entry: ET.Element, ns: Dict) -> Optional[Dict]:
         """
-        Parse an arXiv entry element.
+        解析 arXiv 条目元素。
 
         Args:
-            entry: XML element
-            ns: Namespace dict
+            entry: XML 元素
+            ns: 命名空间字典
 
         Returns:
-            Parsed paper data
+            解析的论文数据
         """
         try:
-            # Extract ID
+            # 提取 ID
             id_elem = entry.find("atom:id", ns)
             arxiv_id = id_elem.text if id_elem is not None else ""
-            # Extract just the ID part
+            # 仅提取 ID 部分
             arxiv_id = arxiv_id.split("/abs/")[-1] if arxiv_id else ""
 
-            # Extract title
+            # 提取标题
             title_elem = entry.find("atom:title", ns)
             title = title_elem.text.strip() if title_elem is not None else ""
 
-            # Extract abstract
+            # 提取摘要
             summary_elem = entry.find("atom:summary", ns)
             abstract = summary_elem.text.strip() if summary_elem is not None else ""
 
-            # Extract authors
+            # 提取作者
             authors = []
             for author_elem in entry.findall("atom:author", ns):
                 name_elem = author_elem.find("atom:name", ns)
                 if name_elem is not None:
                     authors.append(name_elem.text)
 
-            # Extract categories
+            # 提取分类
             categories = []
             for cat_elem in entry.findall("arxiv:primary_category", ns):
                 categories.append(cat_elem.get("term", ""))
@@ -196,7 +196,7 @@ class AcademicRepositoryFetcher(BaseConnector):
                 if term and term not in categories:
                     categories.append(term)
 
-            # Extract published date
+            # 提取发布日期
             published_elem = entry.find("atom:published", ns)
             published_date = None
             if published_elem is not None:
@@ -207,7 +207,7 @@ class AcademicRepositoryFetcher(BaseConnector):
                 except ValueError:
                     pass
 
-            # Extract URL
+            # 提取 URL
             url = f"https://arxiv.org/abs/{arxiv_id}"
 
             return {
@@ -231,18 +231,18 @@ class AcademicRepositoryFetcher(BaseConnector):
         max_results: int,
     ) -> AsyncIterator[RawDocument]:
         """
-        Fetch papers from CrossRef API.
+        从 CrossRef API 获取论文。
 
         Args:
-            query: Search query
-            max_results: Maximum results
+            query: 搜索查询
+            max_results: 最大结果数
 
         Yields:
-            RawDocument for each paper
+            每篇论文的 RawDocument
         """
         base_url = "https://api.crossref.org/works"
 
-        # Build query for mathematical subjects
+        # 为数学主题构建查询
         search_query = query or "mathematics statistics machine learning"
 
         params = {
@@ -273,33 +273,33 @@ class AcademicRepositoryFetcher(BaseConnector):
 
     def _parse_crossref_item(self, item: Dict) -> Optional[Dict]:
         """
-        Parse a CrossRef work item.
+        解析 CrossRef 工作项。
 
         Args:
-            item: CrossRef work dict
+            item: CrossRef 工作字典
 
         Returns:
-            Parsed paper data
+            解析的论文数据
         """
         try:
-            # Extract DOI
+            # 提取 DOI
             doi = item.get("DOI", "")
 
-            # Extract title
+            # 提取标题
             titles = item.get("title", [])
             title = titles[0] if titles else ""
 
-            # Extract abstract
+            # 提取摘要
             abstract = item.get("abstract", "")
 
-            # Extract authors
+            # 提取作者
             authors = []
             for author in item.get("author", []):
                 name = f"{author.get('given', '')} {author.get('family', '')}".strip()
                 if name:
                     authors.append(name)
 
-            # Extract published date
+            # 提取发布日期
             published_date = None
             date_parts = item.get("published-print", {}).get("date-parts", [[]])
             if date_parts and date_parts[0]:
@@ -312,10 +312,10 @@ class AcademicRepositoryFetcher(BaseConnector):
                 except (ValueError, IndexError):
                     pass
 
-            # Extract URL
+            # 提取 URL
             url = f"https://doi.org/{doi}" if doi else ""
 
-            # Extract subjects/keywords
+            # 提取主题/关键词
             subjects = item.get("subject", [])
 
             return {
@@ -336,15 +336,15 @@ class AcademicRepositoryFetcher(BaseConnector):
 
     def normalize(self, raw_data: Any) -> RawDocument:
         """
-        Normalize paper data to RawDocument format.
+        将论文数据标准化为 RawDocument 格式。
 
         Args:
-            raw_data: Parsed paper data dict
+            raw_data: 解析的论文数据字典
 
         Returns:
-            Normalized RawDocument
+            标准化的 RawDocument
         """
-        # Build content from title, abstract, and authors
+        # 从标题、摘要和作者构建内容
         content = f"{raw_data.get('title', '')}\n\n"
 
         authors = raw_data.get("authors", [])
@@ -353,7 +353,7 @@ class AcademicRepositoryFetcher(BaseConnector):
 
         content += raw_data.get("abstract", "")
 
-        # Determine source ID
+        # 确定源 ID
         source_id = raw_data.get("doi") or raw_data.get("arxiv_id", "")
 
         return RawDocument(

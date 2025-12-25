@@ -1,17 +1,17 @@
 /**
- * IMDRS V2.0 Alerts Redux Slice
+ * IMDRS V2.0 提醒 Redux Slice
  *
- * Manages alert notifications state including:
- * - Alert CRUD operations
- * - Alert triggers and conditions
- * - Notification preferences
+ * 管理提醒通知状态，包括：
+ * - 提醒 CRUD 操作
+ * - 提醒触发器和条件
+ * - 通知偏好设置
  */
 
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { alertsService } from '@/services/api/alertsService';
 import type { Alert, AlertCreate, AlertNotification } from '@/types';
 
-// Alerts state interface
+// Alerts state 接口
 interface AlertsState {
   items: Alert[];
   notifications: AlertNotification[];
@@ -20,7 +20,7 @@ interface AlertsState {
   error: string | null;
 }
 
-// Initial state
+// 初始状态
 const initialState: AlertsState = {
   items: [],
   notifications: [],
@@ -29,10 +29,10 @@ const initialState: AlertsState = {
   error: null,
 };
 
-// Async thunks
+// Async thunk
 
 /**
- * Fetch user's alerts.
+ * 获取用户的提醒。
  */
 export const fetchAlerts = createAsyncThunk(
   'alerts/fetchAlerts',
@@ -49,7 +49,7 @@ export const fetchAlerts = createAsyncThunk(
 );
 
 /**
- * Create new alert.
+ * 创建新提醒。
  */
 export const createAlert = createAsyncThunk(
   'alerts/createAlert',
@@ -66,7 +66,7 @@ export const createAlert = createAsyncThunk(
 );
 
 /**
- * Update alert.
+ * 更新提醒。
  */
 export const updateAlert = createAsyncThunk(
   'alerts/updateAlert',
@@ -83,7 +83,7 @@ export const updateAlert = createAsyncThunk(
 );
 
 /**
- * Delete alert.
+ * 删除提醒。
  */
 export const deleteAlert = createAsyncThunk(
   'alerts/deleteAlert',
@@ -100,7 +100,7 @@ export const deleteAlert = createAsyncThunk(
 );
 
 /**
- * Toggle alert enabled/disabled.
+ * 切换提醒启用/禁用状态。
  */
 export const toggleAlert = createAsyncThunk(
   'alerts/toggleAlert',
@@ -117,7 +117,7 @@ export const toggleAlert = createAsyncThunk(
 );
 
 /**
- * Fetch alert notifications.
+ * 获取提醒通知。
  */
 export const fetchNotifications = createAsyncThunk(
   'alerts/fetchNotifications',
@@ -134,7 +134,7 @@ export const fetchNotifications = createAsyncThunk(
 );
 
 /**
- * Mark notification as read.
+ * 将通知标记为已读。
  */
 export const markNotificationRead = createAsyncThunk(
   'alerts/markNotificationRead',
@@ -151,7 +151,7 @@ export const markNotificationRead = createAsyncThunk(
 );
 
 /**
- * Mark all notifications as read.
+ * 将所有通知标记为已读。
  */
 export const markAllNotificationsRead = createAsyncThunk(
   'alerts/markAllNotificationsRead',
@@ -172,20 +172,20 @@ const alertsSlice = createSlice({
   name: 'alerts',
   initialState,
   reducers: {
-    // Add notification (for real-time updates)
+    // 添加通知（用于实时更新）
     addNotification: (state, action: PayloadAction<AlertNotification>) => {
       state.notifications.unshift(action.payload);
       if (!action.payload.isRead) {
         state.unreadCount += 1;
       }
     },
-    // Clear error
+    // 清除错误
     clearError: (state) => {
       state.error = null;
     },
   },
   extraReducers: (builder) => {
-    // Fetch alerts
+    // 获取提醒
     builder
       .addCase(fetchAlerts.pending, (state) => {
         state.isLoading = true;
@@ -200,7 +200,7 @@ const alertsSlice = createSlice({
         state.error = action.payload as string;
       });
 
-    // Create alert
+    // 创建提醒
     builder
       .addCase(createAlert.pending, (state) => {
         state.isLoading = true;
@@ -214,7 +214,7 @@ const alertsSlice = createSlice({
         state.error = action.payload as string;
       });
 
-    // Update alert
+    // 更新提醒
     builder
       .addCase(updateAlert.fulfilled, (state, action) => {
         const index = state.items.findIndex(
@@ -225,13 +225,13 @@ const alertsSlice = createSlice({
         }
       });
 
-    // Delete alert
+    // 删除提醒
     builder
       .addCase(deleteAlert.fulfilled, (state, action) => {
         state.items = state.items.filter((a) => a.id !== action.payload);
       });
 
-    // Toggle alert
+    // 切换提醒
     builder
       .addCase(toggleAlert.fulfilled, (state, action) => {
         const index = state.items.findIndex(
@@ -242,7 +242,7 @@ const alertsSlice = createSlice({
         }
       });
 
-    // Fetch notifications
+    // 获取通知
     builder
       .addCase(fetchNotifications.pending, (state) => {
         state.isLoading = true;
@@ -259,7 +259,7 @@ const alertsSlice = createSlice({
         state.error = action.payload as string;
       });
 
-    // Mark notification read
+    // 标记通知为已读
     builder
       .addCase(markNotificationRead.fulfilled, (state, action) => {
         const notification = state.notifications.find(
@@ -271,7 +271,7 @@ const alertsSlice = createSlice({
         }
       });
 
-    // Mark all notifications read
+    // 标记所有通知为已读
     builder
       .addCase(markAllNotificationsRead.fulfilled, (state) => {
         state.notifications.forEach((n) => {

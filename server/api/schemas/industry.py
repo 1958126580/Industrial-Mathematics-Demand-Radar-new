@@ -1,14 +1,14 @@
 """
-IMDRS V2.0 Industry Schemas
+IMDRS V2.0 行业 Schemas
 
-This module defines Pydantic models for industry sector entities:
-- Industry creation and updates
-- Industry responses with demand metrics
-- Industry filtering
-- Industry skill requirements
+本模块定义了行业部门实体的 Pydantic 模型:
+- 行业创建和更新
+- 带需求指标的行业响应
+- 行业过滤
+- 行业技能需求
 
-Industries represent sectors of the economy that have demand for
-mathematical skills (e.g., FinTech, Biotech, Manufacturing).
+行业代表对数学技能有需求的经济部门
+(例如,金融科技、生物技术、制造业)。
 """
 
 from datetime import datetime
@@ -20,10 +20,10 @@ from pydantic import BaseModel, Field
 
 class IndustrySector(str, Enum):
     """
-    Major industry sector classification.
+    主要行业部门分类。
 
-    Aligned with NAICS (North American Industry Classification System)
-    with additions for emerging technology sectors.
+    与 NAICS(北美行业分类系统)保持一致,
+    并增加了新兴技术部门。
     """
 
     FINTECH = "fintech"
@@ -57,54 +57,54 @@ class IndustrySector(str, Enum):
 
 class IndustryBase(BaseModel):
     """
-    Base industry schema with common fields.
+    具有公共字段的基础行业 schema。
     """
 
     name: str = Field(
         min_length=2,
         max_length=200,
-        description="Industry name",
+        description="行业名称",
         examples=["Financial Technology"],
     )
     sector: IndustrySector = Field(
-        description="Industry sector classification",
+        description="行业部门分类",
         examples=[IndustrySector.FINTECH],
     )
     description: Optional[str] = Field(
         default=None,
         max_length=2000,
-        description="Detailed industry description",
+        description="详细的行业描述",
         examples=["Technology-driven financial services including payments, lending, etc."],
     )
     aliases: Optional[List[str]] = Field(
         default=None,
         max_length=10,
-        description="Alternative names for the industry",
+        description="行业的别名",
         examples=[["FinTech", "Financial Services Technology"]],
     )
     parent_industry_id: Optional[int] = Field(
         default=None,
-        description="ID of parent industry for hierarchical organization",
+        description="用于层次组织的父行业 ID",
     )
     keywords: Optional[List[str]] = Field(
         default=None,
         max_length=20,
-        description="Related keywords for search and matching",
+        description="用于搜索和匹配的相关关键词",
         examples=[["payments", "blockchain", "digital banking"]],
     )
     geographic_focus: Optional[List[str]] = Field(
         default=None,
         max_length=20,
-        description="Geographic regions where industry is prominent",
+        description="行业突出的地理区域",
         examples=[["North America", "Europe", "Asia Pacific"]],
     )
 
 
 class IndustryCreate(IndustryBase):
     """
-    Industry creation schema.
+    行业创建 schema。
 
-    Used when adding a new industry to the system.
+    用于向系统添加新行业。
     """
 
     class Config:
@@ -121,48 +121,48 @@ class IndustryCreate(IndustryBase):
 
 class IndustryUpdate(BaseModel):
     """
-    Industry update schema.
+    行业更新 schema。
 
-    All fields are optional - only provided fields will be updated.
+    所有字段都是可选的 - 只会更新提供的字段。
     """
 
     name: Optional[str] = Field(
         default=None,
         min_length=2,
         max_length=200,
-        description="Updated industry name",
+        description="更新的行业名称",
     )
     sector: Optional[IndustrySector] = Field(
         default=None,
-        description="Updated sector",
+        description="更新的部门",
     )
     description: Optional[str] = Field(
         default=None,
         max_length=2000,
-        description="Updated description",
+        description="更新的描述",
     )
     aliases: Optional[List[str]] = Field(
         default=None,
         max_length=10,
-        description="Updated aliases",
+        description="更新的别名",
     )
     parent_industry_id: Optional[int] = Field(
         default=None,
-        description="Updated parent industry ID",
+        description="更新的父行业 ID",
     )
     keywords: Optional[List[str]] = Field(
         default=None,
         max_length=20,
-        description="Updated keywords",
+        description="更新的关键词",
     )
     geographic_focus: Optional[List[str]] = Field(
         default=None,
         max_length=20,
-        description="Updated geographic focus",
+        description="更新的地理重点",
     )
     is_active: Optional[bool] = Field(
         default=None,
-        description="Whether the industry is active",
+        description="行业是否活跃",
     )
 
     class Config:
@@ -176,91 +176,91 @@ class IndustryUpdate(BaseModel):
 
 class IndustrySkillDemand(BaseModel):
     """
-    Skill demand within an industry.
+    行业内的技能需求。
 
-    Represents the demand for a specific skill in an industry context.
+    表示行业背景下对特定技能的需求。
     """
 
     skill_id: int = Field(
-        description="Skill identifier",
+        description="技能标识符",
     )
     skill_name: str = Field(
-        description="Skill name",
+        description="技能名称",
         examples=["Machine Learning"],
     )
     demand_score: float = Field(
         ge=0,
         le=100,
-        description="Demand score for this skill in this industry",
+        description="该行业中该技能的需求分数",
         examples=[85.0],
     )
     gap_score: float = Field(
         ge=0,
         le=100,
-        description="Demand-supply gap score",
+        description="需求-供给差距分数",
         examples=[72.5],
     )
     trend: str = Field(
-        description="Trend direction",
+        description="趋势方向",
         examples=["rising"],
     )
     job_count: int = Field(
         ge=0,
-        description="Number of jobs requiring this skill",
+        description="需要该技能的职位数量",
         examples=[250],
     )
 
 
 class IndustryResponse(IndustryBase):
     """
-    Industry response schema.
+    行业响应 schema。
 
-    Returned when fetching industry information.
-    Includes metadata and demand statistics.
+    获取行业信息时返回。
+    包括元数据和需求统计。
     """
 
     id: int = Field(
-        description="Unique industry identifier",
+        description="唯一行业标识符",
         examples=[1],
     )
     is_active: bool = Field(
         default=True,
-        description="Whether the industry is active",
+        description="行业是否活跃",
     )
     company_count: int = Field(
         default=0,
         ge=0,
-        description="Number of companies in this industry",
+        description="该行业的公司数量",
         examples=[150],
     )
     job_posting_count: int = Field(
         default=0,
         ge=0,
-        description="Total job postings in this industry",
+        description="该行业的职位发布总数",
         examples=[2500],
     )
     average_skill_gap: float = Field(
         default=0.0,
         ge=0,
         le=100,
-        description="Average skill gap score across all skills",
+        description="所有技能的平均技能差距分数",
         examples=[45.5],
     )
     top_skills: Optional[List[IndustrySkillDemand]] = Field(
         default=None,
-        description="Top demanded skills in this industry",
+        description="该行业需求最高的技能",
     )
     growth_rate: Optional[float] = Field(
         default=None,
-        description="Industry growth rate (percentage)",
+        description="行业增长率(百分比)",
         examples=[15.5],
     )
     created_at: datetime = Field(
-        description="Creation timestamp",
+        description="创建时间戳",
     )
     updated_at: Optional[datetime] = Field(
         default=None,
-        description="Last update timestamp",
+        description="最后更新时间戳",
     )
 
     class Config:
@@ -283,62 +283,62 @@ class IndustryResponse(IndustryBase):
 
 class IndustryFilter(BaseModel):
     """
-    Industry filtering parameters.
+    行业过滤参数。
     """
 
     sector: Optional[IndustrySector] = Field(
         default=None,
-        description="Filter by sector",
+        description="按部门过滤",
     )
     min_company_count: Optional[int] = Field(
         default=None,
         ge=0,
-        description="Minimum number of companies",
+        description="最少公司数量",
     )
     min_job_count: Optional[int] = Field(
         default=None,
         ge=0,
-        description="Minimum number of job postings",
+        description="最少职位发布数量",
     )
     geographic_focus: Optional[str] = Field(
         default=None,
-        description="Filter by geographic region",
+        description="按地理区域过滤",
     )
     search_query: Optional[str] = Field(
         default=None,
         max_length=200,
-        description="Text search in name, description",
+        description="在名称、描述中进行文本搜索",
     )
     is_active: Optional[bool] = Field(
         default=True,
-        description="Filter by active status",
+        description="按活跃状态过滤",
     )
 
 
 class IndustryDetailResponse(IndustryResponse):
     """
-    Detailed industry response with full skill analysis.
+    带完整技能分析的详细行业响应。
 
-    Extended schema for industry detail pages with complete
-    skill demand breakdown and related entities.
+    扩展的 schema,用于行业详情页面,
+    包含完整的技能需求细分和相关实体。
     """
 
     all_skills: Optional[List[IndustrySkillDemand]] = Field(
         default=None,
-        description="All skills with demand in this industry",
+        description="该行业需求的所有技能",
     )
     related_industries: Optional[List[int]] = Field(
         default=None,
-        description="IDs of related industries",
+        description="相关行业的 ID",
     )
     top_companies: Optional[List[dict]] = Field(
         default=None,
-        description="Top companies in this industry",
+        description="该行业的顶级公司",
         examples=[[{"id": 1, "name": "TechCorp", "job_count": 50}]],
     )
     skill_category_breakdown: Optional[dict] = Field(
         default=None,
-        description="Demand by skill category",
+        description="按技能类别的需求",
         examples=[
             {
                 "machine_learning": 35.0,
@@ -350,7 +350,7 @@ class IndustryDetailResponse(IndustryResponse):
     )
     trend_history: Optional[List[dict]] = Field(
         default=None,
-        description="Historical demand trend data",
+        description="历史需求趋势数据",
     )
 
     class Config:
@@ -359,24 +359,24 @@ class IndustryDetailResponse(IndustryResponse):
 
 class IndustryComparisonRequest(BaseModel):
     """
-    Request schema for comparing multiple industries.
+    比较多个行业的请求 schema。
     """
 
     industry_ids: List[int] = Field(
         min_length=2,
         max_length=10,
-        description="List of industry IDs to compare (2-10)",
+        description="要比较的行业 ID 列表(2-10个)",
     )
     skill_ids: Optional[List[int]] = Field(
         default=None,
         max_length=20,
-        description="Specific skills to compare across industries",
+        description="要跨行业比较的特定技能",
     )
     time_range_days: int = Field(
         default=365,
         ge=30,
         le=1825,
-        description="Time range for comparison (30-1825 days)",
+        description="比较的时间范围(30-1825天)",
     )
 
     class Config:

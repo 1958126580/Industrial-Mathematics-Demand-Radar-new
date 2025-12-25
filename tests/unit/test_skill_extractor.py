@@ -1,7 +1,7 @@
 """
-IMDRS V2.0 Skill Extractor Tests
+IMDRS V2.0 技能提取器测试
 
-Unit tests for the NLP skill extraction module.
+NLP 技能提取模块的单元测试。
 """
 
 import pytest
@@ -9,15 +9,15 @@ from ml_models.nlp.skill_extractor import SkillEntityExtractor, ExtractedSkill
 
 
 class TestSkillPatternMatching:
-    """Test skill extraction via pattern matching."""
+    """测试通过模式匹配进行技能提取。"""
 
     @pytest.fixture
     def extractor(self):
-        """Create a skill extractor instance."""
+        """创建技能提取器实例。"""
         return SkillEntityExtractor(use_spacy=False, use_embeddings=False)
 
     def test_extract_machine_learning(self, extractor):
-        """Test extraction of machine learning skills."""
+        """测试机器学习技能的提取。"""
         text = "We are looking for candidates with machine learning experience."
         skills = extractor.extract(text)
 
@@ -26,7 +26,7 @@ class TestSkillPatternMatching:
         assert "machine learning" in skill_texts
 
     def test_extract_multiple_skills(self, extractor):
-        """Test extraction of multiple skills."""
+        """测试多个技能的提取。"""
         text = """
         Required skills: machine learning, deep learning, statistics,
         linear algebra, and Python programming experience.
@@ -39,18 +39,18 @@ class TestSkillPatternMatching:
         assert "deep learning" in skill_texts
 
     def test_extract_empty_text(self, extractor):
-        """Test extraction from empty text."""
+        """测试从空文本中提取。"""
         skills = extractor.extract("")
         assert skills == []
 
     def test_extract_no_skills(self, extractor):
-        """Test extraction from text without skills."""
+        """测试从不包含技能的文本中提取。"""
         text = "The weather is nice today."
         skills = extractor.extract(text)
         assert len(skills) == 0
 
     def test_extraction_confidence(self, extractor):
-        """Test that extracted skills have confidence scores."""
+        """测试提取的技能具有置信度分数。"""
         text = "Experience with neural network architectures required."
         skills = extractor.extract(text)
 
@@ -58,7 +58,7 @@ class TestSkillPatternMatching:
             assert 0 <= skill.confidence <= 1
 
     def test_extraction_positions(self, extractor):
-        """Test that extracted skills have valid positions."""
+        """测试提取的技能具有有效的位置信息。"""
         text = "Looking for machine learning expert."
         skills = extractor.extract(text)
 
@@ -69,11 +69,11 @@ class TestSkillPatternMatching:
 
 
 class TestSkillTermMatching:
-    """Test skill extraction via term matching."""
+    """测试通过术语匹配进行技能提取。"""
 
     @pytest.fixture
     def extractor(self):
-        """Create a skill extractor instance."""
+        """创建技能提取器实例。"""
         return SkillEntityExtractor(
             use_spacy=False,
             use_embeddings=False,
@@ -81,7 +81,7 @@ class TestSkillTermMatching:
         )
 
     def test_exact_term_match(self, extractor):
-        """Test exact term matching."""
+        """测试精确术语匹配。"""
         text = "Proficiency in Python is required."
         skills = extractor.extract(text)
 
@@ -89,27 +89,27 @@ class TestSkillTermMatching:
         assert "Python Programming" in skill_names
 
     def test_case_insensitive_match(self, extractor):
-        """Test case-insensitive matching."""
+        """测试不区分大小写的匹配。"""
         text = "PYTHON and SQL skills needed."
         skills = extractor.extract(text)
 
         assert len(skills) >= 1
 
     def test_word_boundary_matching(self, extractor):
-        """Test that word boundaries are respected."""
+        """测试单词边界是否被正确识别。"""
         text = "optimization_tool is a Python package."
         skills = extractor.extract(text)
 
-        # Should match "Python" but not "optimization" as part of compound word
+        # 应该匹配 "Python" 但不匹配复合词中的 "optimization"
         skill_texts = [s.text.lower() for s in skills]
         assert "python" in skill_texts
 
 
 class TestExtractedSkillDataclass:
-    """Test ExtractedSkill dataclass."""
+    """测试 ExtractedSkill 数据类。"""
 
     def test_create_extracted_skill(self):
-        """Test creating an ExtractedSkill instance."""
+        """测试创建 ExtractedSkill 实例。"""
         skill = ExtractedSkill(
             text="machine learning",
             start=0,
@@ -126,7 +126,7 @@ class TestExtractedSkillDataclass:
         assert skill.skill_name == "Machine Learning"
 
     def test_default_values(self):
-        """Test default values in ExtractedSkill."""
+        """测试 ExtractedSkill 中的默认值。"""
         skill = ExtractedSkill(
             text="test",
             start=0,

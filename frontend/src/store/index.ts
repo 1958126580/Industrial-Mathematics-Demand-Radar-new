@@ -1,11 +1,11 @@
 /**
- * IMDRS V2.0 Redux Store Configuration
+ * IMDRS V2.0 Redux Store 配置
  *
- * Configures the Redux store with:
- * - Multiple feature slices
+ * 配置 Redux store，包含：
+ * - 多个功能 slice
  * - Redux Toolkit middleware
- * - DevTools integration
- * - Type-safe dispatch and selectors
+ * - DevTools 集成
+ * - 类型安全的 dispatch 和 selector
  */
 
 import { configureStore, combineReducers } from '@reduxjs/toolkit';
@@ -18,7 +18,7 @@ import uiReducer from './slices/uiSlice';
 import workspacesReducer from './slices/workspacesSlice';
 import alertsReducer from './slices/alertsSlice';
 
-// Combine all reducers
+// 合并所有 reducer
 const rootReducer = combineReducers({
   auth: authReducer,
   skills: skillsReducer,
@@ -29,13 +29,13 @@ const rootReducer = combineReducers({
   alerts: alertsReducer,
 });
 
-// Configure the store
+// 配置 store
 export const store = configureStore({
   reducer: rootReducer,
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       serializableCheck: {
-        // Ignore non-serializable values in specific paths
+        // 忽略特定路径中的非序列化值
         ignoredActions: ['auth/setUser', 'analytics/setForecast'],
         ignoredPaths: ['analytics.forecast.dates'],
       },
@@ -43,6 +43,6 @@ export const store = configureStore({
   devTools: process.env.NODE_ENV !== 'production',
 });
 
-// Export types for TypeScript
+// 导出 TypeScript 类型
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;

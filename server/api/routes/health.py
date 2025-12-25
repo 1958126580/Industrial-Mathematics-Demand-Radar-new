@@ -1,14 +1,13 @@
 """
-IMDRS V2.0 Health Check Routes
+IMDRS V2.0 健康检查路由
 
-This module provides health check endpoints for monitoring and load balancer
-integration. These endpoints are unauthenticated and designed to be called
-frequently by infrastructure components.
+本模块提供健康检查 endpoint，用于监控和负载均衡器集成。
+这些 endpoint 不需要身份验证，设计为可被基础设施组件频繁调用。
 
 Endpoints:
-- GET /health: Basic health check
-- GET /health/ready: Readiness probe (checks dependencies)
-- GET /health/live: Liveness probe (simple alive check)
+- GET /health: 基本健康检查
+- GET /health/ready: 就绪探针（检查依赖项）
+- GET /health/live: 存活探针（简单存活检查）
 """
 
 import time
@@ -22,55 +21,55 @@ from server.api.schemas.common import HealthResponse
 
 logger = structlog.get_logger(__name__)
 
-# Create router without prefix (added in main.py)
+# 创建 router，不带前缀（在 main.py 中添加）
 router = APIRouter()
 
 
 @router.get(
     "/health",
     response_model=HealthResponse,
-    summary="Health Check",
-    description="Comprehensive health check including dependency status",
+    summary="健康检查",
+    description="包括依赖项状态的综合健康检查",
     responses={
-        200: {"description": "Service is healthy"},
-        503: {"description": "Service is unhealthy"},
+        200: {"description": "服务健康"},
+        503: {"description": "服务不健康"},
     },
 )
 async def health_check() -> HealthResponse:
     """
-    Perform a comprehensive health check of all system components.
+    执行所有系统组件的综合健康检查。
 
-    This endpoint checks the health of:
-    - Database connection
-    - Redis connection
-    - Elasticsearch connection
+    此 endpoint 检查以下组件的健康状态：
+    - 数据库连接
+    - Redis 连接
+    - Elasticsearch 连接
 
     Returns:
-        HealthResponse with overall status and individual service statuses
+        包含总体状态和各个服务状态的 HealthResponse
     """
     services = {}
     overall_healthy = True
 
-    # Check database connection
+    # 检查数据库连接
     db_status = await check_database_health()
     services["database"] = db_status
     if db_status["status"] != "healthy":
         overall_healthy = False
 
-    # Check Redis connection
+    # 检查 Redis 连接
     redis_status = await check_redis_health()
     services["redis"] = redis_status
     if redis_status["status"] != "healthy":
-        # Redis being down is degraded, not unhealthy
+        # Redis 不可用属于降级，而非不健康
         if db_status["status"] == "healthy":
-            overall_healthy = True  # Still operational
+            overall_healthy = True  # 仍可运行
 
-    # Check Elasticsearch connection
+    # 检查 Elasticsearch 连接
     es_status = await check_elasticsearch_health()
     services["elasticsearch"] = es_status
-    # Elasticsearch being down is degraded, not critical
+    # Elasticsearch 不可用属于降级，非致命
 
-    # Determine overall status
+    # 确定总体状态
     if overall_healthy:
         overall_status = "healthy"
     elif services["database"]["status"] == "healthy":
@@ -88,27 +87,27 @@ async def health_check() -> HealthResponse:
 
 @router.get(
     "/health/ready",
-    summary="Readiness Probe",
-    description="Kubernetes readiness probe - checks if service can accept traffic",
+    summary="就绪探针",
+    description="Kubernetes 就绪探针 - 检查服务是否可以接受流量",
     responses={
-        200: {"description": "Service is ready"},
-        503: {"description": "Service is not ready"},
+        200: {"description": "服务就绪"},
+        503: {"description": "服务未就绪"},
     },
 )
 async def readiness_probe(response: Response) -> dict:
     """
-    Kubernetes readiness probe.
+    Kubernetes 就绪探针。
 
-    Checks if the service is ready to accept traffic. Returns 503 if
-    critical dependencies (database) are unavailable.
+    检查服务是否准备好接受流量。如果关键依赖项（数据库）
+    不可用，返回 503。
 
     Args:
-        response: FastAPI response object for setting status code
+        response: FastAPI response 对象，用于设置状态码
 
     Returns:
-        Dict with ready status
+        包含就绪状态的字典
     """
-    # Check database - required for readiness
+    # 检查数据库 - 就绪所必需
     db_status = await check_database_health()
 
     if db_status["status"] != "healthy":
@@ -127,21 +126,21 @@ async def readiness_probe(response: Response) -> dict:
 
 @router.get(
     "/health/live",
-    summary="Liveness Probe",
-    description="Kubernetes liveness probe - checks if service is running",
+    summary="存活探针",
+    description="Kubernetes 存活探针 - 检查服务是否运行中",
     responses={
-        200: {"description": "Service is alive"},
+        200: {"description": "服务存活"},
     },
 )
 async def liveness_probe() -> dict:
     """
-    Kubernetes liveness probe.
+    Kubernetes 存活探针。
 
-    Simple check that the service is running and can respond to requests.
-    This should always return 200 unless the process is completely stuck.
+    简单检查服务是否正在运行并且可以响应请求。
+    除非进程完全卡死，否则应该始终返回 200。
 
     Returns:
-        Dict with alive status
+        包含存活状态的字典
     """
     return {
         "alive": True,
@@ -151,15 +150,15 @@ async def liveness_probe() -> dict:
 
 @router.get(
     "/health/version",
-    summary="Version Information",
-    description="Get application version and build information",
+    summary="版本信息",
+    description="获取应用程序版本和构建信息",
 )
 async def version_info() -> dict:
     """
-    Get application version and build information.
+    获取应用程序版本和构建信息。
 
     Returns:
-        Dict with version details
+        包含版本详情的字典
     """
     return {
         "name": settings.APP_NAME,
@@ -171,26 +170,26 @@ async def version_info() -> dict:
 
 
 # =============================================================================
-# Health Check Helper Functions
+# 健康检查辅助函数
 # =============================================================================
 
 
 async def check_database_health() -> dict:
     """
-    Check PostgreSQL database connectivity and latency.
+    检查 PostgreSQL 数据库连接性和延迟。
 
     Returns:
-        Dict with status, latency, and any error details
+        包含状态、延迟和任何错误详情的字典
     """
     try:
         from server.api.services.database import get_database
 
         start_time = time.perf_counter()
 
-        # Attempt to get database connection and run a simple query
+        # 尝试获取数据库连接并运行简单查询
         db = await get_database()
         if db is not None:
-            # Execute a simple query to verify connection
+            # 执行简单查询验证连接
             await db.execute("SELECT 1")
 
             latency_ms = (time.perf_counter() - start_time) * 1000
@@ -215,10 +214,10 @@ async def check_database_health() -> dict:
 
 async def check_redis_health() -> dict:
     """
-    Check Redis connectivity and latency.
+    检查 Redis 连接性和延迟。
 
     Returns:
-        Dict with status, latency, and any error details
+        包含状态、延迟和任何错误详情的字典
     """
     try:
         from server.api.services.cache import get_redis
@@ -252,10 +251,10 @@ async def check_redis_health() -> dict:
 
 async def check_elasticsearch_health() -> dict:
     """
-    Check Elasticsearch connectivity and cluster health.
+    检查 Elasticsearch 连接性和集群健康。
 
     Returns:
-        Dict with status, cluster health, and any error details
+        包含状态、集群健康和任何错误详情的字典
     """
     try:
         from server.api.services.search import get_elasticsearch
@@ -264,7 +263,7 @@ async def check_elasticsearch_health() -> dict:
 
         es = await get_elasticsearch()
         if es is not None:
-            # Check cluster health
+            # 检查集群健康
             health = await es.cluster.health()
 
             latency_ms = (time.perf_counter() - start_time) * 1000

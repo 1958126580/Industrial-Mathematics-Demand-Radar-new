@@ -1,18 +1,17 @@
 """
 IMDRS V2.0 Search Service
 
-This module provides Elasticsearch integration for full-text search
-and aggregations. It handles:
-- Index management
-- Document indexing
-- Full-text search with highlighting
-- Aggregations for analytics
+本模块提供 Elasticsearch 集成以支持全文搜索和聚合。主要功能包括：
+- 索引管理
+- 文档索引
+- 带高亮的全文搜索
+- 用于分析的聚合
 
-Usage:
-    # Initialize at startup
+使用方法：
+    # 启动时初始化
     await init_elasticsearch()
 
-    # Use in services
+    # 在服务中使用
     es = await get_elasticsearch()
     results = await es.search(index="skills", query=...)
 """
@@ -26,10 +25,10 @@ from server.config import settings
 
 logger = structlog.get_logger(__name__)
 
-# Global Elasticsearch client
+# 全局 Elasticsearch 客户端
 _es_client: Optional[AsyncElasticsearch] = None
 
-# Index configurations
+# 索引配置
 INDEX_SETTINGS = {
     "analysis": {
         "analyzer": {
@@ -60,10 +59,10 @@ INDEX_SETTINGS = {
 
 async def init_elasticsearch() -> None:
     """
-    Initialize the Elasticsearch connection.
+    初始化 Elasticsearch 连接。
 
-    Creates a client and verifies connectivity.
-    Should be called once at application startup.
+    创建客户端并验证连接性。
+    应该在应用启动时调用一次。
     """
     global _es_client
 
@@ -73,13 +72,13 @@ async def init_elasticsearch() -> None:
     )
 
     try:
-        # Create Elasticsearch client
+        # 创建 Elasticsearch 客户端
         client_kwargs = {
             "hosts": [settings.ELASTICSEARCH_URL],
             "request_timeout": settings.ELASTICSEARCH_TIMEOUT,
         }
 
-        # Add authentication if configured
+        # 如果配置了认证信息则添加
         if settings.ELASTICSEARCH_USERNAME and settings.ELASTICSEARCH_PASSWORD:
             client_kwargs["basic_auth"] = (
                 settings.ELASTICSEARCH_USERNAME,
@@ -88,7 +87,7 @@ async def init_elasticsearch() -> None:
 
         _es_client = AsyncElasticsearch(**client_kwargs)
 
-        # Test the connection
+        # 测试连接
         info = await _es_client.info()
         logger.info(
             "Elasticsearch connection initialized",
@@ -96,7 +95,7 @@ async def init_elasticsearch() -> None:
             version=info.get("version", {}).get("number"),
         )
 
-        # Ensure indices exist
+        # 确保索引存在
         await ensure_indices()
 
     except Exception as e:
@@ -109,7 +108,7 @@ async def init_elasticsearch() -> None:
 
 async def close_elasticsearch() -> None:
     """
-    Close the Elasticsearch connection.
+    关闭 Elasticsearch 连接。
     """
     global _es_client
 
@@ -121,17 +120,17 @@ async def close_elasticsearch() -> None:
 
 async def get_elasticsearch() -> Optional[AsyncElasticsearch]:
     """
-    Get the Elasticsearch client.
+    获取 Elasticsearch 客户端。
 
-    Returns:
-        Elasticsearch client if available, None otherwise
+    返回：
+        如果可用则返回 Elasticsearch 客户端，否则返回 None
     """
     return _es_client
 
 
 async def ensure_indices() -> None:
     """
-    Ensure all required indices exist with proper mappings.
+    确保所有必需的索引都存在且具有正确的映射。
     """
     if _es_client is None:
         return
@@ -207,16 +206,16 @@ async def ensure_indices() -> None:
 
 
 # =============================================================================
-# Search Service Class
+# 搜索服务类
 # =============================================================================
 
 
 class SearchService:
     """
-    High-level search service for the IMDRS application.
+    IMDRS 应用的高级搜索服务。
 
-    Provides convenient methods for searching different entity types
-    with filtering, highlighting, and aggregations.
+    为搜索不同实体类型提供便捷方法，
+    支持过滤、高亮和聚合。
     """
 
     def __init__(self):
@@ -229,15 +228,15 @@ class SearchService:
         limit: int = 20,
     ) -> Dict[str, List[dict]]:
         """
-        Search across multiple entity types.
+        跨多个实体类型搜索。
 
-        Args:
-            query: Search query
-            types: Entity types to search
-            limit: Results per type
+        参数：
+            query: 搜索查询
+            types: 要搜索的实体类型
+            limit: 每种类型的结果数
 
-        Returns:
-            Results grouped by entity type
+        返回：
+            按实体类型分组的结果
         """
         es = await get_elasticsearch()
         if es is None:
@@ -294,23 +293,23 @@ class SearchService:
         highlight: bool = True,
     ) -> Tuple[List[dict], int]:
         """
-        Search skills with filtering.
+        搜索技能，支持过滤。
 
-        Args:
-            query: Search query
-            category: Optional category filter
-            page: Page number
-            page_size: Items per page
-            highlight: Include highlights
+        参数：
+            query: 搜索查询
+            category: 可选的分类过滤
+            page: 页码
+            page_size: 每页项数
+            highlight: 是否包含高亮
 
-        Returns:
-            Tuple of (results, total_count)
+        返回：
+            元组 (结果列表, 总数)
         """
         es = await get_elasticsearch()
         if es is None:
             return [], 0
 
-        # Build query
+        # 构建查询
         must = [
             {
                 "multi_match": {
@@ -369,26 +368,26 @@ class SearchService:
         highlight: bool = True,
     ) -> Tuple[List[dict], int]:
         """
-        Search documents with filtering.
+        搜索文档，支持过滤。
 
-        Args:
-            query: Search query
-            document_type: Filter by type
-            source: Filter by source
-            industry_id: Filter by industry
-            skill_id: Filter by skill
-            page: Page number
-            page_size: Items per page
-            highlight: Include highlights
+        参数：
+            query: 搜索查询
+            document_type: 按类型过滤
+            source: 按来源过滤
+            industry_id: 按行业过滤
+            skill_id: 按技能过滤
+            page: 页码
+            page_size: 每页项数
+            highlight: 是否包含高亮
 
-        Returns:
-            Tuple of (results, total_count)
+        返回：
+            元组 (结果列表, 总数)
         """
         es = await get_elasticsearch()
         if es is None:
             return [], 0
 
-        # Build query
+        # 构建查询
         must = [
             {
                 "multi_match": {
@@ -454,15 +453,15 @@ class SearchService:
         limit: int = 10,
     ) -> List[dict]:
         """
-        Get autocomplete suggestions.
+        获取自动完成建议。
 
-        Args:
-            query: Partial query
-            types: Entity types to include
-            limit: Maximum suggestions
+        参数：
+            query: 部分查询
+            types: 要包含的实体类型
+            limit: 最大建议数
 
-        Returns:
-            List of suggestions
+        返回：
+            建议列表
         """
         es = await get_elasticsearch()
         if es is None:
@@ -513,7 +512,7 @@ class SearchService:
             except Exception as e:
                 logger.error(f"Suggestions failed for {entity_type}", error=str(e))
 
-        # Sort by score and limit
+        # 按分数排序并限制数量
         suggestions.sort(key=lambda x: x["score"], reverse=True)
         return suggestions[:limit]
 
@@ -524,24 +523,24 @@ class SearchService:
         page_size: int = 20,
     ) -> dict:
         """
-        Advanced search with query parsing.
+        高级搜索，支持查询解析。
 
-        Supports operators like AND, OR, NOT, quotes, and field-specific queries.
+        支持 AND、OR、NOT、引号和字段特定查询等操作符。
 
-        Args:
-            query: Advanced query string
-            page: Page number
-            page_size: Items per page
+        参数：
+            query: 高级查询字符串
+            page: 页码
+            page_size: 每页项数
 
-        Returns:
-            Search results with query interpretation
+        返回：
+            包含查询解释的搜索结果
         """
         es = await get_elasticsearch()
         if es is None:
             return {"results": [], "total": 0, "query_interpretation": query}
 
         try:
-            # Use query_string parser for advanced syntax
+            # 使用 query_string 解析器支持高级语法
             response = await es.search(
                 index=f"{self.prefix}_*",
                 query={
@@ -584,20 +583,20 @@ class SearchService:
 
 
 # =============================================================================
-# Indexing Functions
+# 索引函数
 # =============================================================================
 
 
 async def index_skill(skill_id: int, skill_data: dict) -> bool:
     """
-    Index a skill document.
+    索引技能文档。
 
-    Args:
-        skill_id: Skill ID
-        skill_data: Skill data to index
+    参数：
+        skill_id: 技能 ID
+        skill_data: 要索引的技能数据
 
-    Returns:
-        True if successful
+    返回：
+        成功返回 True
     """
     es = await get_elasticsearch()
     if es is None:
@@ -617,14 +616,14 @@ async def index_skill(skill_id: int, skill_data: dict) -> bool:
 
 async def index_document(doc_id: int, doc_data: dict) -> bool:
     """
-    Index a document.
+    索引文档。
 
-    Args:
-        doc_id: Document ID
-        doc_data: Document data to index
+    参数：
+        doc_id: 文档 ID
+        doc_data: 要索引的文档数据
 
-    Returns:
-        True if successful
+    返回：
+        成功返回 True
     """
     es = await get_elasticsearch()
     if es is None:
@@ -644,14 +643,14 @@ async def index_document(doc_id: int, doc_data: dict) -> bool:
 
 async def delete_from_index(index_type: str, doc_id: int) -> bool:
     """
-    Delete a document from an index.
+    从索引中删除文档。
 
-    Args:
-        index_type: Type of index (skills, documents, etc.)
-        doc_id: Document ID
+    参数：
+        index_type: 索引类型（skills、documents 等）
+        doc_id: 文档 ID
 
-    Returns:
-        True if successful
+    返回：
+        成功返回 True
     """
     es = await get_elasticsearch()
     if es is None:

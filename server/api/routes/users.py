@@ -1,18 +1,17 @@
 """
-IMDRS V2.0 User Routes
+IMDRS V2.0 用户路由
 
-This module provides user management endpoints for profile operations,
-skill management, and user settings.
+本模块提供用户管理 endpoint，用于个人资料操作、技能管理和用户设置。
 
 Endpoints:
-- GET /users/me: Get current user profile
-- PUT /users/me: Update current user profile
-- GET /users/me/skills: Get user's skills
-- POST /users/me/skills: Add/update skills
-- DELETE /users/me/skills/{skill_id}: Remove skill
-- POST /users/me/resume: Upload and parse resume
-- GET /users/{id}: Get user by ID (admin only)
-- GET /users: List users (admin only)
+- GET /users/me: 获取当前用户资料
+- PUT /users/me: 更新当前用户资料
+- GET /users/me/skills: 获取用户的技能
+- POST /users/me/skills: 添加/更新技能
+- DELETE /users/me/skills/{skill_id}: 移除技能
+- POST /users/me/resume: 上传并解析简历
+- GET /users/{id}: 通过 ID 获取用户（仅管理员）
+- GET /users: 列出用户（仅管理员）
 """
 
 from typing import List, Optional
@@ -40,27 +39,26 @@ router = APIRouter()
 @router.get(
     "/me",
     response_model=UserProfile,
-    summary="Get Current User Profile",
-    description="Get the authenticated user's full profile including skills and stats",
+    summary="获取当前用户资料",
+    description="获取已认证用户的完整资料，包括技能和统计数据",
     responses={
-        200: {"description": "User profile retrieved"},
-        401: {"description": "Not authenticated"},
+        200: {"description": "用户资料已检索"},
+        401: {"description": "未认证"},
     },
 )
 async def get_current_user_profile(
     current_user: UserResponse = Depends(get_current_active_user),
 ) -> UserProfile:
     """
-    Get the current authenticated user's profile.
+    获取当前已认证用户的资料。
 
-    Returns the full profile including skills, workspace memberships,
-    alert counts, and recommendation scores.
+    返回包括技能、工作空间成员资格、提醒计数和推荐评分的完整资料。
 
     Args:
-        current_user: The authenticated user from JWT
+        current_user: 从 JWT 获取的已认证用户
 
     Returns:
-        UserProfile: Complete user profile with computed fields
+        UserProfile: 包含计算字段的完整用户资料
     """
     from server.api.services.user_service import UserService
 
@@ -73,11 +71,11 @@ async def get_current_user_profile(
 @router.put(
     "/me",
     response_model=UserResponse,
-    summary="Update Current User Profile",
-    description="Update the authenticated user's profile information",
+    summary="更新当前用户资料",
+    description="更新已认证用户的资料信息",
     responses={
-        200: {"description": "Profile updated successfully"},
-        401: {"description": "Not authenticated"},
+        200: {"description": "资料更新成功"},
+        401: {"description": "未认证"},
     },
 )
 async def update_current_user_profile(
@@ -85,17 +83,16 @@ async def update_current_user_profile(
     current_user: UserResponse = Depends(get_current_active_user),
 ) -> UserResponse:
     """
-    Update the current user's profile.
+    更新当前用户的资料。
 
-    Only provided fields will be updated. Email cannot be changed
-    through this endpoint.
+    仅更新提供的字段。无法通过此 endpoint 更改邮箱。
 
     Args:
-        update_data: Fields to update
-        current_user: The authenticated user
+        update_data: 要更新的字段
+        current_user: 已认证的用户
 
     Returns:
-        UserResponse: Updated user information
+        UserResponse: 更新后的用户信息
     """
     from server.api.services.user_service import UserService
 
@@ -110,25 +107,25 @@ async def update_current_user_profile(
 @router.get(
     "/me/skills",
     response_model=List[UserSkill],
-    summary="Get User Skills",
-    description="Get all skills in the user's profile",
+    summary="获取用户技能",
+    description="获取用户资料中的所有技能",
     responses={
-        200: {"description": "Skills retrieved"},
+        200: {"description": "技能已检索"},
     },
 )
 async def get_user_skills(
     current_user: UserResponse = Depends(get_current_active_user),
 ) -> List[UserSkill]:
     """
-    Get all skills associated with the current user.
+    获取与当前用户关联的所有技能。
 
-    Returns skills with proficiency levels and experience information.
+    返回包含熟练度级别和经验信息的技能。
 
     Args:
-        current_user: The authenticated user
+        current_user: 已认证的用户
 
     Returns:
-        List of user skills with proficiency information
+        包含熟练度信息的用户技能列表
     """
     from server.api.services.user_service import UserService
 
@@ -141,11 +138,11 @@ async def get_user_skills(
 @router.post(
     "/me/skills",
     response_model=List[UserSkill],
-    summary="Add/Update User Skills",
-    description="Add new skills or update existing skill proficiencies",
+    summary="添加/更新用户技能",
+    description="添加新技能或更新现有技能熟练度",
     responses={
-        200: {"description": "Skills updated"},
-        404: {"description": "Skill not found"},
+        200: {"description": "技能已更新"},
+        404: {"description": "技能未找到"},
     },
 )
 async def update_user_skills(
@@ -153,17 +150,17 @@ async def update_user_skills(
     current_user: UserResponse = Depends(get_current_active_user),
 ) -> List[UserSkill]:
     """
-    Add or update skills in the user's profile.
+    在用户资料中添加或更新技能。
 
-    If a skill already exists, its proficiency is updated.
-    New skills are added to the profile.
+    如果技能已存在，将更新其熟练度。
+    新技能将被添加到资料中。
 
     Args:
-        skills_data: Skills to add or update
-        current_user: The authenticated user
+        skills_data: 要添加或更新的技能
+        current_user: 已认证的用户
 
     Returns:
-        Updated list of user skills
+        更新后的用户技能列表
     """
     from server.api.services.user_service import UserService
 
@@ -185,11 +182,11 @@ async def update_user_skills(
 @router.delete(
     "/me/skills/{skill_id}",
     response_model=MessageResponse,
-    summary="Remove User Skill",
-    description="Remove a skill from the user's profile",
+    summary="移除用户技能",
+    description="从用户资料中移除技能",
     responses={
-        200: {"description": "Skill removed"},
-        404: {"description": "Skill not in profile"},
+        200: {"description": "技能已移除"},
+        404: {"description": "技能不在资料中"},
     },
 )
 async def remove_user_skill(
@@ -197,17 +194,17 @@ async def remove_user_skill(
     current_user: UserResponse = Depends(get_current_active_user),
 ) -> MessageResponse:
     """
-    Remove a skill from the user's profile.
+    从用户资料中移除技能。
 
     Args:
-        skill_id: ID of the skill to remove
-        current_user: The authenticated user
+        skill_id: 要移除的技能 ID
+        current_user: 已认证的用户
 
     Returns:
-        MessageResponse confirming removal
+        确认移除的 MessageResponse
 
     Raises:
-        HTTPException 404: If skill is not in user's profile
+        HTTPException 404: 如果技能不在用户资料中
     """
     from server.api.services.user_service import UserService
     from server.api.middleware.exception_handlers import NotFoundException
@@ -232,39 +229,39 @@ async def remove_user_skill(
 @router.post(
     "/me/resume",
     response_model=List[UserSkill],
-    summary="Upload and Parse Resume",
-    description="Upload a resume/CV to extract and add skills to profile",
+    summary="上传并解析简历",
+    description="上传简历/CV 以提取技能并添加到资料中",
     responses={
-        200: {"description": "Resume parsed and skills extracted"},
-        400: {"description": "Invalid file format"},
-        413: {"description": "File too large"},
+        200: {"description": "简历已解析并提取技能"},
+        400: {"description": "无效的文件格式"},
+        413: {"description": "文件过大"},
     },
 )
 async def upload_resume(
-    file: UploadFile = File(..., description="Resume file (PDF or DOCX)"),
+    file: UploadFile = File(..., description="简历文件（PDF 或 DOCX）"),
     current_user: UserResponse = Depends(get_current_active_user),
 ) -> List[UserSkill]:
     """
-    Upload and parse a resume to extract skills.
+    上传并解析简历以提取技能。
 
-    Accepts PDF or DOCX files. Extracts mathematical and technical
-    skills from the resume and adds them to the user's profile.
+    接受 PDF 或 DOCX 文件。从简历中提取数学和技术技能，
+    并将其添加到用户资料中。
 
     Args:
-        file: Uploaded resume file
-        current_user: The authenticated user
+        file: 上传的简历文件
+        current_user: 已认证的用户
 
     Returns:
-        List of extracted and added skills
+        提取并添加的技能列表
 
     Raises:
-        HTTPException 400: If file format is not supported
-        HTTPException 413: If file exceeds size limit
+        HTTPException 400: 如果不支持文件格式
+        HTTPException 413: 如果文件超过大小限制
     """
     from server.api.services.user_service import UserService
     from server.api.services.resume_parser import ResumeParser
 
-    # Validate file extension
+    # 验证文件扩展名
     if file.filename:
         extension = "." + file.filename.rsplit(".", 1)[-1].lower()
         if extension not in settings.ALLOWED_UPLOAD_EXTENSIONS:
@@ -273,21 +270,21 @@ async def upload_resume(
                 detail=f"File type not supported. Allowed: {settings.ALLOWED_UPLOAD_EXTENSIONS}",
             )
 
-    # Read file content
+    # 读取文件内容
     content = await file.read()
 
-    # Check file size
+    # 检查文件大小
     if len(content) > settings.MAX_UPLOAD_SIZE:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
             detail=f"File too large. Maximum size: {settings.MAX_UPLOAD_SIZE // (1024*1024)}MB",
         )
 
-    # Parse resume and extract skills
+    # 解析简历并提取技能
     parser = ResumeParser()
     extracted_skills = await parser.parse_and_extract_skills(content, file.filename)
 
-    # Add skills to user profile
+    # 将技能添加到用户资料
     user_service = UserService()
     added_skills = await user_service.add_skills_from_resume(
         current_user.id,
@@ -305,32 +302,31 @@ async def upload_resume(
 
 @router.get(
     "/me/recommendations",
-    summary="Get Personalized Recommendations",
-    description="Get skill and career recommendations based on user profile",
+    summary="获取个性化推荐",
+    description="基于用户资料获取技能和职业推荐",
     responses={
-        200: {"description": "Recommendations retrieved"},
+        200: {"description": "推荐已检索"},
     },
 )
 async def get_user_recommendations(
     current_user: UserResponse = Depends(get_current_active_user),
-    limit: int = Query(10, ge=1, le=50, description="Number of recommendations"),
+    limit: int = Query(10, ge=1, le=50, description="推荐数量"),
 ) -> dict:
     """
-    Get personalized recommendations for the current user.
+    获取当前用户的个性化推荐。
 
-    Based on the user's skills, interests, and market trends,
-    provides recommendations for:
-    - Skills to learn
-    - Industries to target
-    - Companies hiring
-    - Relevant research papers
+    基于用户的技能、兴趣和市场趋势，提供以下推荐：
+    - 要学习的技能
+    - 目标行业
+    - 招聘的公司
+    - 相关研究论文
 
     Args:
-        current_user: The authenticated user
-        limit: Maximum number of recommendations per category
+        current_user: 已认证的用户
+        limit: 每个类别的最大推荐数量
 
     Returns:
-        Dict with recommendations by category
+        按类别分组的推荐字典
     """
     from server.api.services.recommendation_service import RecommendationService
 
@@ -344,40 +340,40 @@ async def get_user_recommendations(
 
 
 # =============================================================================
-# Admin Routes
+# 管理员路由
 # =============================================================================
 
 
 @router.get(
     "",
     response_model=PaginatedResponse[UserResponse],
-    summary="List Users (Admin)",
-    description="List all users with pagination (admin only)",
+    summary="列出用户（管理员）",
+    description="列出所有用户并分页（仅管理员）",
     dependencies=[Depends(require_admin)],
     responses={
-        200: {"description": "Users retrieved"},
-        403: {"description": "Admin access required"},
+        200: {"description": "用户已检索"},
+        403: {"description": "需要管理员权限"},
     },
 )
 async def list_users(
-    page: int = Query(1, ge=1, description="Page number"),
-    page_size: int = Query(20, ge=1, le=100, description="Items per page"),
-    search: Optional[str] = Query(None, description="Search by name or email"),
-    is_active: Optional[bool] = Query(None, description="Filter by active status"),
+    page: int = Query(1, ge=1, description="页码"),
+    page_size: int = Query(20, ge=1, le=100, description="每页项数"),
+    search: Optional[str] = Query(None, description="按姓名或邮箱搜索"),
+    is_active: Optional[bool] = Query(None, description="按激活状态筛选"),
 ) -> PaginatedResponse[UserResponse]:
     """
-    List all users with filtering and pagination.
+    列出所有用户并支持筛选和分页。
 
-    Admin-only endpoint for user management.
+    仅管理员的 endpoint，用于用户管理。
 
     Args:
-        page: Page number (1-indexed)
-        page_size: Number of items per page
-        search: Optional search query
-        is_active: Optional active status filter
+        page: 页码（从 1 开始）
+        page_size: 每页项数
+        search: 可选的搜索查询
+        is_active: 可选的激活状态筛选
 
     Returns:
-        Paginated list of users
+        分页的用户列表
     """
     from server.api.services.user_service import UserService
 
@@ -400,31 +396,31 @@ async def list_users(
 @router.get(
     "/{user_id}",
     response_model=UserResponse,
-    summary="Get User by ID (Admin)",
-    description="Get a specific user's information (admin only)",
+    summary="通过 ID 获取用户（管理员）",
+    description="获取特定用户的信息（仅管理员）",
     dependencies=[Depends(require_admin)],
     responses={
-        200: {"description": "User retrieved"},
-        403: {"description": "Admin access required"},
-        404: {"description": "User not found"},
+        200: {"description": "用户已检索"},
+        403: {"description": "需要管理员权限"},
+        404: {"description": "用户未找到"},
     },
 )
 async def get_user_by_id(
     user_id: int,
 ) -> UserResponse:
     """
-    Get a user's information by ID.
+    通过 ID 获取用户信息。
 
-    Admin-only endpoint for viewing any user's profile.
+    仅管理员的 endpoint，用于查看任何用户的资料。
 
     Args:
-        user_id: The user's ID
+        user_id: 用户的 ID
 
     Returns:
-        UserResponse with the user's information
+        包含用户信息的 UserResponse
 
     Raises:
-        HTTPException 404: If user not found
+        HTTPException 404: 如果用户未找到
     """
     from server.api.services.user_service import UserService
     from server.api.middleware.exception_handlers import NotFoundException
@@ -441,33 +437,33 @@ async def get_user_by_id(
 @router.put(
     "/{user_id}/status",
     response_model=UserResponse,
-    summary="Update User Status (Admin)",
-    description="Enable or disable a user account (admin only)",
+    summary="更新用户状态（管理员）",
+    description="启用或禁用用户账户（仅管理员）",
     dependencies=[Depends(require_admin)],
     responses={
-        200: {"description": "Status updated"},
-        403: {"description": "Admin access required"},
-        404: {"description": "User not found"},
+        200: {"description": "状态已更新"},
+        403: {"description": "需要管理员权限"},
+        404: {"description": "用户未找到"},
     },
 )
 async def update_user_status(
     user_id: int,
-    is_active: bool = Query(..., description="New active status"),
+    is_active: bool = Query(..., description="新的激活状态"),
 ) -> UserResponse:
     """
-    Enable or disable a user account.
+    启用或禁用用户账户。
 
-    Admin-only endpoint for managing user access.
+    仅管理员的 endpoint，用于管理用户访问权限。
 
     Args:
-        user_id: The user's ID
-        is_active: Whether the account should be active
+        user_id: 用户的 ID
+        is_active: 账户是否应该激活
 
     Returns:
-        Updated UserResponse
+        更新后的 UserResponse
 
     Raises:
-        HTTPException 404: If user not found
+        HTTPException 404: 如果用户未找到
     """
     from server.api.services.user_service import UserService
     from server.api.middleware.exception_handlers import NotFoundException

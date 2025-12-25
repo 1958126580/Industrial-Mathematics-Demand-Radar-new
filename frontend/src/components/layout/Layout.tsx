@@ -1,11 +1,11 @@
 /**
- * IMDRS V2.0 Main Layout Component
+ * IMDRS V2.0 主布局组件
  *
- * Provides the application shell with:
- * - Sidebar navigation
- * - Top header bar
- * - Main content area
- * - Responsive design
+ * 提供应用程序外壳，包含：
+ * - 侧边栏导航
+ * - 顶部标题栏
+ * - 主内容区域
+ * - 响应式设计
  */
 
 import React from 'react';
@@ -18,7 +18,7 @@ import Sidebar from './Sidebar';
 import Header from './Header';
 
 /**
- * Main application layout with sidebar and header.
+ * 包含侧边栏和标题栏的主应用布局。
  */
 const Layout: React.FC = () => {
   const dispatch = useDispatch();
@@ -28,7 +28,7 @@ const Layout: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-secondary-50 dark:bg-secondary-900">
-      {/* Sidebar */}
+      {/* 侧边栏 */}
       <Sidebar
         isOpen={isSidebarOpen}
         isCollapsed={isSidebarCollapsed}
@@ -36,23 +36,23 @@ const Layout: React.FC = () => {
         onToggleCollapse={() => dispatch(toggleSidebarCollapse())}
       />
 
-      {/* Main content area */}
+      {/* 主内容区域 */}
       <div
         className={`
           transition-all duration-300
           ${isSidebarCollapsed ? 'lg:ml-16' : 'lg:ml-64'}
         `}
       >
-        {/* Header */}
+        {/* 标题栏 */}
         <Header onMenuClick={() => dispatch(toggleSidebar())} />
 
-        {/* Page content */}
+        {/* 页面内容 */}
         <main className="p-4 lg:p-6 min-h-[calc(100vh-4rem)]">
           <Outlet />
         </main>
       </div>
 
-      {/* Mobile sidebar overlay */}
+      {/* 移动端侧边栏遮罩层 */}
       {isSidebarOpen && (
         <div
           className="fixed inset-0 bg-black/50 z-30 lg:hidden"

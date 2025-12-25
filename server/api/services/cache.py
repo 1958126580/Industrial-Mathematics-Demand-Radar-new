@@ -1,22 +1,22 @@
 """
 IMDRS V2.0 Cache Service
 
-This module provides Redis caching functionality for:
-- Session storage
-- Rate limiting counters
-- Query result caching
-- Computed value caching (gap scores, forecasts)
+本模块提供 Redis 缓存功能，用于：
+- Session 存储
+- 限流计数器
+- 查询结果缓存
+- 计算值缓存（gap 分数、预测等）
 
-Usage:
-    # Initialize at startup
+使用方法：
+    # 启动时初始化
     await init_redis()
 
-    # Use in services
+    # 在服务中使用
     redis = await get_redis()
     await redis.set("key", "value", ex=3600)
     value = await redis.get("key")
 
-    # Cleanup at shutdown
+    # 关闭时清理
     await close_redis()
 """
 
@@ -30,19 +30,19 @@ from server.config import settings
 
 logger = structlog.get_logger(__name__)
 
-# Global Redis client
+# 全局 Redis 客户端
 _redis_client: Optional[redis.Redis] = None
 
 
 async def init_redis() -> None:
     """
-    Initialize the Redis connection.
+    初始化 Redis 连接。
 
-    Creates a connection pool and tests connectivity.
-    Should be called once at application startup.
+    创建连接池并测试连接性。
+    应该在应用启动时调用一次。
 
-    Raises:
-        Exception: If connection to Redis fails
+    抛出异常：
+        Exception: 如果连接 Redis 失败
     """
     global _redis_client
 
@@ -54,7 +54,7 @@ async def init_redis() -> None:
     )
 
     try:
-        # Create Redis client with connection pool
+        # 创建带连接池的 Redis 客户端
         _redis_client = redis.Redis(
             host=settings.REDIS_HOST,
             port=settings.REDIS_PORT,
@@ -66,7 +66,7 @@ async def init_redis() -> None:
             retry_on_timeout=True,
         )
 
-        # Test the connection
+        # 测试连接
         await _redis_client.ping()
 
         logger.info("Redis connection initialized successfully")
@@ -81,9 +81,9 @@ async def init_redis() -> None:
 
 async def close_redis() -> None:
     """
-    Close the Redis connection.
+    关闭 Redis 连接。
 
-    Should be called at application shutdown for graceful cleanup.
+    应该在应用关闭时调用以进行优雅清理。
     """
     global _redis_client
 
@@ -95,50 +95,50 @@ async def close_redis() -> None:
 
 async def get_redis() -> Optional[redis.Redis]:
     """
-    Get the Redis client.
+    获取 Redis 客户端。
 
-    Returns:
-        Redis client if available, None otherwise
+    返回：
+        如果可用则返回 Redis 客户端，否则返回 None
     """
     return _redis_client
 
 
 # =============================================================================
-# Caching Utilities
+# 缓存工具类
 # =============================================================================
 
 
 class CacheService:
     """
-    High-level caching service with typed operations.
+    高级缓存服务，提供类型化操作。
 
-    Provides convenient methods for common caching patterns with
-    automatic serialization/deserialization.
+    为常见的缓存模式提供便捷方法，
+    支持自动序列化/反序列化。
     """
 
     def __init__(self, prefix: str = "imdrs"):
         """
-        Initialize the cache service.
+        初始化缓存服务。
 
-        Args:
-            prefix: Key prefix for namespacing
+        参数：
+            prefix: 用于命名空间的键前缀
         """
         self.prefix = prefix
         self.default_ttl = settings.REDIS_CACHE_TTL
 
     def _make_key(self, key: str) -> str:
-        """Build a namespaced cache key."""
+        """构建命名空间的缓存键。"""
         return f"{self.prefix}:{key}"
 
     async def get(self, key: str) -> Optional[Any]:
         """
-        Get a cached value.
+        获取缓存值。
 
-        Args:
-            key: Cache key
+        参数：
+            key: 缓存键
 
-        Returns:
-            Cached value or None if not found/expired
+        返回：
+            缓存的值，如果未找到或已过期则返回 None
         """
         redis_client = await get_redis()
         if redis_client is None:
@@ -160,15 +160,15 @@ class CacheService:
         ttl: Optional[int] = None,
     ) -> bool:
         """
-        Set a cached value.
+        设置缓存值。
 
-        Args:
-            key: Cache key
-            value: Value to cache (must be JSON serializable)
-            ttl: Time-to-live in seconds (uses default if not specified)
+        参数：
+            key: 缓存键
+            value: 要缓存的值（必须可 JSON 序列化）
+            ttl: 生存时间（秒），如果未指定则使用默认值
 
-        Returns:
-            True if successful, False otherwise
+        返回：
+            成功返回 True，否则返回 False
         """
         redis_client = await get_redis()
         if redis_client is None:
@@ -188,13 +188,13 @@ class CacheService:
 
     async def delete(self, key: str) -> bool:
         """
-        Delete a cached value.
+        删除缓存值。
 
-        Args:
-            key: Cache key
+        参数：
+            key: 缓存键
 
-        Returns:
-            True if deleted, False otherwise
+        返回：
+            已删除返回 True，否则返回 False
         """
         redis_client = await get_redis()
         if redis_client is None:
@@ -209,13 +209,13 @@ class CacheService:
 
     async def delete_pattern(self, pattern: str) -> int:
         """
-        Delete all keys matching a pattern.
+        删除匹配模式的所有键。
 
-        Args:
-            pattern: Key pattern with wildcards (e.g., "skill:*")
+        参数：
+            pattern: 带通配符的键模式（例如："skill:*"）
 
-        Returns:
-            Number of keys deleted
+        返回：
+            删除的键数量
         """
         redis_client = await get_redis()
         if redis_client is None:
@@ -238,39 +238,39 @@ class CacheService:
         ttl: Optional[int] = None,
     ) -> Any:
         """
-        Get a cached value or compute and cache it.
+        获取缓存值，如果不存在则计算并缓存。
 
-        Args:
-            key: Cache key
-            factory: Async function to compute the value if not cached
-            ttl: Time-to-live in seconds
+        参数：
+            key: 缓存键
+            factory: 当缓存不存在时用于计算值的异步函数
+            ttl: 生存时间（秒）
 
-        Returns:
-            The cached or computed value
+        返回：
+            缓存的值或计算出的值
         """
-        # Try to get from cache
+        # 尝试从缓存获取
         cached = await self.get(key)
         if cached is not None:
             return cached
 
-        # Compute the value
+        # 计算值
         value = await factory()
 
-        # Cache it
+        # 缓存它
         await self.set(key, value, ttl)
 
         return value
 
     async def increment(self, key: str, amount: int = 1) -> int:
         """
-        Increment a counter.
+        递增计数器。
 
-        Args:
-            key: Counter key
-            amount: Amount to increment by
+        参数：
+            key: 计数器键
+            amount: 递增量
 
-        Returns:
-            New counter value
+        返回：
+            新的计数器值
         """
         redis_client = await get_redis()
         if redis_client is None:
@@ -284,7 +284,7 @@ class CacheService:
 
 
 # =============================================================================
-# Specialized Cache Functions
+# 专用缓存函数
 # =============================================================================
 
 
@@ -295,13 +295,13 @@ async def cache_gap_score(
     ttl: int = 3600,
 ) -> None:
     """
-    Cache a computed gap score.
+    缓存计算出的 gap 分数。
 
-    Args:
-        skill_id: Skill ID
-        industry_id: Industry ID (None for overall)
-        score_data: Gap score data to cache
-        ttl: Cache TTL in seconds
+    参数：
+        skill_id: 技能 ID
+        industry_id: 行业 ID（整体分析时为 None）
+        score_data: 要缓存的 gap 分数数据
+        ttl: 缓存 TTL（秒）
     """
     cache = CacheService()
     key = f"gap_score:{skill_id}:{industry_id or 'all'}"
@@ -313,14 +313,14 @@ async def get_cached_gap_score(
     industry_id: Optional[int],
 ) -> Optional[dict]:
     """
-    Get a cached gap score.
+    获取缓存的 gap 分数。
 
-    Args:
-        skill_id: Skill ID
-        industry_id: Industry ID (None for overall)
+    参数：
+        skill_id: 技能 ID
+        industry_id: 行业 ID（整体分析时为 None）
 
-    Returns:
-        Cached gap score data or None
+    返回：
+        缓存的 gap 分数数据或 None
     """
     cache = CacheService()
     key = f"gap_score:{skill_id}:{industry_id or 'all'}"
@@ -329,12 +329,12 @@ async def get_cached_gap_score(
 
 async def invalidate_skill_cache(skill_id: int) -> None:
     """
-    Invalidate all cache entries for a skill.
+    使技能的所有缓存条目失效。
 
-    Called when skill data is updated.
+    当技能数据更新时调用。
 
-    Args:
-        skill_id: Skill ID to invalidate
+    参数：
+        skill_id: 要使失效的技能 ID
     """
     cache = CacheService()
     await cache.delete_pattern(f"skill:{skill_id}:*")
@@ -343,12 +343,12 @@ async def invalidate_skill_cache(skill_id: int) -> None:
 
 async def invalidate_industry_cache(industry_id: int) -> None:
     """
-    Invalidate all cache entries for an industry.
+    使行业的所有缓存条目失效。
 
-    Called when industry data is updated.
+    当行业数据更新时调用。
 
-    Args:
-        industry_id: Industry ID to invalidate
+    参数：
+        industry_id: 要使失效的行业 ID
     """
     cache = CacheService()
     await cache.delete_pattern(f"industry:{industry_id}:*")
